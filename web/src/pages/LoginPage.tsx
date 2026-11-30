@@ -148,8 +148,8 @@ export function LoginPage() {
               <WuxingLogo element={wx.element} size={44} />
             </span>
             <div>
-              <div className="login-brand-name">同心圆</div>
-              <div className="login-brand-tag">一人公司 · AI 员工工作台</div>
+              <div className="login-brand-name">B2A 业务服务体系</div>
+              <div className="login-brand-tag">同心圆 · OPC 工作台</div>
             </div>
           </div>
           <p className="login-sub">登录以进入工作台</p>
@@ -206,7 +206,7 @@ export function LoginPage() {
             </span>
             <div>
               <div className="login-brand-name">注册新用户</div>
-              <div className="login-brand-tag">手机号注册 · 独立 AI 员工工作空间</div>
+              <div className="login-brand-tag">同心圆 · OPC 工作台 · 手机号注册独立空间</div>
             </div>
           </div>
           <label className="field">

@@ -5,7 +5,7 @@ import { authProvider } from "../authProvider";
 import { useWuxing } from "../wuxing";
 import type { OpcUser } from "../types";
 import AssistantWidget from "./AssistantWidget";
-import { WuxingBadge, WuxingLogo, WuxingWordmark } from "./WuxingLogo";
+import { WuxingBadge, WuxingLogo } from "./WuxingLogo";
 
 // 主导航顺序：总览 → 热点 → 素材 → 加工厂 → 成品仓库 → 知识库 → 消息中心 → 运维监控
 // 消息中心与运维监控在末尾动态追加（前者仅老板可见）
@@ -56,11 +56,11 @@ export function Layout() {
     <div className="app">
       <header className="topbar">
         <div className="topbar-inner">
-          <NavLink to="/" className="brand-block" aria-label="同心圆 · OPC AI 员工工作台首页">
+          <NavLink to="/" className="brand-block" aria-label="B2A 业务服务体系首页">
             <WuxingLogo element={wx.element} size={42} className="brand-logo" />
             <span className="brand-text">
-              <WuxingWordmark element={wx.element} />
-              <small>同心圆 · OPC AI 员工工作台</small>
+              <b>B2A 业务服务体系</b>
+              <small>同心圆 · OPC 工作台</small>
             </span>
           </NavLink>
 

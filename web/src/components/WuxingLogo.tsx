@@ -7,7 +7,7 @@ import {
   type WuXing,
 } from "../wuxing";
 
-/** 五行圆徽：五行各自一张不同的图（芽 / 焰 / 山 / 星 / 澜），外环呼应「同心圆」 */
+/** 五行圆徽：五行各自一张不同的图（芽 / 焰 / 山 / 星 / 澜），外环呼应同心圆标识 */
 export function WuxingLogo({
   element,
   size = 40,

@@ -3,23 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>同心圆知识管理体系</title>
+<title>B2A 业务服务体系 · 同心圆 OPC 工作台</title>
 <link rel="icon" href="data:,">
 <style>
   :root {
     --bg: #070c17;
     --panel: #0e1626;
+    --panel-2: #111d31;
     --line: #22304a;
     --text: #e9effc;
     --muted: #93a1bd;
     --blue: #4c8dff;
     --blue-2: #2f6fe0;
     --mint: #7ce0c3;
+    --amber: #f2b45c;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   html, body { min-height: 100%; }
   body {
     margin: 0;
+    overflow-x: clip;
     color: var(--text);
     font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     background:
@@ -40,7 +44,7 @@
   }
   .nav {
     position: relative; z-index: 2;
-    max-width: 1080px; width: 100%; margin: 0 auto;
+    max-width: 1120px; width: 100%; margin: 0 auto;
     padding: 22px 24px 0;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
   }
@@ -52,177 +56,142 @@
   main {
     position: relative; z-index: 1;
     flex: 1;
-    max-width: 1080px; width: 100%;
+    max-width: 1120px; width: 100%;
     margin: 0 auto;
-    padding: 64px 24px 48px;
+    padding: 56px 24px 64px;
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
   .logo {
-    width: 108px; height: 108px; border-radius: 26px;
-    box-shadow: 0 24px 70px rgba(31, 111, 235, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    width: 92px; height: 92px; border-radius: 22px;
+    filter: drop-shadow(0 12px 34px rgba(76, 141, 255, 0.35));
     animation: rise 0.6s ease both;
   }
   .eyebrow {
-    margin-top: 28px;
-    font-size: 12px; font-weight: 700; letter-spacing: 3.4px;
-    color: #8fb8ff; text-transform: uppercase;
+    margin-top: 26px; color: var(--mint); font-size: 12px; font-weight: 650;
+    letter-spacing: 3px; text-transform: uppercase;
     animation: rise 0.6s 0.05s ease both;
   }
-  h1 {
-    margin: 16px 0 0;
-    font-size: clamp(25px, 3.8vw, 40px);
-    line-height: 1.28;
-    letter-spacing: -0.4px;
-    font-weight: 800;
-    max-width: 860px;
-    animation: rise 0.6s 0.18s ease both;
-  }
-  h1 .accent {
-    background: linear-gradient(100deg, #6fa8ff 0%, #7ce0c3 55%, #a8f0dc 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .positioning {
-    position: relative;
-    margin-top: 22px;
-    display: flex; flex-direction: column; align-items: center;
-    animation: rise 0.7s 0.08s ease both;
-  }
+  .positioning { position: relative; margin-top: 10px; animation: rise 0.6s 0.1s ease both; }
   .twin-glow {
-    position: absolute; left: 50%; top: 46%;
-    width: clamp(260px, 46vw, 560px); height: clamp(110px, 18vw, 190px);
-    transform: translate(-50%, -50%);
-    background: radial-gradient(closest-side, rgba(124, 224, 195, 0.28), rgba(76, 141, 255, 0.16) 55%, transparent 78%);
-    filter: blur(26px);
-    pointer-events: none;
-    animation: glowPulse 4.5s ease-in-out infinite;
+    position: absolute; inset: -30px -60px; z-index: -1;
+    background: radial-gradient(ellipse at center, rgba(76, 141, 255, 0.28), transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
   }
-  .twin-word {
-    position: relative;
-    display: inline-flex; align-items: center;
-    gap: clamp(8px, 1vw, 14px);
-    font-size: clamp(46px, 8vw, 82px);
-  }
+  .twin-word { display: flex; align-items: center; justify-content: center; gap: 8px; }
   .twin-cn {
-    font-size: 1em;
-    line-height: 1;
-    font-weight: 900;
-    letter-spacing: clamp(4px, 0.9vw, 10px);
-    background: linear-gradient(100deg, #e6f8ff 0%, #7ce0c3 26%, #6fa8ff 50%, #e6f8ff 74%, #7ce0c3 100%);
-    background-size: 220% auto;
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 22px rgba(124, 224, 195, 0.32));
-    animation: shimmer 6s linear infinite;
+    font-size: clamp(40px, 7vw, 68px); font-weight: 800; line-height: 1.1;
+    background: linear-gradient(100deg, #ffffff 10%, #9ec5ff 55%, #7ce0c3 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    letter-spacing: 2px;
   }
-  .cursor {
-    width: 0.055em; height: 0.66em; border-radius: 0.03em;
-    background: var(--mint);
-    box-shadow: 0 0 16px rgba(124, 224, 195, 0.9);
-    animation: blink 1.15s steps(1, end) infinite;
+  .cursor { width: 3px; height: 52px; background: var(--mint); animation: blink 1.1s steps(1) infinite; }
+  .twin-en { margin-top: 6px; color: var(--muted); font-size: 12px; letter-spacing: 4px; }
+  .sub-brand { margin-top: 14px; display: inline-flex; align-items: center; gap: 10px; color: #b9c9e8; font-size: 14px; }
+  .sub-brand i { width: 26px; height: 1px; background: #3a4b6b; font-style: normal; }
+  h1 {
+    margin: 30px 0 12px; font-size: clamp(26px, 4vw, 40px); line-height: 1.35;
+    font-weight: 720; letter-spacing: 0.5px;
+    animation: rise 0.6s 0.15s ease both;
   }
-  .twin-en {
-    position: relative;
-    margin-top: 12px;
-    display: flex; align-items: center; gap: 14px;
-    font-size: clamp(10px, 1.2vw, 13px);
-    font-weight: 700; text-transform: uppercase;
-    letter-spacing: clamp(3.5px, 0.8vw, 8px);
-    color: #8fb8ff;
-    animation: rise 0.7s 0.16s ease both;
-  }
-  .twin-en::before, .twin-en::after {
-    content: ""; width: clamp(26px, 5vw, 64px); height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(124, 224, 195, 0.75));
-  }
-  .twin-en::after { transform: scaleX(-1); }
-  @keyframes shimmer { 0% { background-position: 0% center; } 100% { background-position: 220% center; } }
-  @keyframes glowPulse {
-    0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.94); }
-    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
-  }
-  @keyframes blink { 0%, 45% { opacity: 1; } 50%, 100% { opacity: 0.1; } }
-  .sub {
-    margin: 20px 0 0;
-    font-size: clamp(14px, 1.7vw, 17px);
-    color: var(--muted);
-    line-height: 1.8;
-    max-width: 680px;
-    animation: rise 0.6s 0.24s ease both;
-  }
-  .actions {
-    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
-    margin-top: 32px;
+  .accent { color: var(--mint); }
+  p.sub {
+    max-width: 760px; margin: 0; color: var(--muted); line-height: 1.85; font-size: 15px;
     animation: rise 0.6s 0.2s ease both;
   }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 13px 22px; border-radius: 11px;
-    font-size: 14.5px; font-weight: 700; text-decoration: none;
-    color: #fff; background: var(--blue);
-    box-shadow: 0 10px 28px rgba(76, 141, 255, 0.28);
-    transition: transform 0.08s ease, background 0.15s ease;
-  }
-  .btn:hover { background: var(--blue-2); transform: translateY(-1px); }
-  .btn.ghost {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--line);
-    color: var(--text);
-    box-shadow: none;
-  }
-  .btn.ghost:hover { background: rgba(255, 255, 255, 0.08); }
-  .features {
-    margin-top: 64px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    width: 100%;
+  .actions {
+    margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
     animation: rise 0.6s 0.25s ease both;
   }
-  .feature {
-    padding: 20px 18px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 11px 20px; border-radius: 10px; font-size: 14px; font-weight: 650;
+    text-decoration: none; color: #051024;
+    background: linear-gradient(120deg, #6aa6ff, var(--mint));
+    box-shadow: 0 8px 24px rgba(76, 141, 255, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(76, 141, 255, 0.38); }
+  .btn.ghost {
+    background: rgba(255, 255, 255, 0.04); color: var(--text);
+    border: 1px solid var(--line); box-shadow: none;
+  }
+  .btn.ghost:hover { border-color: #45628f; }
+  .section-title { margin: 72px 0 8px; font-size: 24px; font-weight: 720; letter-spacing: 0.5px; }
+  .section-note { color: var(--muted); font-size: 14px; line-height: 1.8; max-width: 780px; margin: 0 0 26px; }
+  .features {
+    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
     text-align: left;
-    min-width: 0;
+    animation: rise 0.6s 0.3s ease both;
   }
-  .feature h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
-  .feature p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
-  .feature .dot {
-    width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 7px;
-    background: var(--mint); box-shadow: 0 0 12px rgba(124, 224, 195, 0.7);
+  .feature {
+    padding: 22px; border: 1px solid var(--line); border-radius: 14px;
+    background: linear-gradient(160deg, rgba(17, 29, 49, 0.95), rgba(11, 18, 32, 0.95));
+    transition: border-color 0.18s ease, transform 0.18s ease;
   }
+  .feature:hover { border-color: #3d5b8c; transform: translateY(-3px); }
+  .feature h3 { margin: 0 0 10px; font-size: 15px; font-weight: 680; display: flex; align-items: center; gap: 9px; }
+  .feature .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+  .feature:nth-child(2) .dot { background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+  .feature:nth-child(3) .dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  .feature p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+  .layer-tag {
+    display: inline-block; margin-bottom: 10px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(76, 141, 255, 0.12); color: #9ec5ff;
+    font-size: 11px; font-weight: 650; letter-spacing: 1px;
+  }
+  .audit-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; text-align: left; }
+  .audit-card {
+    padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px;
+    background: rgba(14, 22, 38, 0.88);
+  }
+  .audit-card b { display: block; font-size: 14px; margin-bottom: 6px; }
+  .audit-card span { color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .rules { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; text-align: left; }
+  .rule {
+    padding: 18px; border: 1px solid var(--line); border-radius: 12px;
+    background: rgba(14, 22, 38, 0.88);
+  }
+  .rule b { display: block; color: var(--mint); font-size: 15px; margin-bottom: 8px; }
+  .rule p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .boundary { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: left; }
+  .boundary > div { padding: 18px 20px; border-radius: 12px; border: 1px solid var(--line); background: rgba(14, 22, 38, 0.88); }
+  .boundary h4 { margin: 0 0 10px; font-size: 14px; }
+  .boundary .yes h4 { color: var(--mint); }
+  .boundary .trend h4 { color: var(--amber); }
+  .boundary .no h4 { color: #ff8f8f; }
+  .boundary ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.85; }
+  .facts {
+    width: 100%; margin-top: 20px; padding: 20px 24px; border-radius: 14px;
+    border: 1px solid var(--line); background: rgba(10, 17, 30, 0.8);
+    color: var(--muted); font-size: 13px; line-height: 1.9; text-align: left;
+  }
+  .facts b { color: #c8d8f5; }
+  .facts code { color: var(--mint); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
   footer {
-    position: relative; z-index: 1;
-    max-width: 1080px; width: 100%;
-    margin: 0 auto;
-    padding: 20px 24px 26px;
+    position: relative; z-index: 2;
+    max-width: 1120px; width: 100%; margin: 0 auto; padding: 20px 24px 28px;
     display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     color: #6f7f9d; font-size: 12px;
   }
-  footer code {
-    color: #a8bde0;
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 12px;
-  }
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @media (max-width: 860px) {
-    .features { grid-template-columns: repeat(2, 1fr); }
+  footer code { color: #a8bde0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @media (max-width: 900px) {
+    .features, .boundary { grid-template-columns: repeat(2, 1fr); }
+    .rules { grid-template-columns: repeat(2, 1fr); }
     .nav .links { display: none; }
   }
-  @media (max-width: 520px) {
-    main { padding-top: 44px; }
-    .logo { width: 86px; height: 86px; border-radius: 22px; }
-    .features { grid-template-columns: 1fr; }
+  @media (max-width: 560px) {
+    main { padding-top: 40px; }
+    .logo { width: 78px; height: 78px; border-radius: 20px; }
+    .features, .audit-grid, .rules, .boundary { grid-template-columns: 1fr; }
+    .twin-cn { font-size: 40px; }
+    .cursor { height: 38px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .positioning, .twin-cn, .twin-glow, .cursor, .twin-en, .eyebrow, h1, .sub, .actions, .features {
-      animation: none !important;
-    }
+    *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
     .twin-glow { opacity: 0.7; }
   }
 </style>
@@ -243,17 +212,18 @@
       <circle cx="64" cy="64" r="26" fill="none" stroke="#8FB8FF" stroke-width="5"/>
       <circle cx="64" cy="64" r="11" fill="#7CE0C3"/>
     </svg>
-    <span>同心圆知识管理体系</span>
+    <span>B2A 业务服务体系</span>
   </div>
   <div class="links">
+    <a href="#system">服务体系</a>
+    <a href="#audit">审计方法</a>
+    <a href="#discipline">结论纪律</a>
     <a href="/app">进入工作台</a>
-    <a href="/login?intent=token">申请 Token</a>
-    <a href="/api/health">健康状态</a>
   </div>
 </nav>
 
 <main>
-  <svg class="logo" viewBox="0 0 128 128" role="img" aria-label="同心圆 logo">
+  <svg class="logo" viewBox="0 0 128 128" role="img" aria-label="B2A 业务服务体系标识">
     <defs>
       <linearGradient id="herog" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#1F6FEB"/><stop offset="1" stop-color="#0B3D91"/>
@@ -265,57 +235,127 @@
     <circle cx="64" cy="64" r="11" fill="#7CE0C3"/>
   </svg>
 
-  <div class="eyebrow">Make Knowledge Native to Every Agent</div>
+  <div class="eyebrow">Business-to-Agent Service System</div>
   <div class="positioning">
     <div class="twin-glow" aria-hidden="true"></div>
     <div class="twin-word">
-      <span class="twin-cn">同心圆</span>
+      <span class="twin-cn">B2A 业务服务体系</span>
       <span class="cursor" aria-hidden="true"></span>
     </div>
-    <div class="twin-en">Concentric Knowledge System</div>
+    <div class="twin-en">Fact-First Infrastructure for the Agentic Economy</div>
   </div>
-  <h1>把<span class="accent">资料</span>变成可检索、可问答、可再生产的<span class="accent">知识</span></h1>
+  <div class="sub-brand"><i></i>同心圆 · OPC 工作台<i></i></div>
+
+  <h1>让机器<span class="accent">可发现</span>、<span class="accent">可验证</span>、<span class="accent">可交易</span></h1>
   <p class="sub">
-    素材上传续传、文档解析内化、语义检索问答与语音图像生成，
-    封装成一套标准 MCP 工具，让智能体与工作台共同管理您的知识资产。
+    把企业的身份、供给与证据整理成机器可读的本体，让每一项审计结论都能自证。
+    从被 AI 找到并正确复述，到被 agent 选中并下单——同一套事实底座，贯通发现层、交易层与治理层。
   </p>
 
   <div class="actions">
-    <a class="btn" href="/login?intent=token">申请访问 Token</a>
-    <a class="btn ghost" href="/app">进入工作台</a>
-    <a class="btn ghost" href="/api/health">查看服务健康状态</a>
+    <a class="btn" href="/app">进入工作台</a>
+    <a class="btn ghost" href="#system">查看服务体系</a>
+    <a class="btn ghost" href="/login?intent=token">申请 Token</a>
   </div>
 
+  <h2 class="section-title" id="system">三层业务体系</h2>
+  <p class="section-note">
+    发现层解决「进不进候选、名字说得对不对」，交易层解决「能不能下单、能不能履约」，
+    治理层解决「事实会不会被营销污染、结论能不能复核」。三层共用一份事实源，不做三套口径。
+  </p>
   <section class="features">
     <div class="feature">
-      <h3><span class="dot"></span>素材上传与断点续传</h3>
-      <p>分片续传单文件最大 2GB，断网断电按 offset 续传；zip/pdf/doc/xls/ppt 均可解析入库。</p>
+      <span class="layer-tag">IDENTITY · 身份层</span>
+      <h3><span class="dot"></span>可发现：身份不被张冠李戴</h3>
+      <p>统一名称、统一代码、地址与 <code>sameAs</code> 实体消歧；按用途放行检索型爬虫，关键事实服务端可读；JSON-LD 与页面可见文案逐字一致。</p>
     </div>
     <div class="feature">
-      <h3><span class="dot"></span>知识库自动内化</h3>
-      <p>解析后自动切块、生成知识卡片，按用户隔离，后台排队分析，进度随时可查。</p>
+      <span class="layer-tag">OFFERING · 供给层</span>
+      <h3><span class="dot"></span>可交易：供给能被选中并下单</h3>
+      <p>产品、能力、生产站点、MOQ 与交期结构化表达；商品 Feed 与 ACP / AP2 / UCP 按平台成熟度接入，先要交易资格，再谈 checkout。</p>
     </div>
     <div class="feature">
-      <h3><span class="dot"></span>检索与知识问答</h3>
-      <p>关键词检索命中片段与出处；问答结合知识库生成，资料不足明确说缺什么，不编造。</p>
+      <span class="layer-tag">EVIDENCE · 证据层</span>
+      <h3><span class="dot"></span>可验证：每个结论都有出处</h3>
+      <p>认证、专利、检测报告与客户案例各自绑定可索引 URL；三库分治保持事实唯一源，版本留痕、变更可回滚，杜绝自说自话。</p>
     </div>
     <div class="feature">
-      <h3><span class="dot"></span>语音与图像生成</h3>
-      <p>TTS 合成 wav（CosyVoice / Qwen3 双引擎），文生图出图，产物直接落盘可下载。</p>
+      <h3><span class="dot"></span>发现层基础设施</h3>
+      <p>robots.txt 按用途三分而非按厂商一刀切；llms.txt 提供机器可读目录；结构化数据以零校验错误为底线，不做「排名开关」的幻觉。</p>
     </div>
     <div class="feature">
-      <h3><span class="dot"></span>标准 MCP 接入</h3>
-      <p>Streamable HTTP 暴露 13 个工具，手机号即可初始化会话，外部 agent 免改造直连。</p>
+      <h3><span class="dot"></span>交易层接入路径</h3>
+      <p>Feed 九字段与价格库存同源；明确履约确定性优先，先开 <code>is_eligible_search</code>，再评估代理下单所需的授权与责任边界。</p>
     </div>
     <div class="feature">
-      <h3><span class="dot"></span>工作台一体化</h3>
-      <p>素材、知识库、创意灵感、运维监控同库同源，网页工作台与 MCP 工具共享同一份数据。</p>
+      <h3><span class="dot"></span>治理层持续运营</h3>
+      <p>事实库 / 营销表达库 / 工作库物理隔离；一事实一版本、无证据不入事实库、全链路留痕，季度复检形成连续记录。</p>
     </div>
   </section>
+
+  <h2 class="section-title" id="audit">AUDIT-7 七维审计</h2>
+  <p class="section-note">
+    先能被检索，再谈写得好。七项维度覆盖从抓取到治理的完整链路；权重按国内 / 出海场景分别设定，避免一套口径打天下。
+  </p>
+  <section class="audit-grid">
+    <div class="audit-card"><b>L0 · 抓取可达性</b><span>关键页对目标 UA 均返回 200 且正文可见。国内 15% / 出海 20%。</span></div>
+    <div class="audit-card"><b>L1 · 实体身份一致性</b><span>全渠道零冲突；无品类词提示也能正确识别。国内 20% / 出海 20%。</span></div>
+    <div class="audit-card"><b>L2 · 本体覆盖度</b><span>核心实体不少于 6 类，SHACL 校验零错误。国内 20% / 出海 15%。</span></div>
+    <div class="audit-card"><b>L3 · 证据可验证性</b><span>每项证据一个可索引 URL，核验链接可达。国内 20% / 出海 20%。</span></div>
+    <div class="audit-card"><b>L4 · 内容可引用性</b><span>核心页前 1/3 含可核验事实。国内 15% / 出海 15%。</span></div>
+    <div class="audit-card"><b>L5 · 平台与模型适配</b><span>各目标平台稳定更新，不引用未核实的占比数字。国内 5% / 出海 5%。</span></div>
+    <div class="audit-card"><b>L6 · 治理与持续更新</b><span>季度复检有连续记录与归因。国内 5% / 出海 5%。</span></div>
+    <div class="audit-card"><b>交付节奏</b><span>P1 诊断 → P2 本体建模 → P3 落地实施 → P4 验证运营；按页面数、主体数与目标模型数计价。</span></div>
+  </section>
+
+  <h2 class="section-title" id="discipline">结论纪律：审计四铁律</h2>
+  <p class="section-note">
+    在终端里，「真的没有」和「工具没跑成」长得一模一样——都是没有输出。没有验证支撑的「未发现问题」就是交付事故。
+  </p>
+  <section class="rules">
+    <div class="rule"><b>01 对照组</b><p>同一命令加一条已知必然存在的模式再跑一遍；必须命中至少一条，否则扫描作废。</p></div>
+    <div class="rule"><b>02 覆盖计数</b><p>报告扫了多少对象，而不是只报命中数；写明「共扫描 N 个」。</p></div>
+    <div class="rule"><b>03 退出码</b><p>每次检查退出码，非 0 单独标注；非 0 只能写「未能验证」。</p></div>
+    <div class="rule"><b>04 路径自证</b><p>先确认目标存在且可读，再谈里面有没有；路径写错等于扫了空气。</p></div>
+  </section>
+
+  <h2 class="section-title">边界与验收口径</h2>
+  <p class="section-note">可以测的才写进合同，趋势只报方向，做不到的绝不承诺。</p>
+  <section class="boundary">
+    <div class="yes">
+      <h4>可测可承诺</h4>
+      <ul>
+        <li>关键页抓取成功率</li>
+        <li>结构化数据校验零错误</li>
+        <li>证据页独立可访问率</li>
+        <li>全渠道口径一致率</li>
+      </ul>
+    </div>
+    <div class="trend">
+      <h4>可测但不承诺</h4>
+      <ul>
+        <li>实体识别正确率</li>
+        <li>引用份额（只报趋势）</li>
+        <li>检索与 AI 引用同步波动的方向性判断</li>
+      </ul>
+    </div>
+    <div class="no">
+      <h4>禁止承诺</h4>
+      <ul>
+        <li>保排名 / 保首推 / 保收录率</li>
+        <li>「引用提升 40%」等论文基准上限</li>
+        <li>任何模型的固定来源占比</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="facts">
+    <b>研究口径提示</b>　页面属性只解释站内引用差异约 2.8%，检索解释 32%，46% 的品牌提及没有支撑页面（arXiv 2610.15033，15.8 万答案 / 46.8 万引用）；252,000 次试验显示主题相关性与列表位置效力最强，纯格式修改几乎无效。上述数字均为机制性结论与方向性参考，<b>不是效果承诺</b>，不同样本口径不可拼接或取均值。GEO 是 SEO 的上游而非替代。
+  </div>
 </main>
 
 <footer>
-  <span>同心圆知识管理体系 · opc-mcp v0.1.0 · OPC Workbench</span>
+  <span>B2A 业务服务体系 · 同心圆 OPC 工作台 · OPC Workbench</span>
   <span>MCP 端点：<code id="mcpEndpoint">/mcp</code></span>
 </footer>
 
