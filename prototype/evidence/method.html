@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>审计方法 · AUDIT-7 与四铁律｜同心圆</title>
+<meta name="description" content="同心圆 B2A 业务服务的公开审计方法：AUDIT-7 七维权重、审计四铁律、可承诺与禁止承诺的边界。">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<link rel="canonical" href="https://ai.boraydata.com/method">
+<meta property="og:type" content="article">
+<meta property="og:title" content="审计方法 · AUDIT-7 与四铁律">
+<meta property="og:description" content="七维审计与四铁律：先证明工具有效，再谈结论。">
+<meta property="og:url" content="https://ai.boraydata.com/method">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://ai.boraydata.com/method",
+  "url": "https://ai.boraydata.com/method",
+  "name": "审计方法 · AUDIT-7 与四铁律",
+  "description": "AUDIT-7 七维权重、审计四铁律与验收边界的公开说明。",
+  "isPartOf": {"@type": "WebSite", "name": "同心圆 · B2A 业务服务", "url": "https://ai.boraydata.com/"},
+  "about": [{"@type": "Thing", "name": "AUDIT-7 七维审计"}, {"@type": "Thing", "name": "审计四铁律"}]
+}
+</script>
+<style>body{margin:0;background:#070c17;color:#e9effc;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}header,main,footer{max-width:900px;margin:auto;padding:20px}header{border-bottom:1px solid #22304a}nav a,footer a{color:#7ce0c3;margin-right:14px;text-decoration:none}h1{color:#7ce0c3}h2{margin-top:32px;border-left:3px solid #4c8dff;padding-left:10px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #22304a;padding:8px;text-align:left;vertical-align:top}code{color:#f2b45c}.note{color:#93a1bd;font-size:14px}</style>
+</head>
+<body>
+<header><a href="/">同心圆 · B2A 业务服务</a> · 公开方法页</header>
+<nav><a href="/evidence">证据索引</a><a href="/audit-sample">审计样本</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/faq">常见问题</a></nav>
+<main>
+<h1>审计方法：AUDIT-7 七维权重与四铁律</h1>
+<p>先能被检索，再谈写得好。AUDIT-7 覆盖从抓取到治理的完整链路；每项结论必须能回答「扫了多少、对照命中多少、退出码多少、路径是否存在」。</p>
+
+<h2>七维权重（国内 / 出海）</h2>
+<table>
+<tr><th>维度</th><th>核验对象</th><th>国内</th><th>出海</th></tr>
+<tr><td>L0 抓取可达性</td><td>关键页对目标 UA 返回 200 且正文可见</td><td>15%</td><td>20%</td></tr>
+<tr><td>L1 实体身份一致性</td><td>全渠道零冲突；无品类词也能正确识别</td><td>20%</td><td>20%</td></tr>
+<tr><td>L2 本体覆盖度</td><td>核心实体不少于 6 类，SHACL 校验零错误</td><td>20%</td><td>15%</td></tr>
+<tr><td>L3 证据可验证性</td><td>每项证据一个可索引 URL，核验链接可达</td><td>20%</td><td>20%</td></tr>
+<tr><td>L4 内容可引用性</td><td>核心页前 1/3 含可核验事实</td><td>15%</td><td>15%</td></tr>
+<tr><td>L5 平台与模型适配</td><td>目标平台稳定更新，不引用未核实占比</td><td>5%</td><td>5%</td></tr>
+<tr><td>L6 治理与持续更新</td><td>季度复检有连续记录与归因</td><td>5%</td><td>5%</td></tr>
+</table>
+<p class="note">权重与落地页「AUDIT-7 七维审计」段一致，属方法口径，不是效果承诺。</p>
+
+<h2>审计四铁律</h2>
+<table>
+<tr><th>规则</th><th>执行口径</th></tr>
+<tr><td>01 对照组</td><td>同一命令加一条已知必然存在的模式再跑一遍；必须命中至少一条，否则扫描作废。</td></tr>
+<tr><td>02 覆盖计数</td><td>报告扫了多少对象，而不是只报命中数；写明「共扫描 N 个」。</td></tr>
+<tr><td>03 退出码</td><td>每次检查退出码，非 0 单独标注；非 0 只能写「未能验证」。</td></tr>
+<tr><td>04 路径自证</td><td>先确认目标存在且可读，再谈里面有没有；路径写错等于扫了空气。</td></tr>
+</table>
+
+<h2>验收边界</h2>
+<p><b>可测可承诺：</b>关键页抓取成功率、结构化数据校验零错误、证据页独立可访问率、全渠道口径一致率。</p>
+<p><b>可测但不承诺：</b>实体识别正确率、引用份额（只报趋势）、检索与 AI 引用同步波动的方向性判断。</p>
+<p><b>禁止承诺：</b>保排名 / 保首推 / 保收录率；引用提升 40% 等论文基准上限；任何模型的固定来源占比。</p>
+<p class="note">相关 agent 可读规则见 <a href="/ontology-shacl.ttl">SHACL 校验图形</a>；一次真实执行记录见 <a href="/audit-sample">审计样本</a>。</p>
+</main>
+<footer>同心圆 · B2A 业务服务 · v1.1 · 最后更新 2026-11-30 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a></footer>
+</body>
+</html>

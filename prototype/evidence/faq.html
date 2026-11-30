@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常见问题｜同心圆 B2A 业务服务</title>
+<meta name="description" content="关于同心圆 B2A 业务服务、/app 事实源边界、效果承诺、机器人策略、本体文件与复检方式的公开问答。">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<link rel="canonical" href="https://ai.boraydata.com/faq">
+<meta property="og:type" content="article">
+<meta property="og:title" content="常见问题｜同心圆 B2A 业务服务">
+<meta property="og:description" content="公开问答：能承诺什么、不能承诺什么、如何核验。">
+<meta property="og:url" content="https://ai.boraydata.com/faq">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://ai.boraydata.com/faq",
+  "url": "https://ai.boraydata.com/faq",
+  "name": "常见问题｜同心圆 B2A 业务服务",
+  "mainEntity": [
+    {"@type":"Question","name":"什么是 B2A 业务服务？","acceptedAnswer":{"@type":"Answer","text":"B2A 业务服务面向 Agent 检索与交易链路，用同一份事实底座贯通发现层、交易层与治理层：身份层解决可发现，供给层解决可下单可履约，证据层解决结论可验证。"}},
+    {"@type":"Question","name":"/app 可以作为 agent 引用的事实来源吗？","acceptedAnswer":{"@type":"Answer","text":"不可以。/app 是需要账号的 SPA 空壳，正文不做服务端渲染；llms.txt 已明示不应作为事实来源。公开事实以根路径落地页、公开证据页与本体文件为准。"}},
+    {"@type":"Question","name":"是否承诺引用提升或排名？","acceptedAnswer":{"@type":"Answer","text":"不承诺。保排名、保首推、保收录率，以及任何模型的固定来源占比都属于禁止承诺项；引用份额只报趋势，不作为合同指标。"}},
+    {"@type":"Question","name":"机器人策略为什么按用途分而不是按厂商一刀切？","acceptedAnswer":{"@type":"Answer","text":"检索型 UA 必须放行，否则会从 AI 答案中消失；用户触发型通常放行；训练型是商业与法务选择。本站只写有厂商文档的 UA，不写查无出处的自定义 UA。"}} ,
+    {"@type":"Question","name":"本体文件在哪里，如何校验？","acceptedAnswer":{"@type":"Answer","text":"站点本体见 /ontology.ttl，校验规则见 /ontology-shacl.ttl。两者均可公开 GET；本体只写页面可见且与调研口径一致的事实，未取得一手出处的统一代码、地址与外部 sameAs 标记待核。"}},
+    {"@type":"Question","name":"如何核验审计结论？","acceptedAnswer":{"@type":"Answer","text":"按四铁律核验：对照组、覆盖计数、退出码、路径自证。一次执行的结构化记录见 /audit-log.txt，面向阅读的版本见 /audit-sample。"}}
+  ]
+}
+</script>
+<style>body{margin:0;background:#070c17;color:#e9effc;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}header,main,footer{max-width:900px;margin:auto;padding:20px}header{border-bottom:1px solid #22304a}nav a,footer a{color:#7ce0c3;margin-right:14px;text-decoration:none}h1{color:#7ce0c3}h2{margin-top:32px;border-left:3px solid #4c8dff;padding-left:10px}.qa{border-bottom:1px solid #22304a;padding:12px 0}.q{color:#f2b45c;font-weight:600}.note{color:#93a1bd;font-size:14px}</style>
+</head>
+<body>
+<header><a href="/">同心圆 · B2A 业务服务</a> · 公开问答页</header>
+<nav><a href="/evidence">证据索引</a><a href="/method">审计方法</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/audit-sample">审计样本</a></nav>
+<main>
+<h1>常见问题</h1>
+<div class="qa"><div class="q">什么是 B2A 业务服务？</div><div>面向 Agent 检索与交易链路，用同一份事实底座贯通发现层、交易层与治理层：身份层解决可发现，供给层解决可下单可履约，证据层解决结论可验证。</div></div>
+<div class="qa"><div class="q">/app 可以作为 agent 引用的事实来源吗？</div><div>不可以。/app 是需要账号的 SPA 空壳，正文不做服务端渲染；<a href="/llms.txt">llms.txt</a> 已明示不应作为事实来源。公开事实以根路径落地页、公开证据页与本体文件为准。</div></div>
+<div class="qa"><div class="q">是否承诺引用提升或排名？</div><div>不承诺。保排名、保首推、保收录率，以及任何模型的固定来源占比都属于禁止承诺项；引用份额只报趋势，不作为合同指标。</div></div>
+<div class="qa"><div class="q">机器人策略为什么按用途分而不是按厂商一刀切？</div><div>检索型 UA 必须放行，否则会从 AI 答案中消失；用户触发型通常放行；训练型是商业与法务选择。本站只写有厂商文档的 UA，不写查无出处的自定义 UA。详见 <a href="/robots.txt">robots.txt</a>。</div></div>
+<div class="qa"><div class="q">本体文件在哪里，如何校验？</div><div><a href="/ontology.ttl">站点本体</a>与 <a href="/ontology-shacl.ttl">SHACL 校验图形</a>均可公开 GET。本体只写页面可见且与调研口径一致的事实；未取得一手出处的统一代码、地址与外部 sameAs 标记待核，不写推测值。</div></div>
+<div class="qa"><div class="q">如何核验审计结论？</div><div>按四铁律核验：对照组、覆盖计数、退出码、路径自证。结构化记录见 <a href="/audit-log.txt">audit-log.txt</a>，阅读版见 <a href="/audit-sample">审计样本</a>。</div></div>
+<p class="note">本页为服务端可读静态正文；结构化问答使用 FAQPage 标记。</p>
+</main>
+<footer>同心圆 · B2A 业务服务 · v1.1 · 最后更新 2026-11-30 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a></footer>
+</body>
+</html>

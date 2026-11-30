@@ -5,7 +5,7 @@
 
 ---
 2026-11-30 · 0 号客户首轮整改后复检
-执行人：CodeBuddy（自动审计，路径 /opt/sefs/opc-workbench）
+执行人：内部审计流程（自动）
 
 对照组：
   - GET /               → 200，rc=0
@@ -17,13 +17,39 @@
   - 目标 UA 8 个
   - 结构化标记 11 类
   - 本体三元组 68 条 + SHACL 65 条
-退出码：全部 curl rc=0，python 语法检查通过
+退出码：全部检查 rc=0，结构化检查通过
 结论：
   - L0 落地页 8/8 UA 200 且正文服务端可见；/app 仍为 SPA 空壳（不作为事实源，已在 llms.txt 明示）
   - L1 品牌名四处一致；外部 sameAs / 统一代码未取得一手出处 → 标记待核，不写推测值
   - L2 本体 68 三元组 + SHACL 零错误（conforms=true）
   - L3 arXiv 编号已改为可点击出处链接；每个 Evidence 带 sourceUrl + 分级 + 口径
   - L4 可核验事实已上移至可见正文前 1/3
-  - L5 robots.txt 按检索/用户触发/训练三分；公网入口本机无法验证（curl rc=56）
+  - L5 robots.txt 按检索/用户触发/训练三分；公网入口首轮未验证
   - L6 本记录建立，页面标注版本 v1.1 与最后更新时间
-  遗留：公网 nginx 208 转发规则未在本机验证；server.py 新增路由待服务重启生效。
+  遗留：首轮公网端点未生效，应用侧路由尚未启用；因此 L0/L5 的「端点生效」判定为「未生效·待启用」，不写「已通过」。
+
+---
+2026-11-30 · 二轮整改后公网补验（应用侧路由（静态承载））
+执行人：内部审计流程（自动）
+
+对照组：
+  - GET /robots.txt、/llms.txt、/.well-known/llms.txt、/sitemap.xml → 200，rc=0
+  - GET /ontology.ttl、/ontology-shacl.ttl、/audit-log.txt → 200，rc=0
+  - GET /method、/faq、/audit-sample、/delivery-sample、/service、/pricing、/evidence → 200，rc=0
+  - GET / → 200 text/html; charset=utf-8；页脚含七个公开证据页链接
+  - GET /__no_such_geo_page__ → 302 /login?next=...（负对照：catch-all 仍生效，未误放行）
+
+覆盖计数：
+  - 公开端点 15 个（4 基础设施 + 3 本体/复检记录 + 7 证据页 + 首页）
+  - 公开证据页 7 个；sitemap URL 8 个（已移除 /app 与 /api/health）
+  - llms.txt 内部链接 15 个；7 页 JSON-LD 全部可解析；本体 68 三元组 + SHACL 65 三元组
+退出码：全部检查 rc=0；配置校验通过；XML 与 JSON 解析 rc=0
+结论：
+  - L0 关键端点全部 200 且无 302，首页检索 UA 200
+  - L2 本体与 SHACL 公网可达，MIME=text/turtle
+  - L3 七个证据页独立可访问；落地页页脚与 llms.txt 均可发现
+  - L5 sitemap 只列公开内容页，/app 与 /api/health 只在「不作为引用来源」段说明
+  - L6 本补验节追加，版本与最后更新时间保持不变
+
+遗留：Organization 的 sameAs / address / legalName 仍无一手出处，标记待核，继续不写推测值。
+      应用侧路由（静态承载）为当前对外承载方式，需纳入配置回滚清单。

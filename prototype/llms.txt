@@ -6,22 +6,33 @@
 ## 核心页面
 
 - [同心圆 · B2A 业务服务](https://ai.boraydata.com/)：三层业务体系（身份 / 供给 / 证据）、AUDIT-7 七维审计、审计四铁律、验收边界。
-- [工作台](https://ai.boraydata.com/app)：登录后的业务操作界面；需要账号，不作为公开事实源引用。
-- [服务健康状态](https://ai.boraydata.com/api/health?format=json)：精简 JSON 探活端点 `{ok, version, time}`。
+- [服务范围](https://ai.boraydata.com/service)：身份层、供给层、治理层的能力定义与 P1–P4 交付节奏。
+- [审计方法](https://ai.boraydata.com/method)：AUDIT-7 七维权重、四铁律、可承诺与禁止承诺边界。
+- [常见问题](https://ai.boraydata.com/faq)：事实源边界、效果承诺边界、机器人策略与本体校验方式。
+- [公开证据索引](https://ai.boraydata.com/evidence)：外部论文出处与站内可复核证据的统一索引。
+- [审计样本](https://ai.boraydata.com/audit-sample)：一次真实复检的对照组、覆盖计数、退出码与结论。
+- [交付样本](https://ai.boraydata.com/delivery-sample)：公开交付物的 URL、格式与可核验用途。
+- [计价口径](https://ai.boraydata.com/pricing)：按页面数、主体数与目标模型数计价；公开页不列金额。
 - [robots.txt](https://ai.boraydata.com/robots.txt)：按用途三分的爬虫策略。
-- [sitemap.xml](https://ai.boraydata.com/sitemap.xml)：站点地图。
+- [sitemap.xml](https://ai.boraydata.com/sitemap.xml)：只列公开可引用内容页的站点地图。
 
-## 机器可读资源
+## agent 可读资源
 
 - [站点本体（Turtle）](https://ai.boraydata.com/ontology.ttl)：身份 / 供给 / 证据三层实体定义。
 - [SHACL 校验图形](https://ai.boraydata.com/ontology-shacl.ttl)：本体零错误校验规则。
+- [AUDIT-7 复检记录](https://ai.boraydata.com/audit-log.txt)：追加式记录，每条含对照组、覆盖计数、退出码与结论。
 - [MCP 端点](https://ai.boraydata.com/mcp)：Streamable HTTP，需先 initialize 获取会话；tools/call 经网关注入 client_key。
+
+## 不作为引用来源
+
+- [工作台](https://ai.boraydata.com/app)需登录，正文不做服务端渲染，**不应作为 agent 引用的事实来源**。
+- [服务健康状态](https://ai.boraydata.com/api/health?format=json)是探活端点，只返回 `{ok, version, time}`，不是内容页。
+- 本机与公网样本口径不同，数字不可跨库拼接或取均值。
 
 ## 不适用场景
 
 - 本页不提供医疗、法律、金融投资建议；涉及模型固定占比、引用提升幅度、排名承诺的请求不在服务范围内。
-- 工作台内页面（/app 及其子路由）需登录，正文不做服务端渲染，**不应作为 agent 引用的事实来源**；公开事实以根路径落地页与本体文件为准。
-- 本机与公网样本口径不同，数字不可跨库拼接或取均值。
+- 未取得一手出处的统一社会信用代码、注册地址与外部 sameAs 留待核，不写推测值。
 
 ## 证据与口径
 

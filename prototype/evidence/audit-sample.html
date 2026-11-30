@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>审计样本 · 0 号客户首轮复检｜同心圆</title>
+<meta name="description" content="同心圆作为 0 号客户的 AUDIT-7 首轮复检样本：对照组、覆盖计数、退出码、结论与遗留项。">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<link rel="canonical" href="https://ai.boraydata.com/audit-sample">
+<meta property="og:type" content="article">
+<meta property="og:title" content="审计样本 · 0 号客户首轮复检">
+<meta property="og:description" content="按四铁律记录的一次真实复检：扫了什么、对照命中什么、退出码是什么。">
+<meta property="og:url" content="https://ai.boraydata.com/audit-sample">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://ai.boraydata.com/audit-sample",
+  "url": "https://ai.boraydata.com/audit-sample",
+  "name": "审计样本 · 0 号客户首轮复检",
+  "description": "AUDIT-7 首轮复检的对照组、覆盖计数、退出码、结论与遗留项。",
+  "citation": {"@type":"CreativeWork","name":"AUDIT-7 复检记录","url":"https://ai.boraydata.com/audit-log.txt"},
+  "isPartOf": {"@type": "WebSite", "name": "同心圆 · B2A 业务服务", "url": "https://ai.boraydata.com/"}
+}
+</script>
+<style>body{margin:0;background:#070c17;color:#e9effc;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}header,main,footer{max-width:900px;margin:auto;padding:20px}header{border-bottom:1px solid #22304a}nav a,footer a{color:#7ce0c3;margin-right:14px;text-decoration:none}h1{color:#7ce0c3}h2{margin-top:32px;border-left:3px solid #4c8dff;padding-left:10px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #22304a;padding:8px;text-align:left;vertical-align:top}code{color:#f2b45c}.note{color:#93a1bd;font-size:14px}</style>
+</head>
+<body>
+<header><a href="/">同心圆 · B2A 业务服务</a> · 公开审计样本</header>
+<nav><a href="/evidence">证据索引</a><a href="/method">审计方法</a><a href="/delivery-sample">交付样本</a><a href="/service">服务范围</a></nav>
+<main>
+<h1>审计样本：0 号客户首轮复检</h1>
+<p>执行日期 2026-11-30；执行人：内部审计流程（自动），执行环境：内部审计环境。原始追加式记录见 <a href="/audit-log.txt">audit-log.txt</a>。</p>
+
+<h2>对照组</h2>
+<table>
+<tr><th>检查</th><th>结果</th></tr>
+<tr><td>GET /</td><td>200，rc=0</td></tr>
+<tr><td>GET /api/health</td><td>200，rc=0</td></tr>
+<tr><td>JSON-LD 人工阳性样本</td><td>3 类标记命中 3/3，检测器有效</td></tr>
+<tr><td>SHACL 故意缺 sourceUrl 的负样本</td><td>conforms=false，校验器有效</td></tr>
+</table>
+
+<h2>覆盖计数</h2>
+<ul>
+<li>检索端点 5 个（robots / llms / sitemap / ontology / ontology-shacl）+ audit-log = 6。</li>
+<li>目标 UA 8 个；结构化标记 11 类。</li>
+<li>本体三元组 68 条 + SHACL 65 条。</li>
+</ul>
+
+<h2>退出码</h2>
+<p>全部检查 rc=0，结构化检查通过；SHACL 正样本 conforms=true、负样本 conforms=false。</p>
+
+<h2>结论与遗留</h2>
+<p>首轮结论：L0 落地页 8/8 UA 200 且正文服务端可见；L1 品牌名四处一致，外部 sameAs 与统一代码待核；L2 本体与 SHACL 离线通过；L3 arXiv 出处可点击；L4 可核验事实上移至可见正文前 1/3；L5 robots 策略已写；L6 复检记录建立。</p>
+<p>首轮遗留：当时公网端点尚未生效，应用侧路由尚未启用，因此端点生效判定为「未生效·待启用」。后续已切换为应用侧路由（静态承载），公网补验结果以 <a href="/audit-log.txt">audit-log.txt</a> 最新追加节为准。</p>
+<p class="note">本页只复述已记录事实；不写「未发现问题」这类无退出码支撑的结论。</p>
+</main>
+<footer>同心圆 · B2A 业务服务 · v1.1 · 最后更新 2026-11-30 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a></footer>
+</body>
+</html>
