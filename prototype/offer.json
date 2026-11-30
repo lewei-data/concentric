@@ -1,0 +1,34 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Offer",
+  "@id": "https://ai.boraydata.com/offer.json",
+  "name": {"@value": "GEO 本体化知识库审计与优化服务", "@language": "zh"},
+  "description": {"@value": "按页面数、主体数与目标模型数计价；公开页不列金额，Agent 下单路径尚在补齐。", "@language": "zh"},
+  "url": "https://ai.boraydata.com/service",
+  "seller": {
+    "@id": "https://ai.boraydata.com/#organization",
+    "@type": "Organization",
+    "name": {"@value": "同心圆", "@language": "zh"},
+    "url": "https://ai.boraydata.com/",
+    "sameAs": ["https://www.zhihu.com/people/li-wen-feng-19-50"],
+    "description": {"@value": "把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。", "@language": "zh"}
+  },
+  "itemOffered": {
+    "@type": "Service",
+    "name": {"@value": "GEO 本体化知识库审计与优化服务", "@language": "zh"},
+    "url": "https://ai.boraydata.com/service",
+    "provider": {"@id": "https://ai.boraydata.com/#organization"}
+  },
+  "availability": "https://schema.org/PreOrder",
+  "eligibleRegion": {
+    "@type": "Country",
+    "name": "CN"
+  },
+  "additionalProperty": [
+    {
+      "@type": "PropertyValue",
+      "name": "AUDIT-8 L7 门禁自评",
+      "value": "Offer 存在；价格不可解析、交期未声明、Agent 下单路径不可用，履约与验收缺 SKU 级可引用凭证。按五项判据当前 1/5，Gate 2 未通过。要人点、要人登录、要人打电话的入口，对 Agent 来说等于不存在。"
+    }
+  ]
+}

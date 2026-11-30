@@ -5,7 +5,7 @@
 
 # ============================================================
 # 同心圆 · B2A 业务服务 —— 站点本体（身份 / 供给 / 证据 三层）
-# 编制：2026-11-30（0 号客户整改）
+# 编制：2026-11-30（0 号客户整改）；AUDIT-8 同步：2026-12-01
 # 纪律：只写页面可见且与调研口径一致的事实；知乎官方主页已作为 sameAs，
 #       统一社会信用代码、注册地址与 Wikidata sameAs 仍待一手出处核后补，
 #       不写推测值（避免实体层张冠李戴）。
@@ -40,7 +40,7 @@ ex:Service_b2a a schema:Service ;
 
 ex:Capability_discovery a ex:Capability ;
     skos:prefLabel "发现层 · 可信可见"@zh ;
-    ex:summary "robots.txt 按用途三分、llms.txt 机器目录、Schema 零校验错误、关键事实服务端可读。"@zh .
+    ex:summary "robots.txt 按用途三分、llms.txt agent 可读目录、Schema 零校验错误、关键事实服务端可读。"@zh .
 
 ex:Capability_transaction a ex:Capability ;
     skos:prefLabel "交易层 · 可下单可履约"@zh ;
@@ -55,8 +55,8 @@ ex:Capability a skos:Concept ;
 
 ex:Service_audit a schema:Service ;
     schema:name "GEO 本体化知识库审计与优化服务"@zh ;
-    schema:serviceType "AUDIT-7 七维审计"@zh ;
-    schema:description "按抓取可达性、实体身份一致性、本体覆盖度、证据可验证性、内容可引用性、平台适配、治理持续更新七维审计。"@zh ;
+    schema:serviceType "AUDIT-8 八维审计（含 L7 门禁）"@zh ;
+    schema:description "L0-L6 七维加权，并以 L7 可交易性作门禁维：5/5 通过，3-4 有条件总分封顶 89，0-2 不通过总分封顶 69。"@zh ;
     schema:provider ex:Org_tongxinyuan .
 
 ex:AuditDimension a skos:Concept ;
@@ -69,6 +69,29 @@ ex:L3_Evidence     a ex:AuditDimension ; skos:prefLabel "L3 证据可验证性"@
 ex:L4_Citability   a ex:AuditDimension ; skos:prefLabel "L4 内容可引用性"@zh .
 ex:L5_Platform     a ex:AuditDimension ; skos:prefLabel "L5 平台与模型适配"@zh .
 ex:L6_Governance   a ex:AuditDimension ; skos:prefLabel "L6 治理与持续更新"@zh .
+ex:L7_Transactionability a ex:AuditDimension ; skos:prefLabel "L7 可交易性（门禁维，不参与权重）"@zh .
+
+ex:AuditGate a skos:Concept ;
+    skos:prefLabel "审计门禁"@zh .
+
+ex:Gate2_Transactionability a ex:AuditGate ;
+    skos:prefLabel "Gate 2 · 可交易性"@zh ;
+    ex:rule "5/5 通过；3-4 有条件，总分封顶 89；0-2 不通过，总分封顶 69。"@zh ;
+    ex:criteria "Offer 存在、价格可解析、交期声明、下单路径对 Agent 可用、履约与验收可引用。"@zh ;
+    ex:note "要人点、要人登录、要人打电话的入口，对 Agent 来说等于不存在。"@zh .
+
+# 供给层 Offer：只写已具备事实，不写推测价格或下单能力
+ex:Offer_audit a schema:Offer ;
+    schema:name "GEO 本体化知识库审计与优化服务"@zh ;
+    schema:description "按页面数、主体数与目标模型数计价；公开页不列金额，Agent 下单路径尚在补齐。"@zh ;
+    schema:url <https://ai.boraydata.com/offer.json> ;
+    schema:seller ex:Org_tongxinyuan ;
+    schema:itemOffered ex:Service_audit ;
+    ex:transactionStatus ex:NotAgentOrderable ;
+    ex:note "五项判据当前 1/5：仅 Offer 存在；价格不可解析、交期未声明、Agent 下单路径不可用、履约与验收缺 SKU 级可引用凭证；Gate 2 未通过。"@zh .
+
+ex:NotAgentOrderable a skos:Concept ;
+    skos:prefLabel "尚不可由 Agent 下单"@zh .
 
 # ---------- 证据层 Evidence ----------
 ex:Evidence_arxiv261015033 a ex:Evidence ;

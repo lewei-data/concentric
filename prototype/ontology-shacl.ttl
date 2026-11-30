@@ -49,6 +49,31 @@ ex:ServiceShape a sh:NodeShape ;
         sh:message "服务必须指向一个 Organization，避免身份层缺失。"@zh ;
     ] .
 
+ex:OfferShape a sh:NodeShape ;
+    sh:targetClass schema:Offer ;
+    sh:property [
+        sh:path schema:name ;
+        sh:minCount 1 ;
+        sh:message "Offer 必须有名称。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:url ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "Offer 必须有可索引 URL。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:seller ;
+        sh:minCount 1 ;
+        sh:class schema:Organization ;
+        sh:message "Offer 必须指向一个 Organization。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:itemOffered ;
+        sh:minCount 1 ;
+        sh:message "Offer 必须声明所提供的服务。"@zh ;
+    ] .
+
 ex:EvidenceShape a sh:NodeShape ;
     sh:targetClass ex:Evidence ;
     sh:property [

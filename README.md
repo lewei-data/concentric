@@ -3,6 +3,8 @@
 18 名 AI 员工组成的「一人公司」（不含老板本人；名册共 19 条 = 老板 1 + AI 员工 18），用真实大模型跑内容生产流水线：选题 → 文案 → 分镜/样片 → 审核 → 审批 → 发布。
 业务配置（项目、员工、阶段、高危工具）与人读产物仍来自 Obsidian Markdown；过程数据（事件、trace、统一消息、token 用量）改落 SQLite `prototype/opc.db`（`OPC_DB=1`，`PROCESS-DATA-DB-PLAN.md`）。
 
+对外公开面是「同心圆 · B2A 业务服务」GEO 站点：公开落地页、7 张证据页、检索基础设施（`robots.txt` / `llms.txt` / `sitemap.xml`）、站点本体与 SHACL 校验、Offer 与追加式复检记录；由新版「GEO 配置」后台维护并一键部署到 208 静态承载目录。方法口径来自 `终端画像与GEO` 系列文档，见 [GEO / B2A 业务线](#geo--b2a-业务线)。
+
 ## 功能概览
 
 - **员工编制**：18 名 AI 员工（小秘书 / 首席创意官 / CEO / CTO / 3×产品经理 / 3×配音 / 3×视频 / 审核 / 发布运维 / 热点采集 / 人工采集 / 知识库管理），每人独立人设与工具白名单；老板本人是真实档案，只记录不派活，不计入 AI 员工。
@@ -16,6 +18,10 @@
 - **样片渲染**：MCP-TTS 合成旁白 → OpenMontage(Remotion) 出片 → 画面验收门，竖屏 1080×1920 @30fps。
 - **内部邮件**：SMTP 发信 + 邮件审计（仅在配置了邮箱凭据文件时启用）。
 - **知识库导出**：`vault_export.py` 把公司配置与运行时动态导出为 Markdown 页面。
+- **GEO / B2A 公开站点**：`/` 为「同心圆 · B2A 业务服务」落地页（免登录），配套 7 张证据页：证据索引 / 审计方法 / 常见问题 / 审计样本 / 交付样本 / 服务范围 / 计价口径。
+- **agent 检索基础设施**：`robots.txt` 按用途三分（检索型 / 用户触发型 / 训练型）、`llms.txt` 提供 agent 可读目录、`sitemap.xml` 只列公开内容页、`ontology.ttl` + `ontology-shacl.ttl` 承载身份 / 供给 / 证据三层本体与零错误校验。
+- **AUDIT-8 审计口径**：L0–L6 七维加权 + L7 可交易性门禁；对外只报八维总分，不并列两个分数；配套 `offer.json`（L7 最小 Offer）与 `audit-log.txt`（追加式复检记录）。
+- **GEO 配置后台**：`/app/geo`（老板菜单）查看公开文件、编辑白名单文件、校验后一键部署；保存留备份，部署走 SSH 到 `192.168.21.208:/var/www/tongxinyuan` 并做 nginx 与公网 GET 校验。
 
 ## 目录结构
 
@@ -36,6 +42,17 @@ opc-workbench/
     ├── deliverables.py     # 交付物落盘（Markdown / 封面 / 分镜帧）
     ├── om_render.py        # 真实样片渲染（MCP-TTS + Remotion + 验收门）
     ├── illustration.py     # 分镜 → 透明底 SVG 插图资产
+    ├── landing.html        # 公开落地页（B2A 业务服务，根路径 `/`）
+    ├── robots.txt          # 爬虫策略：按用途三分
+    ├── llms.txt            # agent 可读目录
+    ├── sitemap.xml         # 只列公开可引用内容页
+    ├── ontology.ttl        # 站点本体（身份 / 供给 / 证据三层 + AUDIT-8）
+    ├── ontology-shacl.ttl  # SHACL 校验图形
+    ├── offer.json          # AUDIT-8 L7 最小 Offer
+    ├── audit-log.txt       # 追加式复检记录
+    ├── evidence/           # 7 张公开证据页（部署到 208 静态目录）
+    ├── geo_config.py       # GEO 配置读取 / 校验 / 备份 / 部署
+    ├── workspace/          # 部署状态、配置审计、被替换文件的备份
     ├── index.html          # 工作台控制台
     ├── login.html          # 登录页
     ├── office3d.html       # 3D 办公区
@@ -91,11 +108,16 @@ chmod +x opc.sh
 
 | 路径 | 说明 |
 | --- | --- |
-| `/` | **「同心圆知识管理体系」落地页**（`prototype/landing.html`，公开免登录；原 ai.boraydata.com 首页迁移改名，链接指向 `/login`、`/api/health`、`/app`）；设 `OPC_HOME_LEGACY=1` 并重启可回退为旧版控制台 |
+| `/` | **「同心圆 · B2A 业务服务」公开落地页**（`prototype/landing.html`，免登录）：三层业务体系、AUDIT-8 八维口径、审计四铁律与验收边界；设 `OPC_HOME_LEGACY=1` 并重启可回退为旧版控制台 |
 | `/legacy`、`/index.html`、`/app/legacy` | 旧版工作台控制台（需登录）；新版顶栏「旧版控制台」与 `/app/legacy` 都指向 `/legacy`，旧版右上角「新版界面 →」回 `/app` |
-| `/app` | 新版界面（React + Refine，页面公开、数据接口需登录）：总览 / 创意灵感 / 作品档案 / 热点 / 知识库 / 消息中心 / 组织配置 / 运维监控 / Office 3D / Meeting 3D；SPA 深链回退 `web/dist/index.html` |
+| `/app` | 新版界面（React + Refine，页面公开、数据接口需登录）：总览 / 热点 / 素材 / 加工厂 / 成品仓库 / 知识库 / 消息中心 / 运维监控 / Office 3D / Meeting 3D；老板菜单另有组织配置、模型管理、GEO 配置；SPA 深链回退 `web/dist/index.html` |
 | `/app/inspiration` | 创意灵感（CCO 视角）：热点分析 / 视频分析 / 蒸馏启发三类线索，可筛选、搜索、展开要点、跳原文 |
 | `/app/ops` | 运维监控（CTO 视角）：系统运行、任务执行、视频生成链路、异常告警与恢复运行动作 |
+| `/app/geo` | GEO 配置（仅老板、仅存量公司空间）：公开文件清单与身份字段、编辑白名单文件、一键部署与校验结果 |
+| `/robots.txt`、`/llms.txt`、`/sitemap.xml` | 公开只读检索基础设施，在登录拦截之前放行；`sitemap` 只列公开内容页，不含 `/app` 与 `/api/health` |
+| `/ontology.ttl`、`/ontology-shacl.ttl` | 站点本体与 SHACL 校验图形，`text/turtle` 公开可读 |
+| `/audit-log.txt`、`/offer.json` | 追加式复检记录；AUDIT-8 L7 最小 Offer（不编造价格、SKU 与 Agent 下单能力） |
+| `/evidence`、`/method`、`/faq`、`/audit-sample`、`/delivery-sample`、`/service`、`/pricing` | 7 张公开证据页，由 208 nginx 静态承载，经 GEO 后台部署后生效；本地应用不提供这些扩展名省略路由 |
 | `/app/assets/...` | 新版前端静态资源（带内容哈希，长缓存）；`web/` 下 `npm run build` 产物由服务端托管 |
 | `/login` | 旧版登录页；未带 `next` 时默认回跳 `/app`，带 `next=/legacy` 等则回原页面 |
 | `/office3d`、`/meeting3d` | 3D 办公区 / 会议室（需登录）；`?embed=1` 为新版 iframe 内嵌模式，隐藏重复 HUD 并通过 `postMessage` 通知父页就绪、跳转与会话过期 |
@@ -122,6 +144,8 @@ chmod +x opc.sh
 | `/api/render/resend` | POST，仅老板：按 trace 重发制作需求。`{"traceId","action":"assets\|render","shots":[镜号],"stage":"render","prompts":["..."]}`；assets 从逐镜表重新提交 ComfyUI 文生图并落 `OPC/交付物/<trace>/<项目-单号>/assets/images/`，render 把断点改到指定阶段后续跑重出片 |
 | `/api/ops` | CTO 运维监控只读聚合（`prototype/ops_monitor.py`）：`{ok,service,stats,pipeline,video,alerts,actions}` |
 | `/api/ops/recover` | POST，仅老板：`{"action":"patrol\|reload\|approve\|reject","id":"<审批号>"}`；巡检派单 / 热加载 / 处理审批 |
+| `/api/geo`、`/api/geo/file` | GET，仅老板且仅存量公司空间：GEO 概览（身份、文件清单、sitemap/robots/本体摘要、最近部署）与白名单文件正文 |
+| `/api/geo/file`、`/api/geo/deploy` | POST，仅老板且仅存量公司空间：保存白名单文件（先备份、再校验）与一键部署（SSH 到 208 → `nginx -t` → 公网 GET 校验） |
 
 ## 创意灵感与运维监控
 
@@ -131,9 +155,58 @@ chmod +x opc.sh
 - **及时处理 / 恢复运行**：页面提供「一键恢复运行」（`patrol`：清陈旧 trace → 待审批则停止派单 → 有任务在跑则等待 → 否则派单全员复工）、「热加载配置」（`reload_config`，校验失败保留旧值），以及待审审批单的直接批准/驳回；统一走 `POST /api/ops/recover`，仅老板可用并有二次确认。重启主服务或媒体引擎仍需运维执行 `opc.sh restart` / `systemctl restart`，前端不直接重启进程。
 - 两页都订阅 `/api/events` 增量刷新，另有 15s / 60s 兜底轮询；数据全部来自真实接口与文件，不造样例数据。
 
+## GEO / B2A 业务线
+
+公开站点与工作台同仓：方法论来自 `终端画像与GEO` 系列（目录 `/mnt/sefs/conring/终端画像与GEO`，只作阅读参考，不在本仓库跟踪），代码、公开文件与部署状态在本仓库维护。同一套机制分三种用途：对外面向第三方模型（GEO / B2A）、对内面向自己的 agent（个人知识库）、以及把机制产品化对外交付。
+
+### 三层业务体系与 AUDIT-8
+
+- **身份层（可发现）**：统一名称、`sameAs` 与实体消歧；按用途放行检索型爬虫；JSON-LD 与页面可见文案逐字一致。
+- **供给层（可交易）**：服务、能力与交付节奏结构化表达；Offer 只写可确认字段，不编造价格、SKU 与 Agent 下单能力。
+- **证据层（可验证）**：认证、案例与复检记录各绑定可索引 URL；本体按 RDF/OWL → SKOS → SHACL → JSON-LD → `sameAs` 的链路承载。
+- **AUDIT-8**：L0 抓取可达 / L1 实体一致 / L2 本体覆盖 / L3 证据可验证 / L4 内容可引用 / L5 平台适配 / L6 治理更新参与加权；L7 可交易性只做门禁（5/5 通过；3–4 有条件，总分封顶 89；0–2 不通过，封顶 69）。方法论文档给的是 AUDIT-7 七维加权版本，落地页、本体与复检记录已同步为 AUDIT-8。
+- **审计四铁律**：对照组、覆盖计数、退出码、路径自证；答不出「扫几组 / 对照命中几 / 退出码几」只能写「未能验证」，不能写「没有 / 已清理 / 未发现」。
+
+### 公开文件
+
+| 文件 | 作用 |
+| --- | --- |
+| `prototype/landing.html` | 落地页（`/`），三层业务体系、AUDIT-8、四铁律、验收边界；本地应用直接下发，不上传 208 |
+| `prototype/robots.txt` | 爬虫策略按用途三分：检索 / 索引型必须放行，用户触发型通常放行，训练型是商业 / 法务选择（当前放行） |
+| `prototype/llms.txt` | agent 可读目录：核心页面、可读资源、不作为引用来源、不适用场景 |
+| `prototype/sitemap.xml` | 只列公开可引用内容页（8 个 URL），不含 `/app` 与 `/api/health` |
+| `prototype/ontology.ttl` | 站点本体：身份 / 供给 / 证据三层实体 + AUDIT-8 八个维度 |
+| `prototype/ontology-shacl.ttl` | SHACL 校验图形：名称唯一语言、URL 必填、`sameAs` 约束等 |
+| `prototype/offer.json` | AUDIT-8 L7 最小 Offer，`availability=PreOrder`，自评缺口写在 `additionalProperty` |
+| `prototype/audit-log.txt` | 追加式复检记录，每条含对照组、覆盖计数、退出码与结论 |
+| `prototype/evidence/*.html` | 7 张证据页：证据索引 / 审计方法 / 常见问题 / 审计样本 / 交付样本 / 服务范围 / 计价口径 |
+
+### 部署与校验
+
+`prototype/geo_config.py` 只被老板 API 调用，按白名单读写与部署，不提供公开写入口：
+
+- **保存**：先校验（≤500KB、无空字节、公开正文不含 `/opt/sefs`、`/home/boray`、`192.168.` 等内部基础设施串；sitemap 禁 DTD/实体；HTML 必须含可解析 JSON-LD；`llms.txt` 必须含站点根 URL），再备份到 `prototype/workspace/geo-backups/`、原子替换，并追加 `geo-config-audit.jsonl`。
+- **部署**：打包白名单文件 → SSH 到 `boray@192.168.21.208:/var/www/tongxinyuan` → `sudo tar` 解包并修正权限 → `nginx -t` → 公网 GET 校验 12 个端点 → 结果写 `prototype/workspace/geo-deploy-state.json`；不 reload nginx。
+- **可覆盖环境变量**：`OPC_GEO_PUBLIC_BASE`、`OPC_GEO_DEPLOY_HOST`、`OPC_GEO_DEPLOY_DIR`、`OPC_GEO_SSH_KEY`。
+
+### 方法论文档
+
+| 文档 | 回答的问题 | 一句话结论 |
+| --- | --- | --- |
+| [00-系列索引-终端画像与GEO.md](file:///mnt/sefs/conring/终端画像与GEO/00-系列索引-终端画像与GEO.md) | 六篇正文怎么读、关键数字与使用限制 | 1–4 对外、5 对内、6 产品化 |
+| [从云端画像到终端画像-AI时代个人数据范式迁移调研.md](file:///mnt/sefs/conring/终端画像与GEO/从云端画像到终端画像-AI时代个人数据范式迁移调研.md) | 画像的产权、形态、用途怎么变了 | 从「他者推断」到「自我持有 + 可授权披露」 |
+| [GEO现状与发展方向-B端应对方案.md](file:///mnt/sefs/conring/终端画像与GEO/GEO现状与发展方向-B端应对方案.md) | 品牌怎么被 AI 找到并正确复述 | 先能被检索，再谈写得好；GEO 撞上「检索墙」 |
+| [B2A落地方案-商家侧应对手册.md](file:///mnt/sefs/conring/终端画像与GEO/B2A落地方案-商家侧应对手册.md) | 商家怎么被 agent 选中并下单 | 发现层人人要做，交易层等平台收敛 |
+| [三库分治内容管理规范.md](file:///mnt/sefs/conring/终端画像与GEO/三库分治内容管理规范.md) | 怎么保证事实不被营销污染 | 事实库是唯一源，其余两库只引用不复制 |
+| [个人知识库GEO化改造方案.md](file:///mnt/sefs/conring/终端画像与GEO/个人知识库GEO化改造方案.md) | 自己的库怎么被自己的 AI 用对 | 个人最大的污染源是自己 AI 的产出 |
+| [GEO本体化知识库审计与优化服务-汇总.md](file:///mnt/sefs/conring/终端画像与GEO/GEO本体化知识库审计与优化服务-汇总.md) | 怎么把机制变成可交付、可验收的服务 | 本体是载体，AUDIT-7 是动作，四铁律是结论底线 |
+| [三库分治模板-事实库台账与检查表.xlsx](file:///mnt/sefs/conring/终端画像与GEO/附件/三库分治模板-事实库台账与检查表.xlsx) | 事实库台账 + 证据绑定卡 + 三套检查表 | 配套工作簿 |
+
+引用这些文档的数字时注意：外部研究数字与个人库实测数字口径不同，**不可跨库拼接或取均值**；第五篇「71% 悬空链接」是推导值，先复核口径；市场规模存在四套口径（21 / 30 / 48 / 89 亿），不可跨机构拼接；对外材料须保留第六篇的「禁承诺」清单（不保排名、不保首推、不承诺引用提升幅度）。
+
 ## 首页版本与 3D 场景
 
-- 访问 `http://<host>:8848/` 默认 302 到 `/app`；需要整站回退旧版时，在 systemd drop-in 里设 `OPC_HOME_LEGACY=1` 再 `systemctl restart opc-workbench`，根路径直接返回旧版控制台，`/app` 仍保留可访问。
+- 访问 `http://<host>:8848/` 默认返回公开落地页 `landing.html`；需要整站回退旧版时，在 systemd drop-in 里设 `OPC_HOME_LEGACY=1` 再 `systemctl restart opc-workbench`，根路径回退旧版控制台，`/app` 仍保留可访问。
 - `/app/office`、`/app/meeting` 用 iframe 内嵌 3D 页面：顶层先校验 `/api/session`，iframe 启动成功后 `postMessage` 通知移除加载遮罩；场景内的会议室指示牌也用 `postMessage` 交给 React Router 切换，不再整页刷新或跳到顶层。会话过期由顶层统一跳 `/app/login`。
 - 内嵌模式隐藏 3D 页自带的 HUD / 会议记录栏 / 发起会议按钮，避免双层界面；3D 画面铺满 iframe。
 - 右侧数据栏接真实接口：办公区读 `/api/state`（员工总数、执行/会议/待命人数、员工状态列表），会议室读 `/api/meeting`（活跃状态、参会人、发言数、最新发言或最近会议结论、历史会议）；两者都订阅 `/api/events` 做增量刷新，并每 10–15s 兜底轮询。
@@ -149,9 +222,10 @@ chmod +x opc.sh
 
 ## 安全说明
 
-- 未登录访问首页或 3D 区会跳转登录页；`/vault/` 交付物链接保持公开，便于外部浏览。
+- 未登录访问工作台页面或 3D 区会跳转登录页；根路径落地页与 `/robots.txt`、`/llms.txt`、`/sitemap.xml`、本体、Offer、复检记录保持公开，`/vault/` 交付物链接也公开，便于外部浏览与 agent 读取。
 - 账号密码只存放在 Obsidian 凭据文件，仓库内不含任何明文凭据。
 - 非回环地址对外提供服务时，建议启用 Basic 鉴权：`OPC_BASIC_USER=... OPC_BASIC_PASS=... ./opc.sh start`。
+- GEO 配置与部署仅老板、仅存量公司空间可用；只认白名单文件，白名单外路径不可写、不可传；公开正文保存前拦截内部基础设施串。
 - `logs/`、`__pycache__/`、`*.log`、`*.pid` 已列入 `.gitignore`，运行日志不入库。
 
 ## 验收基线

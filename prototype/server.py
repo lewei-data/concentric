@@ -932,6 +932,7 @@ class Handler(BaseHTTPRequestHandler):
             "/ontology.ttl": ("ontology.ttl", "text/turtle; charset=utf-8"),
             "/ontology-shacl.ttl": ("ontology-shacl.ttl", "text/turtle; charset=utf-8"),
             "/audit-log.txt": ("audit-log.txt", "text/plain; charset=utf-8"),
+            "/offer.json": ("offer.json", "application/json; charset=utf-8"),
         }
         if path in _agent_files:
             rel, ctype = _agent_files[path]

@@ -5,9 +5,9 @@
 
 ## 核心页面
 
-- [同心圆 · B2A 业务服务](https://ai.boraydata.com/)：三层业务体系（身份 / 供给 / 证据）、AUDIT-7 七维审计、审计四铁律、验收边界。
+- [同心圆 · B2A 业务服务](https://ai.boraydata.com/)：三层业务体系（身份 / 供给 / 证据）、AUDIT-8 八维口径、审计四铁律、验收边界。
 - [服务范围](https://ai.boraydata.com/service)：身份层、供给层、治理层的能力定义与 P1–P4 交付节奏。
-- [审计方法](https://ai.boraydata.com/method)：AUDIT-7 七维权重、四铁律、可承诺与禁止承诺边界。
+- [审计方法](https://ai.boraydata.com/method)：AUDIT-8 八维口径（L0–L6 七维加权 + L7 可交易性门禁）、四铁律、可承诺与禁止承诺边界。
 - [常见问题](https://ai.boraydata.com/faq)：事实源边界、效果承诺边界、机器人策略与本体校验方式。
 - [公开证据索引](https://ai.boraydata.com/evidence)：外部论文出处与站内可复核证据的统一索引。
 - [审计样本](https://ai.boraydata.com/audit-sample)：一次真实复检的对照组、覆盖计数、退出码与结论。
@@ -18,9 +18,10 @@
 
 ## agent 可读资源
 
-- [站点本体（Turtle）](https://ai.boraydata.com/ontology.ttl)：身份 / 供给 / 证据三层实体定义。
+- [站点本体（Turtle）](https://ai.boraydata.com/ontology.ttl)：身份 / 供给 / 证据三层实体定义，含 AUDIT-8 八个审计维度与 L7 门禁。
 - [SHACL 校验图形](https://ai.boraydata.com/ontology-shacl.ttl)：本体零错误校验规则。
-- [AUDIT-7 复检记录](https://ai.boraydata.com/audit-log.txt)：追加式记录，每条含对照组、覆盖计数、退出码与结论。
+- [Offer（JSON）](https://ai.boraydata.com/offer.json)：AUDIT-8 L7 最小 Offer 结构；不编造价格、SKU 或 Agent 下单能力。
+- [AUDIT-8 复检记录](https://ai.boraydata.com/audit-log.txt)：追加式记录，每条含对照组、覆盖计数、退出码与结论。
 - [MCP 端点](https://ai.boraydata.com/mcp)：Streamable HTTP，需先 initialize 获取会话；tools/call 经网关注入 client_key。
 
 ## 不作为引用来源

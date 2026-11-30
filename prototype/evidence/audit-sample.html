@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>审计样本 · 0 号客户首轮复检｜同心圆</title>
-<meta name="description" content="同心圆作为 0 号客户的 AUDIT-7 首轮复检样本：对照组、覆盖计数、退出码、结论与遗留项。">
+<meta name="description" content="同心圆作为 0 号客户的首轮复检样本（历史口径）：对照组、覆盖计数、退出码、结论与遗留项；现行方法为 AUDIT-8。">
 <meta name="robots" content="index,follow,max-snippet:-1">
 <link rel="canonical" href="https://ai.boraydata.com/audit-sample">
 <meta property="og:type" content="article">
 <meta property="og:title" content="审计样本 · 0 号客户首轮复检">
-<meta property="og:description" content="按四铁律记录的一次真实复检：扫了什么、对照命中什么、退出码是什么。">
+<meta property="og:description" content="按四铁律记录的一次真实复检：扫了什么、对照命中什么、退出码是什么；不并列两个口径的总分。">
 <meta property="og:url" content="https://ai.boraydata.com/audit-sample">
 <script type="application/ld+json">
 {
@@ -17,9 +17,9 @@
   "@type": "WebPage",
   "@id": "https://ai.boraydata.com/audit-sample",
   "url": "https://ai.boraydata.com/audit-sample",
-  "name": "审计样本 · 0 号客户首轮复检",
-  "description": "AUDIT-7 首轮复检的对照组、覆盖计数、退出码、结论与遗留项。",
-  "citation": {"@type":"CreativeWork","name":"AUDIT-7 复检记录","url":"https://ai.boraydata.com/audit-log.txt"},
+  "name": "审计样本 · 0 号客户首轮复检（历史口径）",
+  "description": "首轮复检的对照组、覆盖计数、退出码、结论与遗留项；现行方法以 AUDIT-8 为准。",
+  "citation": {"@type":"CreativeWork","name":"AUDIT-8 复检记录","url":"https://ai.boraydata.com/audit-log.txt"},
   "isPartOf": {"@type": "WebSite", "name": "同心圆 · B2A 业务服务", "url": "https://ai.boraydata.com/"}
 }
 </script>
@@ -54,8 +54,8 @@
 <h2>结论与遗留</h2>
 <p>首轮结论：L0 落地页 8/8 UA 200 且正文服务端可见；L1 品牌名四处一致，外部 sameAs 与统一代码待核；L2 本体与 SHACL 离线通过；L3 arXiv 出处可点击；L4 可核验事实上移至可见正文前 1/3；L5 robots 策略已写；L6 复检记录建立。</p>
 <p>首轮遗留：当时公网端点尚未生效，应用侧路由尚未启用，因此端点生效判定为「未生效·待启用」。后续已切换为应用侧路由（静态承载），公网补验结果以 <a href="/audit-log.txt">audit-log.txt</a> 最新追加节为准。</p>
-<p class="note">本页只复述已记录事实；不写「未发现问题」这类无退出码支撑的结论。</p>
+<p class="note">本页复述 2026-11-30 首轮执行事实；现行方法以 <a href="/method">AUDIT-8</a> 为准，不在此并列两个口径的总分。本页不写「未发现问题」这类无退出码支撑的结论。</p>
 </main>
-<footer>同心圆 · B2A 业务服务 · v1.1 · 最后更新 2026-11-30 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a></footer>
+<footer>同心圆 · B2A 业务服务 · v1.2 · 最后更新 2026-12-01 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
 </body>
 </html>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>审计方法 · AUDIT-7 与四铁律｜同心圆</title>
-<meta name="description" content="同心圆 B2A 业务服务的公开审计方法：AUDIT-7 七维权重、审计四铁律、可承诺与禁止承诺的边界。">
+<title>审计方法 · AUDIT-8 与四铁律｜同心圆</title>
+<meta name="description" content="同心圆 B2A 业务服务的公开审计方法：AUDIT-8 八维口径（L0–L6 七维加权 + L7 可交易性门禁）、审计四铁律、可承诺与禁止承诺的边界。">
 <meta name="robots" content="index,follow,max-snippet:-1">
 <link rel="canonical" href="https://ai.boraydata.com/method">
 <meta property="og:type" content="article">
-<meta property="og:title" content="审计方法 · AUDIT-7 与四铁律">
-<meta property="og:description" content="七维审计与四铁律：先证明工具有效，再谈结论。">
+<meta property="og:title" content="审计方法 · AUDIT-8 与四铁律">
+<meta property="og:description" content="八维口径：七维加权 + L7 门禁；先证明工具有效，再谈结论。">
 <meta property="og:url" content="https://ai.boraydata.com/method">
 <script type="application/ld+json">
 {
@@ -17,22 +17,22 @@
   "@type": "WebPage",
   "@id": "https://ai.boraydata.com/method",
   "url": "https://ai.boraydata.com/method",
-  "name": "审计方法 · AUDIT-7 与四铁律",
-  "description": "AUDIT-7 七维权重、审计四铁律与验收边界的公开说明。",
+  "name": "审计方法 · AUDIT-8 与四铁律",
+  "description": "AUDIT-8 八维口径、L7 可交易性门禁、四铁律与验收边界的公开说明。",
   "isPartOf": {"@type": "WebSite", "name": "同心圆 · B2A 业务服务", "url": "https://ai.boraydata.com/"},
-  "about": [{"@type": "Thing", "name": "AUDIT-7 七维审计"}, {"@type": "Thing", "name": "审计四铁律"}]
+  "about": [{"@type": "Thing", "name": "AUDIT-8 八维审计"}, {"@type": "Thing", "name": "审计四铁律"}]
 }
 </script>
 <style>body{margin:0;background:#070c17;color:#e9effc;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}header,main,footer{max-width:900px;margin:auto;padding:20px}header{border-bottom:1px solid #22304a}nav a,footer a{color:#7ce0c3;margin-right:14px;text-decoration:none}h1{color:#7ce0c3}h2{margin-top:32px;border-left:3px solid #4c8dff;padding-left:10px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #22304a;padding:8px;text-align:left;vertical-align:top}code{color:#f2b45c}.note{color:#93a1bd;font-size:14px}</style>
 </head>
 <body>
 <header><a href="/">同心圆 · B2A 业务服务</a> · 公开方法页</header>
-<nav><a href="/evidence">证据索引</a><a href="/audit-sample">审计样本</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/faq">常见问题</a></nav>
+<nav><a href="/evidence">证据索引</a><a href="/audit-sample">审计样本</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/faq">常见问题</a><a href="/offer.json">Offer</a></nav>
 <main>
-<h1>审计方法：AUDIT-7 七维权重与四铁律</h1>
-<p>先能被检索，再谈写得好。AUDIT-7 覆盖从抓取到治理的完整链路；每项结论必须能回答「扫了多少、对照命中多少、退出码多少、路径是否存在」。</p>
+<h1>审计方法：AUDIT-8 八维口径（七维加权 + L7 门禁）</h1>
+<p>先能被检索，再谈写得好。AUDIT-8 由 L0–L6 七项加权维度与第八项 L7 可交易性门禁构成；每项结论必须能回答「扫了多少、对照命中多少、退出码多少、路径是否存在」。</p>
 
-<h2>七维权重（国内 / 出海）</h2>
+<h2>七维加权（国内 / 出海）</h2>
 <table>
 <tr><th>维度</th><th>核验对象</th><th>国内</th><th>出海</th></tr>
 <tr><td>L0 抓取可达性</td><td>关键页对目标 UA 返回 200 且正文可见</td><td>15%</td><td>20%</td></tr>
@@ -43,7 +43,28 @@
 <tr><td>L5 平台与模型适配</td><td>目标平台稳定更新，不引用未核实占比</td><td>5%</td><td>5%</td></tr>
 <tr><td>L6 治理与持续更新</td><td>季度复检有连续记录与归因</td><td>5%</td><td>5%</td></tr>
 </table>
-<p class="note">权重与落地页「AUDIT-7 七维审计」段一致，属方法口径，不是效果承诺。</p>
+<p class="note">L0–L6 参与权重分配；L7 不参与权重。权重与落地页「AUDIT-8 八维口径」段一致，属方法口径，不是效果承诺。</p>
+
+<h2>L7 可交易性：门禁维，不参与权重</h2>
+<p>可交易性接近二值状态：要么能下单，要么不能。加权会得出「70% 能下单」这种无意义结论，因此 L7 只做门禁，不做权重。</p>
+<table>
+<tr><th>L7 得分</th><th>门禁结果</th><th>总分处理</th></tr>
+<tr><td>5/5</td><td>通过</td><td>不封顶</td></tr>
+<tr><td>3–4</td><td>有条件</td><td>总分封顶 89</td></tr>
+<tr><td>0–2</td><td>不通过</td><td>总分封顶 69，无论其余七维多高</td></tr>
+</table>
+<p><b>五项判据（各 2 分，合计 10 分折算 5 分制）：</b>Offer 存在、价格可解析、交期声明、下单路径对 Agent 可用、履约与验收可引用。</p>
+<p>判据 4 最容易漏：<b>要人点、要人登录、要人打电话的入口，对 Agent 来说等于不存在。</b>最小 Offer 结构见 <a href="/offer.json">/offer.json</a>。</p>
+
+<h2>5.8 三层归属实测（0 号客户）</h2>
+<table>
+<tr><th>层次</th><th>得分</th><th>结论</th></tr>
+<tr><td>身份层</td><td>4.3/5</td><td>名称、canonical、sameAs 与可见文案已一致；法定身份字段仍待核。</td></tr>
+<tr><td>证据层</td><td>3/5</td><td>外部论文与站内复检可访问；SKU 级证据仍不足。</td></tr>
+<tr><td>供给层</td><td>0.5/5</td><td>公司级服务边界可引用，但没有 SKU 级交付物清单。</td></tr>
+</table>
+<p><b>直说结论：</b>按 AUDIT-8 口径，0 号客户 L7 当前 1/5：五项判据中仅 Offer 存在；价格不可解析、交期未声明、Agent 下单路径不可用、履约与验收缺 SKU 级可引用凭证。未过 Gate 2，八维总分封顶 69。旧口径说「够了」是因为旧尺子量不到可交易性，不是真的够了。</p>
+<p class="note">过渡规则：同步完成前，对外只报 AUDIT-8 八维总分，不并列出现两个分数。L7 从 1 分做到 4 分即可解除封顶。</p>
 
 <h2>审计四铁律</h2>
 <table>
@@ -60,6 +81,6 @@
 <p><b>禁止承诺：</b>保排名 / 保首推 / 保收录率；引用提升 40% 等论文基准上限；任何模型的固定来源占比。</p>
 <p class="note">相关 agent 可读规则见 <a href="/ontology-shacl.ttl">SHACL 校验图形</a>；一次真实执行记录见 <a href="/audit-sample">审计样本</a>。</p>
 </main>
-<footer>同心圆 · B2A 业务服务 · v1.1 · 最后更新 2026-11-30 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a></footer>
+<footer>同心圆 · B2A 业务服务 · v1.2 · 最后更新 2026-12-01 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
 </body>
 </html>

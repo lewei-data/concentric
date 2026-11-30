@@ -26,11 +26,12 @@ STATE_PATH = WORKSPACE / "geo-deploy-state.json"
 FILES = {
     "landing.html": ("landing.html", "公开落地页（本地应用侧）", False),
     "robots.txt": ("robots.txt", "robots 爬虫策略", True),
-    "llms.txt": ("llms.txt", "llms.txt 机器目录", True),
+    "llms.txt": ("llms.txt", "llms.txt agent 可读目录", True),
     "sitemap.xml": ("sitemap.xml", "sitemap 公开页索引", True),
     "ontology.ttl": ("ontology.ttl", "站点本体 Turtle", True),
     "ontology-shacl.ttl": ("ontology-shacl.ttl", "SHACL 校验图形", True),
     "audit-log.txt": ("audit-log.txt", "追加式复检记录", True),
+    "offer.json": ("offer.json", "AUDIT-8 L7 可交易 Offer", True),
     "evidence/evidence.html": ("evidence/evidence.html", "证据索引页", True),
     "evidence/method.html": ("evidence/method.html", "审计方法页", True),
     "evidence/faq.html": ("evidence/faq.html", "常见问题页", True),
@@ -324,7 +325,8 @@ def deploy(actor: str = "") -> dict:
     nginx_ok = nt.returncode == 0
     http = _http_check([
         "/robots.txt", "/llms.txt", "/sitemap.xml", "/ontology.ttl",
-        "/audit-log.txt", "/evidence", "/method", "/service",
+        "/ontology-shacl.ttl", "/audit-log.txt", "/offer.json",
+        "/evidence", "/method", "/service", "/pricing", "/audit-sample",
     ])
     state = {
         "at": _now(),

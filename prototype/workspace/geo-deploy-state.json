@@ -1,33 +1,38 @@
 {
-  "at": "2026-11-30T21:53:27+08:00",
-  "actor": "isolated-test",
+  "at": "2026-12-01T00:21:46+08:00",
+  "actor": "GEO AUDIT-8 同步部署",
   "host": "boray@192.168.21.208",
   "dir": "/var/www/tongxinyuan",
   "ok": true,
   "nginxTest": "ok",
   "files": {
     "robots.txt": "7a350a0656cc",
-    "llms.txt": "8de9673f1df9",
-    "sitemap.xml": "a2e63b870bbe",
-    "ontology.ttl": "3acea7fa18f1",
-    "ontology-shacl.ttl": "e0d1f4f4ec37",
-    "audit-log.txt": "0174cda87b99",
-    "evidence/evidence.html": "fcf5cd15cf88",
-    "evidence/method.html": "9f0483f19b3e",
-    "evidence/faq.html": "c00ee3f606bb",
-    "evidence/audit-sample.html": "aaaa37ef0402",
-    "evidence/delivery-sample.html": "7517b0bb6a69",
-    "evidence/service.html": "41d29dff8caa",
-    "evidence/pricing.html": "81c6853b7604"
+    "llms.txt": "5799c7ca773f",
+    "sitemap.xml": "d256820658c7",
+    "ontology.ttl": "41dcfafbd1f2",
+    "ontology-shacl.ttl": "d196d7878948",
+    "audit-log.txt": "d82f1846665e",
+    "offer.json": "26c16bb07b8b",
+    "evidence/evidence.html": "7397faef5786",
+    "evidence/method.html": "b78669949072",
+    "evidence/faq.html": "cdb5f4b82a1b",
+    "evidence/audit-sample.html": "901844220cc3",
+    "evidence/delivery-sample.html": "4868603f8533",
+    "evidence/service.html": "bdd6189d7a8a",
+    "evidence/pricing.html": "26be3cf12bee"
   },
   "http": {
     "/robots.txt": 200,
     "/llms.txt": 200,
     "/sitemap.xml": 200,
     "/ontology.ttl": 200,
+    "/ontology-shacl.ttl": 200,
     "/audit-log.txt": 200,
+    "/offer.json": 200,
     "/evidence": 200,
     "/method": 200,
-    "/service": 200
+    "/service": 200,
+    "/pricing": 200,
+    "/audit-sample": 200
   }
 }
