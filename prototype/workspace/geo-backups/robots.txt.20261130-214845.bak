@@ -1,0 +1,61 @@
+# 同心圆 · B2A 业务服务 / robots.txt
+# 口径：按「用途」三分，不按厂商一刀切。
+# 政策来源：终端画像与GEO 调研系列（B2A 落地方案 §3.1①、GEO 本体化服务汇总 §1.2）。
+# 注意：只写有厂商文档的 UA；不写查无出处的自定义 UA（如 DoubaoSpider / KimiBot）。
+
+# ---------- 1. 搜索 / 索引型：必须放行 ----------
+# 屏蔽即从 AI 答案中消失。
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+# ---------- 2. 用户触发型：通常放行 ----------
+# 部分不遵守 robots.txt，需 WAF 层控制；此处不使用 Crawl-delay。
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+# ---------- 3. 训练型：商业 / 法务选择，不影响今天的引用 ----------
+# 0 号客户选择放行：被「认识」优先，且本站在 B2A 体系中以被检索、被引用为目标。
+# Google-Extended 不管 AI Overviews / AI Mode（那两个走 Googlebot + Search Console
+# 的「搜索生成体验」开关），此处放行仅影响模型训练语料。
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+# ---------- 4. 默认 ----------
+User-agent: *
+Allow: /
+
+Disallow: /private/
+Disallow: /api/chat/
+Disallow: /api/account/
+
+Sitemap: https://ai.boraydata.com/sitemap.xml

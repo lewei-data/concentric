@@ -96,7 +96,7 @@ export function Layout() {
             <button
               type="button"
               className="user-entry"
-              title="个人菜单（基本信息 / 组织配置 / 退出登录）"
+              title="个人菜单（基本信息 / 组织配置 / GEO 配置 / 退出登录）"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
@@ -151,6 +151,13 @@ export function Layout() {
                       onClick={() => { setMenuOpen(false); navigate("/org"); }}
                     >
                       组织配置
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => { setMenuOpen(false); navigate("/geo"); }}
+                    >
+                      GEO 配置
                     </button>
                   </>
                 )}

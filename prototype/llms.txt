@@ -32,7 +32,7 @@
 ## 不适用场景
 
 - 本页不提供医疗、法律、金融投资建议；涉及模型固定占比、引用提升幅度、排名承诺的请求不在服务范围内。
-- 未取得一手出处的统一社会信用代码、注册地址与外部 sameAs 留待核，不写推测值。
+- 未取得一手出处的统一社会信用代码、注册地址与 Wikidata sameAs 留待核，不写推测值。
 
 ## 证据与口径
 
@@ -42,4 +42,5 @@
 ## 联系
 
 - 服务入口：https://ai.boraydata.com/
+- 官方主页（sameAs）：https://www.zhihu.com/people/li-wen-feng-19-50
 - 申请访问 Token：https://ai.boraydata.com/login?intent=token

@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-30T21:53:27+08:00",
+  "actor": "isolated-test",
+  "host": "boray@192.168.21.208",
+  "dir": "/var/www/tongxinyuan",
+  "ok": true,
+  "nginxTest": "ok",
+  "files": {
+    "robots.txt": "7a350a0656cc",
+    "llms.txt": "8de9673f1df9",
+    "sitemap.xml": "a2e63b870bbe",
+    "ontology.ttl": "3acea7fa18f1",
+    "ontology-shacl.ttl": "e0d1f4f4ec37",
+    "audit-log.txt": "0174cda87b99",
+    "evidence/evidence.html": "fcf5cd15cf88",
+    "evidence/method.html": "9f0483f19b3e",
+    "evidence/faq.html": "c00ee3f606bb",
+    "evidence/audit-sample.html": "aaaa37ef0402",
+    "evidence/delivery-sample.html": "7517b0bb6a69",
+    "evidence/service.html": "41d29dff8caa",
+    "evidence/pricing.html": "81c6853b7604"
+  },
+  "http": {
+    "/robots.txt": 200,
+    "/llms.txt": 200,
+    "/sitemap.xml": 200,
+    "/ontology.ttl": 200,
+    "/audit-log.txt": 200,
+    "/evidence": 200,
+    "/method": 200,
+    "/service": 200
+  }
+}

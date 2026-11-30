@@ -41,6 +41,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 from urllib.request import urlopen as _urlopen, Request as _UrlRequest
 
 import video_jobs
+import geo_config
 
 # hermes 本体（config set 等本地子命令用；不经 run-hermes.sh 的 DNS 隔离包装）
 # 大模型注册表（llm_models 表）的内置初始条目：仅在表为空时写入，之后以库里/CTO 修改为准
@@ -1198,6 +1199,22 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(self._hotspot_categories_view())
         if path == "/api/state":
             return self._json(self._kernel().snapshot())
+        # ---------- GEO 配置（仅老板 / 存量公司空间） ----------
+        if path in ("/api/geo", "/api/geo/file"):
+            if not self._owner_only():
+                return
+            if not self._owner_tenant():
+                return self._json({"ok": False, "error": "forbidden",
+                                   "reason": "GEO 配置只对存量公司空间开放"}, 403)
+            try:
+                if path == "/api/geo":
+                    return self._json(geo_config.overview())
+                key = (parse_qs(urlparse(self.path).query).get("key") or [""])[0]
+                return self._json(geo_config.file_content(key))
+            except ValueError as e:
+                return self._json({"ok": False, "error": str(e)}, 400)
+            except Exception as e:
+                return self._json({"ok": False, "error": f"{type(e).__name__}: {e}"}, 500)
         # ---------- CCO 创意灵感 / CTO 运维监控（只读聚合） ----------
         if path == "/api/inspiration":
             # 创意灵感已划入 private：未登录不给任何库内容，登录后只看自己的库
@@ -3738,6 +3755,28 @@ class Handler(BaseHTTPRequestHandler):
             if not appr:
                 return self._json({"error": "approval not found"}, 404)
             return self._json({"ok": True, "approval": appr})
+        # ---------- GEO 配置：保存白名单文件 / 一键部署到静态承载目录 ----------
+        if path in ("/api/geo/file", "/api/geo/deploy"):
+            if not self._owner_only():
+                return
+            if not self._owner_tenant():
+                return self._json({"ok": False, "error": "forbidden",
+                                   "reason": "GEO 配置只对存量公司空间开放"}, 403)
+            user = self._session_user() or {}
+            actor = str(user.get("name") or user.get("phone") or "")[:40]
+            try:
+                if path == "/api/geo/file":
+                    key = str(body.get("key") or "")
+                    content = body.get("content")
+                    if not isinstance(content, str):
+                        raise ValueError("content 必须是文本")
+                    return self._json({"ok": True,
+                                       **geo_config.write_file(key, content, actor)})
+                return self._json({"ok": True, **geo_config.deploy(actor)})
+            except ValueError as e:
+                return self._json({"ok": False, "error": str(e)}, 400)
+            except Exception as e:
+                return self._json({"ok": False, "error": f"{type(e).__name__}: {e}"}, 500)
         if path == "/api/config/reload":
             if not self._owner_tenant():
                 return self._json({"ok": False, "error": "forbidden",

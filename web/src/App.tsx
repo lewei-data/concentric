@@ -21,6 +21,7 @@ const MessagesPage = lazy(() => import("./pages/MessagesPage").then((m) => ({ de
 const OpsPage = lazy(() => import("./pages/OpsPage").then((m) => ({ default: m.OpsPage })));
 const ModelsPage = lazy(() => import("./pages/ModelsPage").then((m) => ({ default: m.ModelsPage })));
 const OrgPage = lazy(() => import("./pages/OrgPage").then((m) => ({ default: m.OrgPage })));
+const GeoConfigPage = lazy(() => import("./pages/GeoConfigPage").then((m) => ({ default: m.GeoConfigPage })));
 const AccountPage = lazy(() => import("./pages/AccountPage").then((m) => ({ default: m.AccountPage })));
 const ScenePage = lazy(() => import("./pages/ScenePage").then((m) => ({ default: m.ScenePage })));
 const WorksPage = lazy(() => import("./pages/WorksPage").then((m) => ({ default: m.WorksPage })));
@@ -75,6 +76,7 @@ export default function App() {
             <Route path="/graph" element={<Suspense fallback={<PageFallback />}><GraphPage /></Suspense>} />
             <Route path="/messages" element={<Suspense fallback={<PageFallback />}><MessagesPage /></Suspense>} />
             <Route path="/org" element={<Suspense fallback={<PageFallback />}><OrgPage /></Suspense>} />
+            <Route path="/geo" element={<Suspense fallback={<PageFallback />}><GeoConfigPage /></Suspense>} />
             <Route path="/account" element={<Suspense fallback={<PageFallback />}><AccountPage /></Suspense>} />
             <Route path="/account/assets" element={<Suspense fallback={<PageFallback />}><AccountPage /></Suspense>} />
             <Route path="/account/settings" element={<Suspense fallback={<PageFallback />}><AccountPage /></Suspense>} />

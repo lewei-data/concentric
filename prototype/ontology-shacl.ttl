@@ -27,6 +27,12 @@ ex:OrganizationShape a sh:NodeShape ;
         sh:path schema:description ;
         sh:minCount 1 ;
         sh:message "组织描述必填，且必须与页面可见文案逐字一致。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:sameAs ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "组织必须至少有一个外部 sameAs 主页用于实体消歧。"@zh ;
     ] .
 
 ex:ServiceShape a sh:NodeShape ;
