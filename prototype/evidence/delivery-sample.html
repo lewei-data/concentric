@@ -26,7 +26,9 @@
     {"@type":"CreativeWork","name":"sitemap.xml","url":"https://ai.boraydata.com/sitemap.xml"},
     {"@type":"CreativeWork","name":"ontology.ttl","url":"https://ai.boraydata.com/ontology.ttl"},
     {"@type":"CreativeWork","name":"ontology-shacl.ttl","url":"https://ai.boraydata.com/ontology-shacl.ttl"},
-    {"@type":"CreativeWork","name":"audit-log.txt","url":"https://ai.boraydata.com/audit-log.txt"}
+    {"@type":"CreativeWork","name":"audit-log.txt","url":"https://ai.boraydata.com/audit-log.txt"},
+    {"@type":"CreativeWork","name":"公开下单入口","url":"https://ai.boraydata.com/quote"},
+    {"@type":"AggregateOffer","name":"三款商品 AggregateOffer","url":"https://ai.boraydata.com/offer.json"}
   ]
 }
 </script>
@@ -34,7 +36,7 @@
 </head>
 <body>
 <header><a href="/">同心圆 · B2A 业务服务</a> · 公开交付样本</header>
-<nav><a href="/evidence">证据索引</a><a href="/method">审计方法</a><a href="/audit-sample">审计样本</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a></nav>
+<nav><a href="/evidence">证据索引</a><a href="/method">审计方法</a><a href="/audit-sample">审计样本</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/quote">提交需求</a></nav>
 <main>
 <h1>交付样本：可公开复核的产物清单</h1>
 <p>这不是客户案例。这里不写客户名、成交金额或上线效果，只列出 0 号客户本站已经公开、可被检索系统直接打开并复核的交付物。</p>
@@ -55,10 +57,17 @@
 <tr><td>复检记录</td><td><a href="/audit-log.txt">/audit-log.txt</a></td><td>追加式记录，每条含日期、对照组、覆盖计数、退出码与结论。</td></tr>
 </table>
 
+<h2>公开商品与下单</h2>
+<table>
+<tr><th>产物</th><th>公开 URL</th><th>可核验用途</th></tr>
+<tr><td>商品目录</td><td><a href="/offer.json">/offer.json</a></td><td>三款 SKU 的价格、交期、下单入口、交付物与验收判据。</td></tr>
+<tr><td>下单入口</td><td><a href="/quote">/quote</a> · <code>POST /api/quote</code></td><td>免登录提交；成功返回 202、requestId 与队列状态。</td></tr>
+</table>
+
 <h2>公开证据页</h2>
 <p><a href="/method">审计方法</a>、<a href="/faq">常见问题</a>、<a href="/audit-sample">审计样本</a>、<a href="/delivery-sample">交付样本</a>、<a href="/service">服务范围</a>、<a href="/pricing">计价口径</a>、<a href="/evidence">证据索引</a> 均为服务端可读的独立 URL。</p>
-<p class="note">交付物是否可达以 GET 实测为准；上游不支持 HEAD，验收不使用 HEAD。</p>
+<p class="note">交付物是否可达以 GET 实测为准；HEAD 由应用层复用 GET 路由并只返回响应头，可用于健康检查。</p>
 </main>
-<footer>同心圆 · B2A 业务服务 · v1.2 · 最后更新 2026-12-01 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
+<footer>同心圆 · B2A 业务服务 · v1.3 · 最后更新 2026-12-01 · <a href="/quote">提交需求</a> · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
 </body>
 </html>

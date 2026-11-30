@@ -5,7 +5,7 @@
 
 # ============================================================
 # SHACL 校验图形：同心圆 · B2A 业务服务本体
-# 目标：零错误校验；约束「未核实的身份不写死」这条纪律。
+# 目标：零错误校验；约束「未核实的身份不写死」与「Offer 必须可交易」两条纪律。
 # ============================================================
 
 ex:OrganizationShape a sh:NodeShape ;
@@ -29,10 +29,24 @@ ex:OrganizationShape a sh:NodeShape ;
         sh:message "组织描述必填，且必须与页面可见文案逐字一致。"@zh ;
     ] ;
     sh:property [
+        sh:path schema:founder ;
+        sh:minCount 1 ;
+        sh:class schema:Person ;
+        sh:message "组织必须声明 founder，并把个人主页挂在 Person.sameAs，不得挂到 Organization.sameAs。"@zh ;
+    ] .
+
+ex:PersonShape a sh:NodeShape ;
+    sh:targetClass schema:Person ;
+    sh:property [
+        sh:path schema:name ;
+        sh:minCount 1 ;
+        sh:message "Person 必须有名称。"@zh ;
+    ] ;
+    sh:property [
         sh:path schema:sameAs ;
         sh:minCount 1 ;
         sh:nodeKind sh:IRI ;
-        sh:message "组织必须至少有一个外部 sameAs 主页用于实体消歧。"@zh ;
+        sh:message "Person 必须有外部 sameAs 主页用于个人实体消歧。"@zh ;
     ] .
 
 ex:ServiceShape a sh:NodeShape ;
@@ -63,6 +77,11 @@ ex:OfferShape a sh:NodeShape ;
         sh:message "Offer 必须有可索引 URL。"@zh ;
     ] ;
     sh:property [
+        sh:path schema:sku ;
+        sh:minCount 1 ;
+        sh:message "Offer 必须有 SKU，便于 Agent 按商品粒度识别。"@zh ;
+    ] ;
+    sh:property [
         sh:path schema:seller ;
         sh:minCount 1 ;
         sh:class schema:Organization ;
@@ -72,6 +91,82 @@ ex:OfferShape a sh:NodeShape ;
         sh:path schema:itemOffered ;
         sh:minCount 1 ;
         sh:message "Offer 必须声明所提供的服务。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:priceSpecification ;
+        sh:minCount 1 ;
+        sh:node ex:PriceShape ;
+        sh:message "Offer 必须有可解析的价格与币种。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:deliveryLeadTime ;
+        sh:minCount 1 ;
+        sh:node ex:DeliveryShape ;
+        sh:message "Offer 必须声明交期。"@zh ;
+    ] ;
+    sh:property [
+        sh:path ex:deliveryDays ;
+        sh:minCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:message "Offer 必须声明正整数交期天数。"@zh ;
+    ] ;
+    sh:property [
+        sh:path ex:orderChannel ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "Offer 必须给出对 Agent 可用的公开下单入口。"@zh ;
+    ] ;
+    sh:property [
+        sh:path ex:deliverable ;
+        sh:minCount 1 ;
+        sh:message "Offer 必须有 SKU 级交付物清单。"@zh ;
+    ] ;
+    sh:property [
+        sh:path ex:acceptanceCriterion ;
+        sh:minCount 1 ;
+        sh:message "Offer 必须有 SKU 级验收判据。"@zh ;
+    ] .
+
+ex:PriceShape a sh:NodeShape ;
+    sh:property [
+        sh:path schema:price ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "价格必须是大于等于 0 的数值。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:priceCurrency ;
+        sh:minCount 1 ;
+        sh:in ("CNY") ;
+        sh:message "价格币种必填且当前只接受 CNY。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:valueAddedTaxIncluded ;
+        sh:minCount 1 ;
+        sh:datatype xsd:boolean ;
+        sh:message "必须声明价格是否含税。"@zh ;
+    ] .
+
+ex:DeliveryShape a sh:NodeShape ;
+    sh:property [
+        sh:path schema:value ;
+        sh:minCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:message "交期数值必须是正整数。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:unitCode ;
+        sh:minCount 1 ;
+        sh:in ("DAY") ;
+        sh:message "交期单位当前只接受 DAY。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:unitText ;
+        sh:minCount 1 ;
+        sh:message "交期必须给出可读单位说明。"@zh ;
     ] .
 
 ex:EvidenceShape a sh:NodeShape ;

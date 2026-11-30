@@ -85,3 +85,36 @@
   - L7 判据五项各 2 分；0 号客户当前 1/5，仅 Offer 存在；价格不可解析、交期未声明、Agent 下单路径不可用、履约与验收缺 SKU 级可引用凭证。
   - Gate 2 未通过，按 AUDIT-8 口径八维总分封顶 69；对外只报八维总分，不并列出现两个分数。
 遗留：不编造价格、SKU、统一社会信用代码、注册地址与 Wikidata sameAs；Agent 下单路径待补。
+
+---
+2026-12-01 · R1 整改后复检（三款商品 · /quote 下单）
+执行人：内部审计流程（自动）+ 老板签发
+
+动作：
+  - 商品目录改为 AggregateOffer，三 SKU：TXY-IMAGE（在线文生图/图生图）、TXY-VIDEO（在线视频生成）、TXY-AXO-REPORT（AXO 审计报告）。
+  - D1：Organization 移除个人 sameAs；新增 founder → Person，知乎主页挂 Person.sameAs；落地页、offer.json、本体、证据页四处同改。
+  - D2：availability 统一为 InStock；D3：/ 与 /service 的 JSON-LD 增加 offers.@id = /offer.json。
+  - D4/D5：三 SKU 写入 priceSpecification、priceCurrency、deliveryLeadTime；D6：新增公开 /quote 与 POST /api/quote。
+  - D7：本体补 schema:priceSpecification、ex:deliveryDays、ex:orderChannel；SHACL 增价格/交期/下单/交付/验收约束。
+  - D8/D9：Offer 覆盖三 SKU，每个 SKU 带 deliverables 与 acceptance 数组。
+  - D10：/pricing 移除“L7 价格可解析当前未满足”内部缺陷表述；D11：应用层支持 HEAD。
+  - D13：Organization 统一 @id；D14：JSON-LD name 使用字符串；D12：审计样本与本节更正承载表述。
+对照组：
+  - GET / → 200；HEAD / → 200（修复原 501），rc=0
+  - GET /quote → 200；POST /api/quote 完整 AXO → 202；缺字段 → 400；未知 product → 400
+  - /offer.json 200 且 JSON 解析成功；/service 与 / 的 JSON-LD 中 offers.@id = https://ai.boraydata.com/offer.json
+  - SHACL 正样本 conforms=true；故意删除 Offer_axo 的 priceCurrency 后 conforms=false（负样本）
+覆盖计数：
+  - 公开端点 17 个（含 /quote；/api/quote 为 POST 入口）
+  - 三 SKU 价格：0 / 0 / 0；AXO 标准价 99.99 元/次，截至 2026-12-31 日限时免费
+  - 价格口径：固定价/免费商品用 price + priceCurrency；聚合层用 lowPrice/highPrice；不虚构 minPrice/maxPrice 区间
+  - 交期：1 / 2 / 1 个工作日；orderChannel 3/3 指向 /quote
+  - 本体 199 三元组 + SHACL 178 条；页面 JSON-LD 9 块可解析；sitemap 9 个 URL
+  - llms.txt 含 /quote 与三 SKU；/pricing 含 99.99 且已移除内部缺陷表述
+退出码：py_compile rc=0；pyshacl rc=0；部署 nginx -t ok；部署内置 GET 12/12 回 200
+结论：
+  - L7 五项判据 5/5：Offer 存在、价格可解析、交期声明、/quote 与 POST /api/quote 免登录可用、每个 SKU 有交付物与验收判据；Gate 2 通过，七维总分不再封顶。
+  - 七维总分沿用 2026-12-01 00:40 复检的 86/100；L1 的 sameAs 归属已修正，法定身份字段仍待核，复评后更新。
+  - 免费图像/视频生成进入异步队列，可能排队；AXO 审计报告 1 个工作日交付。均不做排名、首推、收录率或引用提升承诺。
+  - 更正：2026-11-30 二轮节中“应用侧路由（静态承载）”表述失真；实际为 nginx 静态 alias 承载（/var/www/tongxinyuan），应用侧同名路由未启用，已纳入配置回滚清单。
+遗留：D15「30 问 × 3 平台」多模型实测基线未做（不在本轮范围）；统一社会信用代码、注册地址与 Wikidata sameAs 仍待一手出处。

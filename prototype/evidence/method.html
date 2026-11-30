@@ -27,7 +27,7 @@
 </head>
 <body>
 <header><a href="/">同心圆 · B2A 业务服务</a> · 公开方法页</header>
-<nav><a href="/evidence">证据索引</a><a href="/audit-sample">审计样本</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/faq">常见问题</a><a href="/offer.json">Offer</a></nav>
+<nav><a href="/evidence">证据索引</a><a href="/audit-sample">审计样本</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/faq">常见问题</a><a href="/quote">提交需求</a><a href="/offer.json">Offer</a></nav>
 <main>
 <h1>审计方法：AUDIT-8 八维口径（七维加权 + L7 门禁）</h1>
 <p>先能被检索，再谈写得好。AUDIT-8 由 L0–L6 七项加权维度与第八项 L7 可交易性门禁构成；每项结论必须能回答「扫了多少、对照命中多少、退出码多少、路径是否存在」。</p>
@@ -56,15 +56,15 @@
 <p><b>五项判据（各 2 分，合计 10 分折算 5 分制）：</b>Offer 存在、价格可解析、交期声明、下单路径对 Agent 可用、履约与验收可引用。</p>
 <p>判据 4 最容易漏：<b>要人点、要人登录、要人打电话的入口，对 Agent 来说等于不存在。</b>最小 Offer 结构见 <a href="/offer.json">/offer.json</a>。</p>
 
-<h2>5.8 三层归属实测（0 号客户）</h2>
+<h2>5.8 0 号客户 R1 复测（2026-12-01）</h2>
 <table>
-<tr><th>层次</th><th>得分</th><th>结论</th></tr>
-<tr><td>身份层</td><td>4.3/5</td><td>名称、canonical、sameAs 与可见文案已一致；法定身份字段仍待核。</td></tr>
-<tr><td>证据层</td><td>3/5</td><td>外部论文与站内复检可访问；SKU 级证据仍不足。</td></tr>
-<tr><td>供给层</td><td>0.5/5</td><td>公司级服务边界可引用，但没有 SKU 级交付物清单。</td></tr>
+<tr><th>层次</th><th>当前事实</th></tr>
+<tr><td>身份层</td><td>Organization 不再挂个人 sameAs；个人主页改挂 founder 的 Person.sameAs；法定身份字段仍待一手出处。</td></tr>
+<tr><td>证据层</td><td>外部 A 级来源 1 篇；7 张证据页公开可读；offer.json 提供三款商品的 SKU 级交付与验收。</td></tr>
+<tr><td>供给层</td><td>三款商品：图像生成（免费）、视频生成（免费）、AXO 审计报告（99.99 元/次，截至 2026-12-31 日免费）；L7 五项判据 5/5。</td></tr>
 </table>
-<p><b>直说结论：</b>按 AUDIT-8 口径，0 号客户 L7 当前 1/5：五项判据中仅 Offer 存在；价格不可解析、交期未声明、Agent 下单路径不可用、履约与验收缺 SKU 级可引用凭证。未过 Gate 2，八维总分封顶 69。旧口径说「够了」是因为旧尺子量不到可交易性，不是真的够了。</p>
-<p class="note">过渡规则：同步完成前，对外只报 AUDIT-8 八维总分，不并列出现两个分数。L7 从 1 分做到 4 分即可解除封顶。</p>
+<p><b>L7 复测：</b>Offer 存在、价格可解析、交期声明、<a href="/quote">/quote</a> 与 <code>POST /api/quote</code> 免登录可用、每个 SKU 有交付物与验收判据；五项 5/5，Gate 2 通过，七维总分不再封顶。</p>
+<p class="note">七维总分沿用 2026-12-01 00:40 复检的 86/100；L1 的 sameAs 归属已修正，法定身份字段仍待核，复评后更新。</p>
 
 <h2>审计四铁律</h2>
 <table>
@@ -81,6 +81,6 @@
 <p><b>禁止承诺：</b>保排名 / 保首推 / 保收录率；引用提升 40% 等论文基准上限；任何模型的固定来源占比。</p>
 <p class="note">相关 agent 可读规则见 <a href="/ontology-shacl.ttl">SHACL 校验图形</a>；一次真实执行记录见 <a href="/audit-sample">审计样本</a>。</p>
 </main>
-<footer>同心圆 · B2A 业务服务 · v1.2 · 最后更新 2026-12-01 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
+<footer>同心圆 · B2A 业务服务 · v1.3 · 最后更新 2026-12-01 · <a href="/quote">提交需求</a> · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
 </body>
 </html>

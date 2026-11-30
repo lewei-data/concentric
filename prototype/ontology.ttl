@@ -2,13 +2,14 @@
 @prefix schema: <https://schema.org/> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
 
 # ============================================================
 # 同心圆 · B2A 业务服务 —— 站点本体（身份 / 供给 / 证据 三层）
-# 编制：2026-11-30（0 号客户整改）；AUDIT-8 同步：2026-12-01
-# 纪律：只写页面可见且与调研口径一致的事实；知乎官方主页已作为 sameAs，
-#       统一社会信用代码、注册地址与 Wikidata sameAs 仍待一手出处核后补，
-#       不写推测值（避免实体层张冠李戴）。
+# 编制：2026-11-30（0 号客户整改）；R1 整改与三商品目录：2026-12-01
+# 纪律：只写页面可见且与调研口径一致的事实；Organization 不再挂个人
+#       sameAs，个人主页改挂 founder → Person.sameAs；法定身份字段无
+#       一手出处时标待核，不写推测值。
 # ============================================================
 
 # ---------- 身份层 Identity ----------
@@ -16,10 +17,16 @@ ex:Org_tongxinyuan a schema:Organization ;
     schema:name "同心圆"@zh ;
     schema:alternateName "B2A 业务服务"@zh ;
     schema:url <https://ai.boraydata.com/> ;
-    schema:sameAs <https://www.zhihu.com/people/li-wen-feng-19-50> ;
     schema:description "把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。"@zh ;
+    schema:founder ex:Person_liwenfeng ;
     ex:entityStatus ex:PendingExternalId ;
-    ex:note "知乎官方主页已作为 sameAs；统一社会信用代码、注册地址与 Wikidata sameAs 仍待一手出处核后补。"@zh .
+    ex:note "Organization 不挂个人 sameAs；知乎个人主页挂在 founder 的 Person.sameAs 上。统一社会信用代码、注册地址与 Wikidata sameAs 仍待一手出处核后补。"@zh .
+
+ex:Person_liwenfeng a schema:Person ;
+    schema:name "同心圆创始人"@zh ;
+    schema:jobTitle "创始人"@zh ;
+    schema:sameAs <https://www.zhihu.com/people/li-wen-feng-19-50> ;
+    ex:note "个人主页仅作为 Person 的外部消歧入口，不代表 Organization.sameAs。"@zh .
 
 ex:PendingExternalId a skos:Concept ;
     skos:prefLabel "外部身份待核"@zh .
@@ -36,6 +43,7 @@ ex:Service_b2a a schema:Service ;
     schema:serviceType "Business-to-Agent 业务服务体系"@zh ;
     schema:description "三层业务体系：身份层解决可被发现，供给层解决可下单可履约，证据层解决结论可验证。"@zh ;
     schema:provider ex:Org_tongxinyuan ;
+    schema:offers <https://ai.boraydata.com/offer.json> ;
     ex:hasCapability ex:Capability_discovery , ex:Capability_transaction , ex:Capability_governance .
 
 ex:Capability_discovery a ex:Capability ;
@@ -44,7 +52,7 @@ ex:Capability_discovery a ex:Capability ;
 
 ex:Capability_transaction a ex:Capability ;
     skos:prefLabel "交易层 · 可下单可履约"@zh ;
-    ex:summary "商品 Feed 与 ACP / AP2 / UCP 按平台成熟度接入，先要交易资格再谈 checkout。"@zh .
+    ex:summary "公开商品目录、可解析价格、明确交期与免登录 /quote 下单入口。"@zh .
 
 ex:Capability_governance a ex:Capability ;
     skos:prefLabel "治理层 · 可复购可审计"@zh ;
@@ -53,12 +61,126 @@ ex:Capability_governance a ex:Capability ;
 ex:Capability a skos:Concept ;
     skos:prefLabel "能力"@zh .
 
-ex:Service_audit a schema:Service ;
-    schema:name "GEO 本体化知识库审计与优化服务"@zh ;
-    schema:serviceType "AUDIT-8 八维审计（含 L7 门禁）"@zh ;
-    schema:description "L0-L6 七维加权，并以 L7 可交易性作门禁维：5/5 通过，3-4 有条件总分封顶 89，0-2 不通过总分封顶 69。"@zh ;
-    schema:provider ex:Org_tongxinyuan .
+# ---------- 可售商品：三款 SKU ----------
+ex:Service_image a schema:Service ;
+    schema:name "在线文生图 / 图生图"@zh ;
+    schema:serviceType "AI 图像生成"@zh ;
+    schema:description "免费在线图像生成：文生图或上传参考图做图生图；异步处理，可能排队。"@zh ;
+    schema:provider ex:Org_tongxinyuan ;
+    schema:offers ex:Offer_image .
 
+ex:Service_video a schema:Service ;
+    schema:name "在线视频生成"@zh ;
+    schema:serviceType "AI 视频生成"@zh ;
+    schema:description "免费在线视频生成：提交提示词或参考图，异步排队生成；耗时较长。"@zh ;
+    schema:provider ex:Org_tongxinyuan ;
+    schema:offers ex:Offer_video .
+
+ex:Service_axo a schema:Service ;
+    schema:name "AXO 审计报告"@zh ;
+    schema:serviceType "AI 可读性与检索审计"@zh ;
+    schema:description "面向单位的 AXO 审计报告：检查单位名称、网站与公开门店信息在 AI 检索与 agent 可读层面的表现。"@zh ;
+    schema:provider ex:Org_tongxinyuan ;
+    schema:offers ex:Offer_axo .
+
+ex:Offer_image a schema:Offer ;
+    schema:name "在线文生图 / 图生图"@zh ;
+    schema:description "免费；异步队列，可能排队，通常 1 个工作日内完成。"@zh ;
+    schema:url <https://ai.boraydata.com/offer.json#image> ;
+    schema:sku "TXY-IMAGE" ;
+    schema:seller ex:Org_tongxinyuan ;
+    schema:itemOffered ex:Service_image ;
+    schema:availability <https://schema.org/InStock> ;
+    schema:priceSpecification [
+        a schema:UnitPriceSpecification ;
+        schema:price 0.0 ;
+        schema:priceCurrency "CNY" ;
+        schema:valueAddedTaxIncluded true
+    ] ;
+    schema:deliveryLeadTime [
+        a schema:QuantitativeValue ;
+        schema:value 1 ;
+        schema:unitCode "DAY" ;
+        schema:unitText "business-day"
+    ] ;
+    ex:deliveryDays 1 ;
+    ex:orderChannel <https://ai.boraydata.com/quote> ;
+    ex:deliverable "生成图片文件（PNG 或 JPEG）的可下载 URL"@zh ;
+    ex:deliverable "生成参数回执：提示词、模式、尺寸与完成时间"@zh ;
+    ex:acceptanceCriterion "文件 URL 可公开 GET 下载且返回 200"@zh ;
+    ex:acceptanceCriterion "图片格式为 PNG 或 JPEG，可被浏览器直接打开"@zh ;
+    ex:transactionStatus ex:AgentOrderable .
+
+ex:Offer_video a schema:Offer ;
+    schema:name "在线视频生成"@zh ;
+    schema:description "免费；异步队列，耗时较长，通常 1–2 个工作日，繁忙时顺延。"@zh ;
+    schema:url <https://ai.boraydata.com/offer.json#video> ;
+    schema:sku "TXY-VIDEO" ;
+    schema:seller ex:Org_tongxinyuan ;
+    schema:itemOffered ex:Service_video ;
+    schema:availability <https://schema.org/InStock> ;
+    schema:priceSpecification [
+        a schema:UnitPriceSpecification ;
+        schema:price 0.0 ;
+        schema:priceCurrency "CNY" ;
+        schema:valueAddedTaxIncluded true
+    ] ;
+    schema:deliveryLeadTime [
+        a schema:QuantitativeValue ;
+        schema:value 2 ;
+        schema:unitCode "DAY" ;
+        schema:unitText "business-day"
+    ] ;
+    ex:deliveryDays 2 ;
+    ex:orderChannel <https://ai.boraydata.com/quote> ;
+    ex:deliverable "生成视频文件（MP4）的可下载 URL"@zh ;
+    ex:deliverable "生成参数回执：提示词、时长与完成时间"@zh ;
+    ex:acceptanceCriterion "文件 URL 可公开 GET 下载且返回 200"@zh ;
+    ex:acceptanceCriterion "视频为 MP4 且可被浏览器直接播放"@zh ;
+    ex:transactionStatus ex:AgentOrderable .
+
+ex:Offer_axo a schema:Offer ;
+    schema:name "AXO 审计报告"@zh ;
+    schema:description "截至 2026-12-31 日限时免费，之后 99.99 元/次；1 个工作日交付。"@zh ;
+    schema:url <https://ai.boraydata.com/offer.json#axo> ;
+    schema:sku "TXY-AXO-REPORT" ;
+    schema:seller ex:Org_tongxinyuan ;
+    schema:itemOffered ex:Service_axo ;
+    schema:availability <https://schema.org/InStock> ;
+    schema:priceSpecification [
+        a schema:UnitPriceSpecification ;
+        schema:price 99.99 ;
+        schema:priceCurrency "CNY" ;
+        schema:valueAddedTaxIncluded true ;
+        schema:validThrough "2026-12-31"^^xsd:date
+    ] ;
+    schema:price 0.0 ;
+    schema:priceValidUntil "2026-12-31"^^xsd:date ;
+    schema:deliveryLeadTime [
+        a schema:QuantitativeValue ;
+        schema:value 1 ;
+        schema:unitCode "DAY" ;
+        schema:unitText "business-day"
+    ] ;
+    ex:deliveryDays 1 ;
+    ex:listPrice 99.99 ;
+    ex:promoUntil "2026-12-31"^^xsd:date ;
+    ex:orderChannel <https://ai.boraydata.com/quote> ;
+    ex:requiredInput "单位名称"@zh ;
+    ex:requiredInput "网站"@zh ;
+    ex:requiredInput "公开门店信息（地址/平台店铺链接等）"@zh ;
+    ex:deliverable "AXO 审计报告（评分表、缺陷清单、复现命令、验收判据）"@zh ;
+    ex:deliverable "问题清单与整改优先级（P0/P1/P2/P3）"@zh ;
+    ex:deliverable "复测命令与公开证据索引"@zh ;
+    ex:acceptanceCriterion "报告在 1 个工作日内交付"@zh ;
+    ex:acceptanceCriterion "报告含评分表、缺陷清单与可复现命令"@zh ;
+    ex:acceptanceCriterion "每条缺陷有验收判据，不以口头确认代替"@zh ;
+    ex:transactionStatus ex:AgentOrderable .
+
+ex:AgentOrderable a skos:Concept ;
+    skos:prefLabel "可由 Agent 通过公开入口提交"@zh .
+
+# ---------- 审计口径 ----------
 ex:AuditDimension a skos:Concept ;
     skos:prefLabel "审计维度"@zh .
 
@@ -78,20 +200,7 @@ ex:Gate2_Transactionability a ex:AuditGate ;
     skos:prefLabel "Gate 2 · 可交易性"@zh ;
     ex:rule "5/5 通过；3-4 有条件，总分封顶 89；0-2 不通过，总分封顶 69。"@zh ;
     ex:criteria "Offer 存在、价格可解析、交期声明、下单路径对 Agent 可用、履约与验收可引用。"@zh ;
-    ex:note "要人点、要人登录、要人打电话的入口，对 Agent 来说等于不存在。"@zh .
-
-# 供给层 Offer：只写已具备事实，不写推测价格或下单能力
-ex:Offer_audit a schema:Offer ;
-    schema:name "GEO 本体化知识库审计与优化服务"@zh ;
-    schema:description "按页面数、主体数与目标模型数计价；公开页不列金额，Agent 下单路径尚在补齐。"@zh ;
-    schema:url <https://ai.boraydata.com/offer.json> ;
-    schema:seller ex:Org_tongxinyuan ;
-    schema:itemOffered ex:Service_audit ;
-    ex:transactionStatus ex:NotAgentOrderable ;
-    ex:note "五项判据当前 1/5：仅 Offer 存在；价格不可解析、交期未声明、Agent 下单路径不可用、履约与验收缺 SKU 级可引用凭证；Gate 2 未通过。"@zh .
-
-ex:NotAgentOrderable a skos:Concept ;
-    skos:prefLabel "尚不可由 Agent 下单"@zh .
+    ex:note "R1 整改后五项判据 5/5：AggregateOffer 三 SKU 存在；价格字段可解析；交期已声明；/quote 与 POST /api/quote 免登录可用；每个 SKU 有交付物与验收判据。Gate 2 通过，七维总分不再封顶。"@zh .
 
 # ---------- 证据层 Evidence ----------
 ex:Evidence_arxiv261015033 a ex:Evidence ;
@@ -109,4 +218,16 @@ ex:EvidencePage_publicLanding a schema:WebPage ;
     schema:url <https://ai.boraydata.com/> ;
     schema:name "同心圆 · B2A 业务服务"@zh ;
     schema:about ex:Site_public , ex:Service_b2a ;
+    schema:citation ex:Evidence_arxiv261015033 .
+
+ex:EvidencePage_service a schema:WebPage ;
+    schema:url <https://ai.boraydata.com/service> ;
+    schema:name "服务范围与可售商品"@zh ;
+    schema:about ex:Service_b2a , ex:Service_image , ex:Service_video , ex:Service_axo ;
+    schema:citation ex:Evidence_arxiv261015033 .
+
+ex:EvidencePage_pricing a schema:WebPage ;
+    schema:url <https://ai.boraydata.com/pricing> ;
+    schema:name "计价口径"@zh ;
+    schema:about ex:Offer_image , ex:Offer_video , ex:Offer_axo ;
     schema:citation ex:Evidence_arxiv261015033 .

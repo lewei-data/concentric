@@ -462,6 +462,32 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     # 单请求体上限：旧实现按 Content-Length 无限 read，超大 body 会把单线程内存打爆
     MAX_BODY = 32 * 1024 * 1024
+    # 公开询价/下单入口的轻量限流（进程内，按来源 IP，1 小时窗口）
+    QUOTE_LIMIT = 10
+    QUOTE_WINDOW = 3600
+    _quote_hits = {}
+    _quote_lock = threading.Lock()
+    QUOTE_PRODUCTS = {
+        "image": {
+            "name": "在线文生图 / 图生图",
+            "price": 0.0,
+            "lead": "异步队列，通常 1 个工作日内完成",
+            "mode": "async-queue",
+        },
+        "video": {
+            "name": "在线视频生成",
+            "price": 0.0,
+            "lead": "异步队列，耗时较长，通常 1–2 个工作日，繁忙时顺延",
+            "mode": "async-queue",
+        },
+        "axo": {
+            "name": "AXO 审计报告",
+            "price": 0.0,
+            "listPrice": 99.99,
+            "lead": "1 个工作日",
+            "mode": "one-shot",
+        },
+    }
 
     def log_message(self, fmt, *args):
         if os.environ.get("OPC_QUIET") != "1":
@@ -477,6 +503,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Set-Cookie", cookie)
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
+        self._write_body(body)
+
+    def _write_body(self, body):
+        """HEAD 请求只发头不发体；GET 正常写。"""
+        if getattr(self, "_head_only", False):
+            return
         self.wfile.write(body)
 
     def _body(self):
@@ -890,6 +922,14 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/workbench" or p.startswith("/workbench/"):
             self.path = self.path[len("/workbench"):] or "/"
 
+    def do_HEAD(self):
+        """HEAD 复用 GET 路由，但不写响应体；供健康检查与静态资源探测使用。"""
+        self._head_only = True
+        try:
+            self.do_GET()
+        finally:
+            self._head_only = False
+
     def do_GET(self):
         self._strip_proxy_prefix()
         path = unquote(urlparse(self.path).path)
@@ -937,6 +977,9 @@ class Handler(BaseHTTPRequestHandler):
         if path in _agent_files:
             rel, ctype = _agent_files[path]
             return self._static(rel, ctype)
+        # 公开询价/下单页：对 Agent 与人类都返回 200，不要求登录
+        if path == "/quote":
+            return self._static("quote.html", "text/html; charset=utf-8")
         # 静态资源与交付物不拦登录（交付链接要能在外部浏览器直接打开）
         # 旧版控制台 / 登录页 / 3D 页未显式声明 icon，浏览器会请求 /favicon.ico；
         # 以前返回 404，控制台出现「Failed to load resource」被误判为 3D 加载失败。
@@ -953,7 +996,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(icon)))
             self.send_header("Cache-Control", "public, max-age=86400")
             self.end_headers()
-            self.wfile.write(icon)
+            self._write_body(icon)
             return
         if path == "/vendor/three.module.js":
             return self._static("vendor/three.module.js", "application/javascript; charset=utf-8")
@@ -1534,6 +1577,122 @@ class Handler(BaseHTTPRequestHandler):
     def _index(self):
         return self._static("index.html", "text/html; charset=utf-8")
 
+    @staticmethod
+    def _quote_clip(value, limit):
+        text = str(value or "").strip()
+        return text[:limit]
+
+    def _quote_rate_ok(self):
+        # 公网经 nginx 反代时 client_address 是代理地址；优先取 X-Forwarded-For 首个地址
+        fwd = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+        ip = fwd or self.client_address[0]
+        now = time.time()
+        with self._quote_lock:
+            hits = [t for t in self._quote_hits.get(ip, [])
+                    if now - t < self.QUOTE_WINDOW]
+            if len(hits) >= self.QUOTE_LIMIT:
+                self._quote_hits[ip] = hits
+                return False
+            hits.append(now)
+            self._quote_hits[ip] = hits
+        return True
+
+    def _quote_submit(self):
+        """公开询价/下单：三款商品共用；不要求登录，成功返回 202。"""
+        body = self._body()
+        if not isinstance(body, dict) or not body:
+            return self._json({"ok": False, "error": "请求体必须是 JSON 对象",
+                               "orderChannel": "https://ai.boraydata.com/quote"}, 400)
+        product = str(body.get("product") or "").strip().lower()
+        if product not in self.QUOTE_PRODUCTS:
+            return self._json({"ok": False,
+                               "error": "product 必须是 image、video 或 axo",
+                               "products": list(self.QUOTE_PRODUCTS),
+                               "orderChannel": "https://ai.boraydata.com/quote"}, 400)
+        if not self._quote_rate_ok():
+            return self._json({"ok": False, "error": "提交过于频繁，请稍后再试",
+                               "retry_after_sec": self.QUOTE_WINDOW}, 429)
+
+        missing = []
+        payload = {}
+        if product in ("image", "video"):
+            prompt = self._quote_clip(body.get("prompt"), 2000)
+            if not prompt:
+                missing.append("prompt")
+            payload["prompt"] = prompt
+            if product == "image":
+                mode = str(body.get("mode") or "text2img").strip().lower()
+                if mode not in ("text2img", "img2img"):
+                    missing.append("mode(text2img|img2img)")
+                reference = self._quote_clip(
+                    body.get("reference") or body.get("reference_image"), 2000)
+                if mode == "img2img" and not reference:
+                    missing.append("reference")
+                payload.update({"mode": mode, "reference": reference})
+        else:
+            org_name = self._quote_clip(body.get("org_name"), 200)
+            website = self._quote_clip(body.get("website"), 500)
+            store_info = self._quote_clip(body.get("store_info"), 2000)
+            if not org_name:
+                missing.append("org_name")
+            if not website:
+                missing.append("website")
+            else:
+                u = urlparse(website)
+                if u.scheme not in ("http", "https") or not u.netloc:
+                    missing.append("website(需 http:// 或 https://)")
+            if not store_info:
+                missing.append("store_info")
+            payload.update({"org_name": org_name, "website": website,
+                            "store_info": store_info})
+        if missing:
+            return self._json({"ok": False, "error": "缺少必填字段",
+                               "missing": missing,
+                               "product": product,
+                               "orderChannel": "https://ai.boraydata.com/quote"}, 400)
+
+        contact = self._quote_clip(body.get("contact"), 200)
+        payload["contact"] = contact
+        meta = self.QUOTE_PRODUCTS[product]
+        rid = "Q" + time.strftime("%Y%m%d%H%M%S") + "-" + uuid.uuid4().hex[:6]
+        record = {
+            "requestId": rid,
+            "at": iso_now(),
+            "product": product,
+            "productName": meta["name"],
+            "status": "queued",
+            "payload": payload,
+        }
+        try:
+            out_dir = os.path.join(BASE_DIR, "workspace")
+            os.makedirs(out_dir, exist_ok=True)
+            with open(os.path.join(out_dir, "quote-requests.jsonl"), "a",
+                      encoding="utf-8") as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        except Exception as e:  # noqa: BLE001
+            return self._json({"ok": False,
+                               "error": f"队列写入失败：{type(e).__name__}"}, 500)
+
+        price = {"amount": 0.0, "currency": "CNY", "note": "免费"}
+        if product == "axo":
+            price = {"amount": 0.0, "currency": "CNY",
+                     "listPrice": 99.99, "priceValidUntil": "2026-12-31",
+                     "note": "2026-12-31 前限时免费；之后 99.99 元/次"}
+        resp = {
+            "ok": True,
+            "requestId": rid,
+            "product": product,
+            "productName": meta["name"],
+            "price": price,
+            "mode": meta["mode"],
+            "deliveryLeadTime": meta["lead"],
+            "orderChannel": "https://ai.boraydata.com/quote",
+            "status": "queued",
+            "next": ("已进入队列；完成或需要补充信息时按提交的联系方式通知"
+                     if contact else "已进入队列；请保留 requestId 以便查询"),
+        }
+        return self._json(resp, 202)
+
     def _health_page(self):
         """健康页：读 health.html 模板并服务端注入实时数值（风格跟随落地页）。"""
         h = HERMES.stats()
@@ -1561,7 +1720,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(body)
+        self._write_body(body)
 
     def _static(self, rel, ctype):
         """白名单静态文件：仅 index.html / office3d.html / meeting3d.html / vendor 下的 three.js"""
@@ -1575,7 +1734,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-cache")
         self.end_headers()
-        self.wfile.write(body)
+        self._write_body(body)
 
     def _web_dist(self, rel, immutable=False):
         """提供 Refine 前端构建产物（web/dist）；未命中的路径回退 index.html 以支持 SPA 路由。"""
@@ -1609,7 +1768,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_header("Cache-Control", "no-cache")
         self.end_headers()
-        self.wfile.write(body)
+        self._write_body(body)
 
     def _knowledge_assets_view(self, query):
         """知识条目 ↔ 原料/成品 的关联查询。
@@ -2329,6 +2488,14 @@ class Handler(BaseHTTPRequestHandler):
         ext = os.path.splitext(full)[1].lower()
         ctype = ctype or FILE_MIME.get(ext, "application/octet-stream")
         size = os.path.getsize(full)
+        if getattr(self, "_head_only", False):
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(size))
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            return
         m = re.match(r"bytes=(\d*)-(\d*)$", (self.headers.get("Range") or "").strip())
         start, end = 0, size - 1
         partial = False
@@ -3326,6 +3493,9 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if not self._require_auth():
             return
+        # 公开询价/下单：不要求登录，Agent 与人类共用同一入口
+        if path == "/api/quote":
+            return self._quote_submit()
         # 内部紧急通知：CTO/巡检脚本在本机调用，让小秘书给老板语音播报（邮件之外的强提醒）
         if path == "/api/notify/boss":
             body = self._body()

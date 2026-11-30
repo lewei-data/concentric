@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提交需求 · 三款商品公开下单入口｜同心圆</title>
+<meta name="description" content="同心圆三款商品的公开下单入口：在线文生图/图生图、在线视频生成免费异步；AXO 审计报告 99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付。">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<link rel="canonical" href="https://ai.boraydata.com/quote">
+<meta property="og:type" content="article">
+<meta property="og:title" content="提交需求 · 三款商品公开下单入口">
+<meta property="og:description" content="免登录询价/下单；Agent 可直接 POST /api/quote。">
+<meta property="og:url" content="https://ai.boraydata.com/quote">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://ai.boraydata.com/quote",
+  "url": "https://ai.boraydata.com/quote",
+  "name": "提交需求 · 三款商品公开下单入口",
+  "description": "在线文生图/图生图与在线视频生成免费异步；AXO 审计报告 99.99 元/次，截至 2026-12-31 日限时免费。",
+  "isPartOf": {"@type": "WebSite", "name": "同心圆 · B2A 业务服务", "url": "https://ai.boraydata.com/"},
+  "citation": {"@type": "CreativeWork", "name": "arXiv 2610.15033", "url": "https://arxiv.org/abs/2610.15033"},
+  "potentialAction": {
+    "@type": "OrderAction",
+    "name": "提交需求",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://ai.boraydata.com/api/quote",
+      "httpMethod": "POST",
+      "contentType": "application/json"
+    }
+  }
+}
+</script>
+<style>
+body{margin:0;background:#070c17;color:#e9effc;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main,footer{max-width:900px;margin:auto;padding:20px}
+header{border-bottom:1px solid #22304a}
+nav a,footer a{color:#7ce0c3;margin-right:14px;text-decoration:none}
+h1{color:#7ce0c3}h2{margin-top:32px;border-left:3px solid #4c8dff;padding-left:10px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #22304a;padding:8px;text-align:left;vertical-align:top}
+label{display:block;margin:14px 0 6px;color:#f2b45c}
+input,select,textarea{width:100%;box-sizing:border-box;background:#0e1626;color:#e9effc;border:1px solid #22304a;border-radius:6px;padding:9px}
+textarea{min-height:90px}
+button{margin-top:16px;background:#2f6fe0;color:#fff;border:0;border-radius:6px;padding:10px 18px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+pre{background:#0e1626;border:1px solid #22304a;border-radius:6px;padding:12px;overflow:auto;white-space:pre-wrap}
+.note{color:#93a1bd;font-size:14px}
+.badge{display:inline-block;border:1px solid #22304a;border-radius:999px;padding:1px 9px;margin-left:8px;color:#7ce0c3;font-size:12px}
+</style>
+</head>
+<body>
+<header><a href="/">同心圆 · B2A 业务服务</a> · 公开下单入口</header>
+<nav><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/method">审计方法</a><a href="/faq">常见问题</a><a href="/offer.json">Offer</a></nav>
+<main>
+<h1>提交需求：三款商品公开下单</h1>
+<p>本页与 <code>POST /api/quote</code> 是同一入口，<b>不需要登录、不需要电话</b>。人类可直接填表，Agent 可直接提交 JSON。提交后返回 <code>requestId</code> 与队列状态。</p>
+
+<h2>商品与价格</h2>
+<table>
+<tr><th>商品</th><th>价格</th><th>交付</th><th>提交材料</th></tr>
+<tr><td>在线文生图 / 图生图<span class="badge">免费</span></td><td>0 元</td><td>异步队列，可能排队，通常 1 个工作日内</td><td>提示词；图生图另需参考图 URL</td></tr>
+<tr><td>在线视频生成<span class="badge">免费</span></td><td>0 元</td><td>异步队列，耗时较长，通常 1–2 个工作日</td><td>提示词或参考图</td></tr>
+<tr><td>AXO 审计报告<span class="badge">限时免费</span></td><td>截至 2026-12-31 日 0 元；之后 99.99 元/次</td><td>1 个工作日</td><td>单位名称、网站、公开门店信息</td></tr>
+</table>
+
+<h2>填写需求</h2>
+<form id="quoteForm">
+  <label for="product">商品</label>
+  <select id="product" name="product">
+    <option value="image">在线文生图 / 图生图（免费）</option>
+    <option value="video">在线视频生成（免费）</option>
+    <option value="axo">AXO 审计报告（截至 2026-12-31 日限时免费）</option>
+  </select>
+
+  <div id="genFields">
+    <label for="prompt">提示词 / 需求描述</label>
+    <textarea id="prompt" name="prompt" placeholder="例如：一张竖版海报，深蓝科技风，主体是同心圆标识"></textarea>
+    <div id="imageFields">
+      <label for="mode">图像模式</label>
+      <select id="mode" name="mode">
+        <option value="text2img">文生图</option>
+        <option value="img2img">图生图</option>
+      </select>
+      <label for="reference">参考图 URL（图生图必填）</label>
+      <input id="reference" name="reference" placeholder="https://...">
+    </div>
+  </div>
+
+  <div id="axoFields" hidden>
+    <label for="org_name">单位名称（必填）</label>
+    <input id="org_name" name="org_name" placeholder="例如：某某科技有限公司">
+    <label for="website">网站（必填，含 https://）</label>
+    <input id="website" name="website" placeholder="https://example.com">
+    <label for="store_info">公开门店信息（必填）</label>
+    <textarea id="store_info" name="store_info" placeholder="门店地址、平台店铺链接、公开电话等"></textarea>
+  </div>
+
+  <label for="contact">联系方式（选填，便于交付通知）</label>
+  <input id="contact" name="contact" placeholder="邮箱或手机号">
+  <button id="submitBtn" type="submit">提交需求</button>
+</form>
+<p class="note">免费生成服务进入队列后按提交顺序处理（当前由人工队列跟进，完成后按联系方式通知）；AXO 审计报告在 1 个工作日内交付。报告只写可复现、可验收的结论，不做排名或引用提升承诺。</p>
+
+<h2>Agent 直接提交</h2>
+<pre>curl -sS -X POST https://ai.boraydata.com/api/quote \
+  -H 'Content-Type: application/json' \
+  -d '{"product":"axo","org_name":"某某科技有限公司","website":"https://example.com","store_info":"门店地址/店铺链接","contact":"ops@example.com"}'</pre>
+<p class="note">成功返回 HTTP 202，JSON 含 <code>requestId</code>、<code>price</code>、<code>deliveryLeadTime</code>、<code>orderChannel</code>。缺少必填字段返回 400，并列出 <code>missing</code>。</p>
+
+<h2>提交结果</h2>
+<pre id="result">尚未提交。</pre>
+</main>
+<footer>同心圆 · B2A 业务服务 · v1.3 · 最后更新 2026-12-01 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
+<script>
+(function () {
+  var product = document.getElementById("product");
+  var genFields = document.getElementById("genFields");
+  var imageFields = document.getElementById("imageFields");
+  var axoFields = document.getElementById("axoFields");
+  function sync() {
+    var p = product.value;
+    genFields.hidden = p === "axo";
+    axoFields.hidden = p !== "axo";
+    imageFields.hidden = p !== "image";
+  }
+  product.addEventListener("change", sync);
+  var requested = new URLSearchParams(window.location.search).get("product");
+  if (requested && ["image", "video", "axo"].indexOf(requested) >= 0) {
+    product.value = requested;
+  }
+  sync();
+  document.getElementById("quoteForm").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var btn = document.getElementById("submitBtn");
+    var out = document.getElementById("result");
+    var p = product.value;
+    var data = {product: p, contact: document.getElementById("contact").value};
+    if (p === "axo") {
+      data.org_name = document.getElementById("org_name").value;
+      data.website = document.getElementById("website").value;
+      data.store_info = document.getElementById("store_info").value;
+    } else {
+      data.prompt = document.getElementById("prompt").value;
+      if (p === "image") {
+        data.mode = document.getElementById("mode").value;
+        data.reference = document.getElementById("reference").value;
+      }
+    }
+    btn.disabled = true;
+    out.textContent = "提交中…";
+    try {
+      var res = await fetch("/api/quote", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+      });
+      var json = await res.json();
+      out.textContent = JSON.stringify(json, null, 2);
+    } catch (err) {
+      out.textContent = "提交失败：" + (err && err.message ? err.message : err);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

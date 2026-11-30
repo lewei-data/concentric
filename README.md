@@ -20,7 +20,9 @@
 - **知识库导出**：`vault_export.py` 把公司配置与运行时动态导出为 Markdown 页面。
 - **GEO / B2A 公开站点**：`/` 为「同心圆 · B2A 业务服务」落地页（免登录），配套 7 张证据页：证据索引 / 审计方法 / 常见问题 / 审计样本 / 交付样本 / 服务范围 / 计价口径。
 - **agent 检索基础设施**：`robots.txt` 按用途三分（检索型 / 用户触发型 / 训练型）、`llms.txt` 提供 agent 可读目录、`sitemap.xml` 只列公开内容页、`ontology.ttl` + `ontology-shacl.ttl` 承载身份 / 供给 / 证据三层本体与零错误校验。
-- **AUDIT-8 审计口径**：L0–L6 七维加权 + L7 可交易性门禁；对外只报八维总分，不并列两个分数；配套 `offer.json`（L7 最小 Offer）与 `audit-log.txt`（追加式复检记录）。
+- **AUDIT-8 审计口径**：L0–L6 七维加权 + L7 可交易性门禁；对外只报八维总分，不并列两个分数；配套 `offer.json`（三款商品 AggregateOffer）与 `audit-log.txt`（追加式复检记录）。
+- **三款可售商品**：在线文生图 / 图生图（免费、异步排队）、在线视频生成（免费、异步排队）、AXO 审计报告（99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付；需单位名称、网站、公开门店信息）。
+- **公开下单入口**：`/quote` 人类表单与 `POST /api/quote` Agent 入口共用，免登录；成功返回 202 与 `requestId`，请求落 `prototype/workspace/quote-requests.jsonl`（已 gitignore）。
 - **GEO 配置后台**：`/app/geo`（老板菜单）查看公开文件、编辑白名单文件、校验后一键部署；保存留备份，部署走 SSH 到 `192.168.21.208:/var/www/tongxinyuan` 并做 nginx 与公网 GET 校验。
 
 ## 目录结构
@@ -48,11 +50,12 @@ opc-workbench/
     ├── sitemap.xml         # 只列公开可引用内容页
     ├── ontology.ttl        # 站点本体（身份 / 供给 / 证据三层 + AUDIT-8）
     ├── ontology-shacl.ttl  # SHACL 校验图形
-    ├── offer.json          # AUDIT-8 L7 最小 Offer
+    ├── offer.json          # 三款商品 AggregateOffer（价格 / 交期 / 下单 / 交付 / 验收）
     ├── audit-log.txt       # 追加式复检记录
+    ├── quote.html          # 公开下单页（人类表单 + Agent 提交说明）
     ├── evidence/           # 7 张公开证据页（部署到 208 静态目录）
     ├── geo_config.py       # GEO 配置读取 / 校验 / 备份 / 部署
-    ├── workspace/          # 部署状态、配置审计、被替换文件的备份
+    ├── workspace/          # 部署状态、配置审计、被替换文件的备份、询价队列（不入库）
     ├── index.html          # 工作台控制台
     ├── login.html          # 登录页
     ├── office3d.html       # 3D 办公区
@@ -116,7 +119,9 @@ chmod +x opc.sh
 | `/app/geo` | GEO 配置（仅老板、仅存量公司空间）：公开文件清单与身份字段、编辑白名单文件、一键部署与校验结果 |
 | `/robots.txt`、`/llms.txt`、`/sitemap.xml` | 公开只读检索基础设施，在登录拦截之前放行；`sitemap` 只列公开内容页，不含 `/app` 与 `/api/health` |
 | `/ontology.ttl`、`/ontology-shacl.ttl` | 站点本体与 SHACL 校验图形，`text/turtle` 公开可读 |
-| `/audit-log.txt`、`/offer.json` | 追加式复检记录；AUDIT-8 L7 最小 Offer（不编造价格、SKU 与 Agent 下单能力） |
+| `/audit-log.txt`、`/offer.json` | 追加式复检记录；三款商品 AggregateOffer（SKU、价格、交期、下单入口、交付物与验收判据） |
+| `/quote` | 公开下单页（免登录）：三款商品表单、价格与交期说明、Agent `curl` 示例；应用直接下发，不依赖 208 静态目录 |
+| `/api/quote` | POST，公开免登录：`{"product":"image\|video\|axo",...}`；AXO 需 `org_name`、`website`、`store_info`；成功 202 + `requestId`，缺字段 400，限流 429 |
 | `/evidence`、`/method`、`/faq`、`/audit-sample`、`/delivery-sample`、`/service`、`/pricing` | 7 张公开证据页，由 208 nginx 静态承载，经 GEO 后台部署后生效；本地应用不提供这些扩展名省略路由 |
 | `/app/assets/...` | 新版前端静态资源（带内容哈希，长缓存）；`web/` 下 `npm run build` 产物由服务端托管 |
 | `/login` | 旧版登录页；未带 `next` 时默认回跳 `/app`，带 `next=/legacy` 等则回原页面 |
@@ -157,7 +162,7 @@ chmod +x opc.sh
 
 ## GEO / B2A 业务线
 
-公开站点与工作台同仓：方法论来自 `终端画像与GEO` 系列（目录 `/mnt/sefs/conring/终端画像与GEO`，只作阅读参考，不在本仓库跟踪），代码、公开文件与部署状态在本仓库维护。同一套机制分三种用途：对外面向第三方模型（GEO / B2A）、对内面向自己的 agent（个人知识库）、以及把机制产品化对外交付。
+公开站点与工作台同仓：方法论来自 `终端画像与GEO` 系列（源目录 `/mnt/sefs/conring/终端画像与GEO`，不在本仓库跟踪）。仓库内 `docs/terminal-profile-geo` 是指向该目录的本机软链，已列入 `.gitignore`；下方相对链接在本机可用，其他克隆需自行建同名软链。代码、公开文件与部署状态在本仓库维护。同一套机制分三种用途：对外面向第三方模型（GEO / B2A）、对内面向自己的 agent（个人知识库）、以及把机制产品化对外交付。
 
 ### 三层业务体系与 AUDIT-8
 
@@ -174,10 +179,11 @@ chmod +x opc.sh
 | `prototype/landing.html` | 落地页（`/`），三层业务体系、AUDIT-8、四铁律、验收边界；本地应用直接下发，不上传 208 |
 | `prototype/robots.txt` | 爬虫策略按用途三分：检索 / 索引型必须放行，用户触发型通常放行，训练型是商业 / 法务选择（当前放行） |
 | `prototype/llms.txt` | agent 可读目录：核心页面、可读资源、不作为引用来源、不适用场景 |
-| `prototype/sitemap.xml` | 只列公开可引用内容页（8 个 URL），不含 `/app` 与 `/api/health` |
+| `prototype/sitemap.xml` | 只列公开可引用内容页（9 个 URL，含 `/quote`），不含 `/app` 与 `/api/health` |
 | `prototype/ontology.ttl` | 站点本体：身份 / 供给 / 证据三层实体 + AUDIT-8 八个维度 |
 | `prototype/ontology-shacl.ttl` | SHACL 校验图形：名称唯一语言、URL 必填、`sameAs` 约束等 |
-| `prototype/offer.json` | AUDIT-8 L7 最小 Offer，`availability=PreOrder`，自评缺口写在 `additionalProperty` |
+| `prototype/offer.json` | 三款商品 AggregateOffer：TXY-IMAGE / TXY-VIDEO / TXY-AXO-REPORT；价格、交期、`/quote` 下单入口、SKU 级交付物与验收判据 |
+| `prototype/quote.html` | 公开下单页（`/quote`）：三款商品表单、价格与交期、Agent `curl` 示例；应用直接下发 |
 | `prototype/audit-log.txt` | 追加式复检记录，每条含对照组、覆盖计数、退出码与结论 |
 | `prototype/evidence/*.html` | 7 张证据页：证据索引 / 审计方法 / 常见问题 / 审计样本 / 交付样本 / 服务范围 / 计价口径 |
 
@@ -193,14 +199,14 @@ chmod +x opc.sh
 
 | 文档 | 回答的问题 | 一句话结论 |
 | --- | --- | --- |
-| [00-系列索引-终端画像与GEO.md](file:///mnt/sefs/conring/终端画像与GEO/00-系列索引-终端画像与GEO.md) | 六篇正文怎么读、关键数字与使用限制 | 1–4 对外、5 对内、6 产品化 |
-| [从云端画像到终端画像-AI时代个人数据范式迁移调研.md](file:///mnt/sefs/conring/终端画像与GEO/从云端画像到终端画像-AI时代个人数据范式迁移调研.md) | 画像的产权、形态、用途怎么变了 | 从「他者推断」到「自我持有 + 可授权披露」 |
-| [GEO现状与发展方向-B端应对方案.md](file:///mnt/sefs/conring/终端画像与GEO/GEO现状与发展方向-B端应对方案.md) | 品牌怎么被 AI 找到并正确复述 | 先能被检索，再谈写得好；GEO 撞上「检索墙」 |
-| [B2A落地方案-商家侧应对手册.md](file:///mnt/sefs/conring/终端画像与GEO/B2A落地方案-商家侧应对手册.md) | 商家怎么被 agent 选中并下单 | 发现层人人要做，交易层等平台收敛 |
-| [三库分治内容管理规范.md](file:///mnt/sefs/conring/终端画像与GEO/三库分治内容管理规范.md) | 怎么保证事实不被营销污染 | 事实库是唯一源，其余两库只引用不复制 |
-| [个人知识库GEO化改造方案.md](file:///mnt/sefs/conring/终端画像与GEO/个人知识库GEO化改造方案.md) | 自己的库怎么被自己的 AI 用对 | 个人最大的污染源是自己 AI 的产出 |
-| [GEO本体化知识库审计与优化服务-汇总.md](file:///mnt/sefs/conring/终端画像与GEO/GEO本体化知识库审计与优化服务-汇总.md) | 怎么把机制变成可交付、可验收的服务 | 本体是载体，AUDIT-7 是动作，四铁律是结论底线 |
-| [三库分治模板-事实库台账与检查表.xlsx](file:///mnt/sefs/conring/终端画像与GEO/附件/三库分治模板-事实库台账与检查表.xlsx) | 事实库台账 + 证据绑定卡 + 三套检查表 | 配套工作簿 |
+| [00-系列索引-终端画像与GEO.md](docs/terminal-profile-geo/00-系列索引-终端画像与GEO.md) | 六篇正文怎么读、关键数字与使用限制 | 1–4 对外、5 对内、6 产品化 |
+| [从云端画像到终端画像-AI时代个人数据范式迁移调研.md](docs/terminal-profile-geo/从云端画像到终端画像-AI时代个人数据范式迁移调研.md) | 画像的产权、形态、用途怎么变了 | 从「他者推断」到「自我持有 + 可授权披露」 |
+| [GEO现状与发展方向-B端应对方案.md](docs/terminal-profile-geo/GEO现状与发展方向-B端应对方案.md) | 品牌怎么被 AI 找到并正确复述 | 先能被检索，再谈写得好；GEO 撞上「检索墙」 |
+| [B2A落地方案-商家侧应对手册.md](docs/terminal-profile-geo/B2A落地方案-商家侧应对手册.md) | 商家怎么被 agent 选中并下单 | 发现层人人要做，交易层等平台收敛 |
+| [三库分治内容管理规范.md](docs/terminal-profile-geo/三库分治内容管理规范.md) | 怎么保证事实不被营销污染 | 事实库是唯一源，其余两库只引用不复制 |
+| [个人知识库GEO化改造方案.md](docs/terminal-profile-geo/个人知识库GEO化改造方案.md) | 自己的库怎么被自己的 AI 用对 | 个人最大的污染源是自己 AI 的产出 |
+| [GEO本体化知识库审计与优化服务-汇总.md](docs/terminal-profile-geo/GEO本体化知识库审计与优化服务-汇总.md) | 怎么把机制变成可交付、可验收的服务 | 本体是载体，AUDIT-7 是动作，四铁律是结论底线 |
+| [三库分治模板-事实库台账与检查表.xlsx](docs/terminal-profile-geo/附件/三库分治模板-事实库台账与检查表.xlsx) | 事实库台账 + 证据绑定卡 + 三套检查表 | 配套工作簿 |
 
 引用这些文档的数字时注意：外部研究数字与个人库实测数字口径不同，**不可跨库拼接或取均值**；第五篇「71% 悬空链接」是推导值，先复核口径；市场规模存在四套口径（21 / 30 / 48 / 89 亿），不可跨机构拼接；对外材料须保留第六篇的「禁承诺」清单（不保排名、不保首推、不承诺引用提升幅度）。
 
@@ -226,6 +232,7 @@ chmod +x opc.sh
 - 账号密码只存放在 Obsidian 凭据文件，仓库内不含任何明文凭据。
 - 非回环地址对外提供服务时，建议启用 Basic 鉴权：`OPC_BASIC_USER=... OPC_BASIC_PASS=... ./opc.sh start`。
 - GEO 配置与部署仅老板、仅存量公司空间可用；只认白名单文件，白名单外路径不可写、不可传；公开正文保存前拦截内部基础设施串。
+- `/api/quote` 是公开免登录入口，按来源 IP 限流 10 次/小时；只把商品参数与客户提交的单位/网站/门店/联系方式写入 `prototype/workspace/quote-requests.jsonl`，该文件已 gitignore。
 - `logs/`、`__pycache__/`、`*.log`、`*.pid` 已列入 `.gitignore`，运行日志不入库。
 
 ## 验收基线

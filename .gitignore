@@ -79,3 +79,9 @@ mcp-tts/*.bak-*
 *.db-wal
 *.db-shm
 *.db-journal
+
+# ---- 本机文档软链（指向 /mnt/sefs/conring/终端画像与GEO，不入库）----
+docs/terminal-profile-geo
+
+# ---- 公开询价/下单队列（含客户提交信息，不入库）----
+prototype/workspace/quote-requests.jsonl

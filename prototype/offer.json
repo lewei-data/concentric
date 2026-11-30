@@ -1,34 +1,215 @@
 {
   "@context": "https://schema.org",
-  "@type": "Offer",
+  "@type": "AggregateOffer",
   "@id": "https://ai.boraydata.com/offer.json",
-  "name": {"@value": "GEO 本体化知识库审计与优化服务", "@language": "zh"},
-  "description": {"@value": "按页面数、主体数与目标模型数计价；公开页不列金额，Agent 下单路径尚在补齐。", "@language": "zh"},
+  "name": "同心圆 · 可售商品目录",
   "url": "https://ai.boraydata.com/service",
+  "offerCount": 3,
+  "lowPrice": 0,
+  "highPrice": 99.99,
+  "priceCurrency": "CNY",
   "seller": {
-    "@id": "https://ai.boraydata.com/#organization",
-    "@type": "Organization",
-    "name": {"@value": "同心圆", "@language": "zh"},
-    "url": "https://ai.boraydata.com/",
-    "sameAs": ["https://www.zhihu.com/people/li-wen-feng-19-50"],
-    "description": {"@value": "把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。", "@language": "zh"}
+    "@id": "https://ai.boraydata.com/#organization"
   },
-  "itemOffered": {
-    "@type": "Service",
-    "name": {"@value": "GEO 本体化知识库审计与优化服务", "@language": "zh"},
-    "url": "https://ai.boraydata.com/service",
-    "provider": {"@id": "https://ai.boraydata.com/#organization"}
-  },
-  "availability": "https://schema.org/PreOrder",
-  "eligibleRegion": {
-    "@type": "Country",
-    "name": "CN"
-  },
-  "additionalProperty": [
+  "offers": [
     {
-      "@type": "PropertyValue",
-      "name": "AUDIT-8 L7 门禁自评",
-      "value": "Offer 存在；价格不可解析、交期未声明、Agent 下单路径不可用，履约与验收缺 SKU 级可引用凭证。按五项判据当前 1/5，Gate 2 未通过。要人点、要人登录、要人打电话的入口，对 Agent 来说等于不存在。"
+      "@type": "Offer",
+      "@id": "https://ai.boraydata.com/offer.json#image",
+      "sku": "TXY-IMAGE",
+      "name": "在线文生图 / 图生图",
+      "description": "免费在线图像生成：文生图或上传参考图做图生图；异步处理，可能排队。",
+      "url": "https://ai.boraydata.com/service#image",
+      "seller": {"@id": "https://ai.boraydata.com/#organization"},
+      "itemOffered": {
+        "@type": "Service",
+        "@id": "https://ai.boraydata.com/#service-image",
+        "name": "在线文生图 / 图生图",
+        "serviceType": "AI 图像生成",
+        "provider": {"@id": "https://ai.boraydata.com/#organization"},
+        "offers": {"@id": "https://ai.boraydata.com/offer.json#image"}
+      },
+      "availability": "https://schema.org/InStock",
+      "priceSpecification": {
+        "@type": "UnitPriceSpecification",
+        "price": 0,
+        "priceCurrency": "CNY",
+        "valueAddedTaxIncluded": true
+      },
+      "deliveryLeadTime": {
+        "@type": "QuantitativeValue",
+        "value": 1,
+        "unitCode": "DAY",
+        "unitText": "business-day"
+      },
+      "orderChannel": "https://ai.boraydata.com/quote",
+      "potentialAction": {
+        "@type": "OrderAction",
+        "name": "提交图像生成请求",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://ai.boraydata.com/api/quote",
+          "httpMethod": "POST",
+          "contentType": "application/json"
+        }
+      },
+      "deliverables": [
+        "生成图片文件（PNG 或 JPEG）的可下载 URL",
+        "生成参数回执：提示词、模式、尺寸与完成时间"
+      ],
+      "acceptance": [
+        "文件 URL 可公开 GET 下载且返回 200",
+        "图片格式为 PNG 或 JPEG，可被浏览器直接打开",
+        "回执中的提示词与提交内容一致"
+      ],
+      "eligibleRegion": {"@type": "Country", "name": "CN"},
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "交付模式",
+          "value": "异步队列；可能排队，通常 1 个工作日内完成"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "费用",
+          "value": "免费"
+        }
+      ]
+    },
+    {
+      "@type": "Offer",
+      "@id": "https://ai.boraydata.com/offer.json#video",
+      "sku": "TXY-VIDEO",
+      "name": "在线视频生成",
+      "description": "免费在线视频生成：提交提示词或参考图，异步排队生成；耗时较长。",
+      "url": "https://ai.boraydata.com/service#video",
+      "seller": {"@id": "https://ai.boraydata.com/#organization"},
+      "itemOffered": {
+        "@type": "Service",
+        "@id": "https://ai.boraydata.com/#service-video",
+        "name": "在线视频生成",
+        "serviceType": "AI 视频生成",
+        "provider": {"@id": "https://ai.boraydata.com/#organization"},
+        "offers": {"@id": "https://ai.boraydata.com/offer.json#video"}
+      },
+      "availability": "https://schema.org/InStock",
+      "priceSpecification": {
+        "@type": "UnitPriceSpecification",
+        "price": 0,
+        "priceCurrency": "CNY",
+        "valueAddedTaxIncluded": true
+      },
+      "deliveryLeadTime": {
+        "@type": "QuantitativeValue",
+        "value": 2,
+        "unitCode": "DAY",
+        "unitText": "business-day"
+      },
+      "orderChannel": "https://ai.boraydata.com/quote",
+      "potentialAction": {
+        "@type": "OrderAction",
+        "name": "提交视频生成请求",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://ai.boraydata.com/api/quote",
+          "httpMethod": "POST",
+          "contentType": "application/json"
+        }
+      },
+      "deliverables": [
+        "生成视频文件（MP4）的可下载 URL",
+        "生成参数回执：提示词、时长与完成时间"
+      ],
+      "acceptance": [
+        "文件 URL 可公开 GET 下载且返回 200",
+        "视频为 MP4 且可被浏览器直接播放",
+        "回执中的提示词与提交内容一致"
+      ],
+      "eligibleRegion": {"@type": "Country", "name": "CN"},
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "交付模式",
+          "value": "异步队列；耗时较长，通常 1–2 个工作日，繁忙时顺延"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "费用",
+          "value": "免费"
+        }
+      ]
+    },
+    {
+      "@type": "Offer",
+      "@id": "https://ai.boraydata.com/offer.json#axo",
+      "sku": "TXY-AXO-REPORT",
+      "name": "AXO 审计报告",
+      "description": "面向单位的 AXO 审计报告：检查单位名称、网站与公开门店信息在 AI 检索与 agent 可读层面的表现。截至 2026-12-31 日限时免费，之后 99.99 元/次。",
+      "url": "https://ai.boraydata.com/service#axo",
+      "seller": {"@id": "https://ai.boraydata.com/#organization"},
+      "itemOffered": {
+        "@type": "Service",
+        "@id": "https://ai.boraydata.com/#service-axo",
+        "name": "AXO 审计报告",
+        "serviceType": "AI 可读性与检索审计",
+        "provider": {"@id": "https://ai.boraydata.com/#organization"},
+        "offers": {"@id": "https://ai.boraydata.com/offer.json#axo"}
+      },
+      "availability": "https://schema.org/InStock",
+      "priceSpecification": {
+        "@type": "UnitPriceSpecification",
+        "price": 99.99,
+        "priceCurrency": "CNY",
+        "valueAddedTaxIncluded": true,
+        "validThrough": "2026-12-31"
+      },
+      "price": 0,
+      "priceCurrency": "CNY",
+      "priceValidUntil": "2026-12-31",
+      "deliveryLeadTime": {
+        "@type": "QuantitativeValue",
+        "value": 1,
+        "unitCode": "DAY",
+        "unitText": "business-day"
+      },
+      "orderChannel": "https://ai.boraydata.com/quote",
+      "potentialAction": {
+        "@type": "OrderAction",
+        "name": "提交 AXO 审计申请",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://ai.boraydata.com/api/quote",
+          "httpMethod": "POST",
+          "contentType": "application/json"
+        }
+      },
+      "deliverables": [
+        "AXO 审计报告（结构化：评分表、缺陷清单、复现命令、验收判据）",
+        "问题清单与整改优先级（P0/P1/P2/P3）",
+        "复测命令与公开证据索引"
+      ],
+      "acceptance": [
+        "报告在 1 个工作日内交付",
+        "报告含评分表、缺陷清单与可复现命令",
+        "每条缺陷有验收判据，不以口头确认代替"
+      ],
+      "eligibleRegion": {"@type": "Country", "name": "CN"},
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "标准价",
+          "value": "99.99 CNY/次"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "限时免费",
+          "value": "截至 2026-12-31 日 0 元/次"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "提交材料",
+          "value": "单位名称、网站、公开门店信息（地址/平台店铺链接等）"
+        }
+      ]
     }
   ]
 }

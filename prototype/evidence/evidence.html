@@ -22,10 +22,11 @@
   "hasPart": [
     {"@type":"CreativeWork","name":"arXiv 2610.15033","url":"https://arxiv.org/abs/2610.15033"},
     {"@type":"CreativeWork","name":"AUDIT-8 复检记录","url":"https://ai.boraydata.com/audit-log.txt"},
-    {"@type":"Offer","name":"AUDIT-8 L7 最小 Offer","url":"https://ai.boraydata.com/offer.json"},
+    {"@type":"AggregateOffer","name":"三款商品 AggregateOffer","url":"https://ai.boraydata.com/offer.json"},
+    {"@type":"CreativeWork","name":"公开下单入口","url":"https://ai.boraydata.com/quote"},
     {"@type":"CreativeWork","name":"站点本体","url":"https://ai.boraydata.com/ontology.ttl"},
     {"@type":"CreativeWork","name":"SHACL 校验图形","url":"https://ai.boraydata.com/ontology-shacl.ttl"},
-    {"@type":"CreativeWork","name":"知乎官方主页（sameAs）","url":"https://www.zhihu.com/people/li-wen-feng-19-50"}
+    {"@type":"CreativeWork","name":"知乎个人主页（Person.sameAs）","url":"https://www.zhihu.com/people/li-wen-feng-19-50"}
   ],
   "isPartOf": {"@type": "WebSite", "name": "同心圆 · B2A 业务服务", "url": "https://ai.boraydata.com/"}
 }
@@ -34,7 +35,7 @@
 </head>
 <body>
 <header><a href="/">同心圆 · B2A 业务服务</a> · 公开证据索引</header>
-<nav><a href="/method">审计方法</a><a href="/faq">常见问题</a><a href="/audit-sample">审计样本</a><a href="/delivery-sample">交付样本</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a></nav>
+<nav><a href="/method">审计方法</a><a href="/faq">常见问题</a><a href="/audit-sample">审计样本</a><a href="/delivery-sample">交付样本</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/quote">提交需求</a></nav>
 <main>
 <h1>公开证据索引</h1>
 <p>每项证据绑定一个可索引 URL。外部数字保持原论文样本口径，站内结论保持原复检口径；不同样本不可拼接或取均值，机制性结论不作为效果承诺。</p>
@@ -48,7 +49,7 @@
 <h2>实体消歧</h2>
 <table>
 <tr><th>实体</th><th>sameAs URL</th><th>口径</th></tr>
-<tr><td>同心圆（知乎官方主页）</td><td><a href="https://www.zhihu.com/people/li-wen-feng-19-50" rel="noopener noreferrer">https://www.zhihu.com/people/li-wen-feng-19-50</a></td><td>作为 Organization.sameAs 的外部消歧入口；平台对抓取工具的访问控制不影响其作为官方主页的声明。</td></tr>
+<tr><td>同心圆创始人（Person.sameAs）</td><td><a href="https://www.zhihu.com/people/li-wen-feng-19-50" rel="noopener noreferrer">https://www.zhihu.com/people/li-wen-feng-19-50</a></td><td>作为 founder 的 Person.sameAs 外部消歧入口；Organization 不挂个人 sameAs，避免把组织与个人混为同一实体。</td></tr>
 </table>
 
 <h2>站内可复核证据</h2>
@@ -57,7 +58,8 @@
 <tr><td>AUDIT-8 复检记录</td><td><a href="/audit-log.txt">/audit-log.txt</a></td><td>追加式记录，四条铁律逐项可查；阅读版见 <a href="/audit-sample">审计样本</a>。</td></tr>
 <tr><td>站点本体（含 AUDIT-8 八维与 L7 门禁）</td><td><a href="/ontology.ttl">/ontology.ttl</a></td><td>身份 / 供给 / 证据三层实体定义；未核实身份字段标记待核。</td></tr>
 <tr><td>SHACL 校验图形</td><td><a href="/ontology-shacl.ttl">/ontology-shacl.ttl</a></td><td>正样本 conforms=true，故意缺 sourceUrl 的负样本 conforms=false。</td></tr>
-<tr><td>AUDIT-8 L7 最小 Offer</td><td><a href="/offer.json">/offer.json</a></td><td>只写已具备事实；不编造价格、SKU 或 Agent 下单能力。</td></tr>
+<tr><td>三款商品 AggregateOffer</td><td><a href="/offer.json">/offer.json</a></td><td>在线文生图/图生图、在线视频生成、AXO 审计报告；含价格、交期、下单入口、SKU 级交付物与验收判据。</td></tr>
+<tr><td>公开下单入口</td><td><a href="/quote">/quote</a> · <code>POST /api/quote</code></td><td>免登录提交；Agent 与人类共用，成功返回 202 与 requestId。</td></tr>
 <tr><td>交付物清单</td><td><a href="/delivery-sample">/delivery-sample</a></td><td>公开产物 URL 与用途，不写客户名、金额或上线效果。</td></tr>
 </table>
 
@@ -65,6 +67,6 @@
 <p>不列统一社会信用代码、注册地址、Wikidata sameAs 等未经一手核实的值；不把论文基准上限写成合同承诺；工作台内页面不作为事实来源。</p>
 <p class="note">结构化索引与爬虫策略见 <a href="/llms.txt">llms.txt</a>、<a href="/robots.txt">robots.txt</a>、<a href="/sitemap.xml">sitemap.xml</a>。</p>
 </main>
-<footer>同心圆 · B2A 业务服务 · v1.2 · 最后更新 2026-12-01 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
+<footer>同心圆 · B2A 业务服务 · v1.3 · 最后更新 2026-12-01 · <a href="/quote">提交需求</a> · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
 </body>
 </html>

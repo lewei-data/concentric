@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>同心圆 · B2A 业务服务</title>
-<meta name="description" content="同心圆 · B2A 业务服务：把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。公开落地页说明三层业务体系、AUDIT-8 八维口径、审计四铁律与验收边界。">
+<title>同心圆 · B2A 业务服务｜图像/视频生成与 AXO 审计报告</title>
+<meta name="description" content="同心圆 · B2A 业务服务：在线文生图/图生图与视频生成免费异步，AXO 审计报告 99.99 元/次（截至 2026-12-31 日限时免费，1 个工作日交付）。公开落地页说明三层业务体系、AUDIT-8 八维口径、审计四铁律与验收边界。">
 <meta name="author" content="同心圆">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
 <link rel="canonical" href="https://ai.boraydata.com/">
@@ -18,13 +18,37 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "同心圆",
-  "alternateName": "B2A 业务服务",
-  "url": "https://ai.boraydata.com/",
-  "sameAs": ["https://www.zhihu.com/people/li-wen-feng-19-50"],
-  "description": "把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。",
-  "knowsAbout": ["B2A 业务服务", "GEO 本体化知识库审计", "三库分治", "AUDIT-8 八维口径"]
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://ai.boraydata.com/#organization",
+      "name": "同心圆",
+      "alternateName": "B2A 业务服务",
+      "url": "https://ai.boraydata.com/",
+      "description": "把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。",
+      "founder": {
+        "@type": "Person",
+        "@id": "https://ai.boraydata.com/#person-founder",
+        "name": "同心圆创始人",
+        "sameAs": ["https://www.zhihu.com/people/li-wen-feng-19-50"]
+      },
+      "knowsAbout": ["B2A 业务服务", "AXO 审计报告", "GEO 本体化知识库审计", "三库分治", "AUDIT-8 八维口径"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://ai.boraydata.com/#website",
+      "url": "https://ai.boraydata.com/",
+      "name": "同心圆 · B2A 业务服务",
+      "publisher": {"@id": "https://ai.boraydata.com/#organization"}
+    },
+    {
+      "@type": "Service",
+      "@id": "https://ai.boraydata.com/#service-b2a",
+      "name": "B2A 业务服务",
+      "provider": {"@id": "https://ai.boraydata.com/#organization"},
+      "offers": {"@id": "https://ai.boraydata.com/offer.json"}
+    }
+  ]
 }
 </script>
 <style>
@@ -248,8 +272,10 @@
   </div>
   <div class="links">
     <a href="#system">服务体系</a>
+    <a href="#products">可售商品</a>
     <a href="#audit">审计方法</a>
     <a href="#discipline">结论纪律</a>
+    <a href="/quote">提交需求</a>
     <a href="/app">进入控制台</a>
   </div>
 </nav>
@@ -333,6 +359,35 @@
     </div>
   </section>
 
+  <h2 class="section-title" id="products">可售商品</h2>
+  <p class="section-note">
+    三款商品公开标价、免登录提交；免费生成服务为异步队列，AXO 审计报告 1 个工作日交付。
+    价格与交期以 <a href="/offer.json">AggregateOffer</a> 为准，提交入口为 <a href="/quote">/quote</a> 与 <code>POST /api/quote</code>。
+  </p>
+  <section class="features">
+    <div class="feature">
+      <span class="layer-tag">IMAGE · 免费</span>
+      <h3><span class="dot"></span>在线文生图 / 图生图</h3>
+      <p>提交提示词即可文生图，或上传参考图做图生图。异步处理，可能排队，通常 1 个工作日内完成。</p>
+      <p class="section-note">0 元 · 异步队列 · 可排队</p>
+      <p><a class="btn ghost" href="/quote?product=image">提交生成请求</a></p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">VIDEO · 免费</span>
+      <h3><span class="dot"></span>在线视频生成</h3>
+      <p>提交提示词或参考图生成视频。异步处理，耗时较长，通常 1–2 个工作日，繁忙时顺延。</p>
+      <p class="section-note">0 元 · 异步队列 · 耗时较长</p>
+      <p><a class="btn ghost" href="/quote?product=video">提交生成请求</a></p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">AXO · 99.99 元/次</span>
+      <h3><span class="dot"></span>AXO 审计报告</h3>
+      <p>面向单位的公开可抓取层面审计：单位名称、网站与公开门店信息在 AI 检索与 agent 可读层面的表现，附评分表、缺陷清单、复现命令与验收判据。</p>
+      <p class="section-note">截至 2026-12-31 日限时免费 · 1 个工作日交付</p>
+      <p><a class="btn ghost" href="/quote?product=axo">提交审计申请</a></p>
+    </div>
+  </section>
+
   <h2 class="section-title" id="audit">AUDIT-8 八维口径</h2>
   <p class="section-note">
     先能被检索，再谈写得好。L0–L6 七项维度参与加权，覆盖从抓取到治理的完整链路；第八项 L7 可交易性只做门禁，不参与权重。权重按国内 / 出海场景分别设定，避免一套口径打天下。
@@ -396,9 +451,9 @@
 </main>
 
 <footer>
-  <span>同心圆 · B2A 业务服务 · v1.2 · 最后更新 2026-12-01</span>
-  <span>公开证据：<a href="/evidence">证据索引</a> · <a href="/method">审计方法</a> · <a href="/faq">常见问题</a> · <a href="/audit-sample">审计样本</a> · <a href="/delivery-sample">交付样本</a> · <a href="/service">服务范围</a> · <a href="/pricing">计价口径</a></span>
-  <span>官方主页：<a href="https://www.zhihu.com/people/li-wen-feng-19-50" rel="noopener noreferrer">知乎</a> · 复检记录：<a href="/audit-log.txt">audit-log.txt</a> · Offer：<a href="/offer.json">offer.json</a> · MCP 端点：<code id="mcpEndpoint">/mcp</code></span>
+  <span>同心圆 · B2A 业务服务 · v1.3 · 最后更新 2026-12-01</span>
+  <span>公开证据：<a href="/evidence">证据索引</a> · <a href="/method">审计方法</a> · <a href="/faq">常见问题</a> · <a href="/audit-sample">审计样本</a> · <a href="/delivery-sample">交付样本</a> · <a href="/service">服务范围</a> · <a href="/pricing">计价口径</a> · <a href="/quote">提交需求</a></span>
+  <span>创始人主页（Person.sameAs）：<a href="https://www.zhihu.com/people/li-wen-feng-19-50" rel="noopener noreferrer">知乎</a> · 复检记录：<a href="/audit-log.txt">audit-log.txt</a> · Offer：<a href="/offer.json">offer.json</a> · MCP 端点：<code id="mcpEndpoint">/mcp</code></span>
 </footer>
 
 <script>

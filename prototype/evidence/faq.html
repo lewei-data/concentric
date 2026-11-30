@@ -23,8 +23,11 @@
     {"@type":"Question","name":"/app 可以作为 agent 引用的事实来源吗？","acceptedAnswer":{"@type":"Answer","text":"不可以。/app 是需要账号的 SPA 空壳，正文不做服务端渲染；llms.txt 已明示不应作为事实来源。公开事实以根路径落地页、公开证据页与本体文件为准。"}},
     {"@type":"Question","name":"是否承诺引用提升或排名？","acceptedAnswer":{"@type":"Answer","text":"不承诺。保排名、保首推、保收录率，以及任何模型的固定来源占比都属于禁止承诺项；引用份额只报趋势，不作为合同指标。"}},
     {"@type":"Question","name":"机器人策略为什么按用途分而不是按厂商一刀切？","acceptedAnswer":{"@type":"Answer","text":"检索型 UA 必须放行，否则会从 AI 答案中消失；用户触发型通常放行；训练型是商业与法务选择。本站只写有厂商文档的 UA，不写查无出处的自定义 UA。"}} ,
-    {"@type":"Question","name":"本体文件在哪里，如何校验？","acceptedAnswer":{"@type":"Answer","text":"站点本体见 /ontology.ttl，校验规则见 /ontology-shacl.ttl。两者均可公开 GET；本体只写页面可见且与调研口径一致的事实，未取得一手出处的统一代码、地址与外部 sameAs 标记待核。"}},
-    {"@type":"Question","name":"如何核验审计结论？","acceptedAnswer":{"@type":"Answer","text":"按四铁律核验：对照组、覆盖计数、退出码、路径自证。一次执行的结构化记录见 /audit-log.txt，面向阅读的版本见 /audit-sample。"}}
+    {"@type":"Question","name":"本体文件在哪里，如何校验？","acceptedAnswer":{"@type":"Answer","text":"站点本体见 /ontology.ttl，校验规则见 /ontology-shacl.ttl。两者均可公开 GET；Organization 不挂个人 sameAs，个人主页挂在 founder 的 Person.sameAs 上；统一代码、地址与 Wikidata sameAs 未取得一手出处时标记待核。"}},
+    {"@type":"Question","name":"如何核验审计结论？","acceptedAnswer":{"@type":"Answer","text":"按四铁律核验：对照组、覆盖计数、退出码、路径自证。一次执行的结构化记录见 /audit-log.txt，面向阅读的版本见 /audit-sample。"}},
+    {"@type":"Question","name":"三款商品怎么下单，价格与交期是什么？","acceptedAnswer":{"@type":"Answer","text":"三款商品共用 /quote 与 POST /api/quote 免登录入口。在线文生图/图生图与在线视频生成免费、异步排队；AXO 审计报告 99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付。价格与交期以 /offer.json 为准。"}},
+    {"@type":"Question","name":"AXO 审计报告需要提供什么材料？","acceptedAnswer":{"@type":"Answer","text":"需提供单位名称、网站与公开门店信息（地址、平台店铺链接等）。报告按公开可抓取层面检查，不评价客户业务能力，不做排名或引用提升承诺。"}},
+    {"@type":"Question","name":"免费图像/视频生成为什么可能排队？","acceptedAnswer":{"@type":"Answer","text":"免费服务采用异步队列，按提交顺序处理；图像通常 1 个工作日内，视频耗时较长，通常 1–2 个工作日，繁忙时顺延。提交后返回 requestId 与队列状态。"}}
   ]
 }
 </script>
@@ -32,17 +35,20 @@
 </head>
 <body>
 <header><a href="/">同心圆 · B2A 业务服务</a> · 公开问答页</header>
-<nav><a href="/evidence">证据索引</a><a href="/method">审计方法</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/audit-sample">审计样本</a></nav>
+<nav><a href="/evidence">证据索引</a><a href="/method">审计方法</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/audit-sample">审计样本</a><a href="/quote">提交需求</a></nav>
 <main>
 <h1>常见问题</h1>
 <div class="qa"><div class="q">什么是 B2A 业务服务？</div><div>面向 Agent 检索与交易链路，用同一份事实底座贯通发现层、交易层与治理层：身份层解决可发现，供给层解决可下单可履约，证据层解决结论可验证。</div></div>
 <div class="qa"><div class="q">/app 可以作为 agent 引用的事实来源吗？</div><div>不可以。/app 是需要账号的 SPA 空壳，正文不做服务端渲染；<a href="/llms.txt">llms.txt</a> 已明示不应作为事实来源。公开事实以根路径落地页、公开证据页与本体文件为准。</div></div>
 <div class="qa"><div class="q">是否承诺引用提升或排名？</div><div>不承诺。保排名、保首推、保收录率，以及任何模型的固定来源占比都属于禁止承诺项；引用份额只报趋势，不作为合同指标。</div></div>
 <div class="qa"><div class="q">机器人策略为什么按用途分而不是按厂商一刀切？</div><div>检索型 UA 必须放行，否则会从 AI 答案中消失；用户触发型通常放行；训练型是商业与法务选择。本站只写有厂商文档的 UA，不写查无出处的自定义 UA。详见 <a href="/robots.txt">robots.txt</a>。</div></div>
-<div class="qa"><div class="q">本体文件在哪里，如何校验？</div><div><a href="/ontology.ttl">站点本体</a>与 <a href="/ontology-shacl.ttl">SHACL 校验图形</a>均可公开 GET。本体只写页面可见且与调研口径一致的事实；未取得一手出处的统一代码、地址与外部 sameAs 标记待核，不写推测值。</div></div>
+<div class="qa"><div class="q">本体文件在哪里，如何校验？</div><div><a href="/ontology.ttl">站点本体</a>与 <a href="/ontology-shacl.ttl">SHACL 校验图形</a>均可公开 GET。Organization 不挂个人 sameAs；个人主页挂在 founder 的 Person.sameAs 上。未取得一手出处的统一代码、地址与 Wikidata sameAs 标记待核，不写推测值。</div></div>
 <div class="qa"><div class="q">如何核验审计结论？</div><div>按四铁律核验：对照组、覆盖计数、退出码、路径自证。结构化记录见 <a href="/audit-log.txt">audit-log.txt</a>，阅读版见 <a href="/audit-sample">审计样本</a>。</div></div>
+<div class="qa"><div class="q">三款商品怎么下单，价格与交期是什么？</div><div>三款商品共用 <a href="/quote">/quote</a> 与 <code>POST /api/quote</code> 免登录入口。在线文生图/图生图与在线视频生成免费、异步排队；AXO 审计报告 99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付。价格与交期以 <a href="/offer.json">offer.json</a> 为准。</div></div>
+<div class="qa"><div class="q">AXO 审计报告需要提供什么材料？</div><div>需提供单位名称、网站与公开门店信息（地址、平台店铺链接等）。报告按公开可抓取层面检查，不评价客户业务能力，不做排名或引用提升承诺。</div></div>
+<div class="qa"><div class="q">免费图像/视频生成为什么可能排队？</div><div>免费服务采用异步队列，按提交顺序处理；图像通常 1 个工作日内，视频耗时较长，通常 1–2 个工作日，繁忙时顺延。提交后返回 <code>requestId</code> 与队列状态。</div></div>
 <p class="note">本页为服务端可读静态正文；结构化问答使用 FAQPage 标记。</p>
 </main>
-<footer>同心圆 · B2A 业务服务 · v1.2 · 最后更新 2026-12-01 · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
+<footer>同心圆 · B2A 业务服务 · v1.3 · 最后更新 2026-12-01 · <a href="/quote">提交需求</a> · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
 </body>
 </html>
