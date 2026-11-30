@@ -42,6 +42,7 @@ from urllib.request import urlopen as _urlopen, Request as _UrlRequest
 
 import video_jobs
 import geo_config
+import quote_worker
 
 # hermes 本体（config set 等本地子命令用；不经 run-hermes.sh 的 DNS 隔离包装）
 # 大模型注册表（llm_models 表）的内置初始条目：仅在表为空时写入，之后以库里/CTO 修改为准
@@ -980,6 +981,19 @@ class Handler(BaseHTTPRequestHandler):
         # 公开询价/下单页：对 Agent 与人类都返回 200，不要求登录
         if path == "/quote":
             return self._static("quote.html", "text/html; charset=utf-8")
+        # 公开交付物：只允许 /quote-assets/<requestId>/<file>，由 worker 写入
+        if path.startswith("/quote-assets/"):
+            full = quote_worker.asset_file(path)
+            if not full:
+                return self._json({"error": "not found"}, 404)
+            return self._serve_media(full)
+        # 公开下单状态查询：不返回作业 ID、绝对路径或内部错误
+        if path == "/api/quote/status":
+            rid = (parse_qs(urlparse(self.path).query).get("id") or [""])[0]
+            out = quote_worker.status_for(rid)
+            if not out:
+                return self._json({"ok": False, "error": "unknown requestId"}, 404)
+            return self._json(out)
         # 静态资源与交付物不拦登录（交付链接要能在外部浏览器直接打开）
         # 旧版控制台 / 登录页 / 3D 页未显式声明 icon，浏览器会请求 /favicon.ico；
         # 以前返回 404，控制台出现「Failed to load resource」被误判为 3D 加载失败。
@@ -1654,7 +1668,7 @@ class Handler(BaseHTTPRequestHandler):
         contact = self._quote_clip(body.get("contact"), 200)
         payload["contact"] = contact
         meta = self.QUOTE_PRODUCTS[product]
-        rid = "Q" + time.strftime("%Y%m%d%H%M%S") + "-" + uuid.uuid4().hex[:6]
+        rid = "Q" + time.strftime("%Y%m%d%H%M%S") + "-" + uuid.uuid4().hex[:12]
         record = {
             "requestId": rid,
             "at": iso_now(),
@@ -1677,7 +1691,7 @@ class Handler(BaseHTTPRequestHandler):
         if product == "axo":
             price = {"amount": 0.0, "currency": "CNY",
                      "listPrice": 99.99, "priceValidUntil": "2026-12-31",
-                     "note": "2026-12-31 前限时免费；之后 99.99 元/次"}
+                     "note": "截至 2026-12-31 日限时免费；之后 99.99 元/次"}
         resp = {
             "ok": True,
             "requestId": rid,
@@ -4275,6 +4289,10 @@ def main():
         MC.kick()
     except Exception as e:     # noqa: BLE001
         print(f"[content] worker 启动失败：{type(e).__name__}: {e}", flush=True)
+    try:                       # 公开下单 worker：/api/quote → 自动出图/出片
+        quote_worker.start(KERNEL)
+    except Exception as e:     # noqa: BLE001
+        print(f"[quote] worker 启动失败：{type(e).__name__}: {e}", flush=True)
     srv = OpcHTTPServer((args.host, args.port), Handler)
     srv.daemon_threads = True
     auth = f"auth=Basic({AUTH_USER})" if AUTH_USER else "auth=off"

@@ -85,3 +85,5 @@ docs/terminal-profile-geo
 
 # ---- 公开询价/下单队列（含客户提交信息，不入库）----
 prototype/workspace/quote-requests.jsonl
+prototype/workspace/quote-status.json
+prototype/workspace/quote-assets/

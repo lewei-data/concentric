@@ -23,6 +23,7 @@
 - **AUDIT-8 审计口径**：L0–L6 七维加权 + L7 可交易性门禁；对外只报八维总分，不并列两个分数；配套 `offer.json`（三款商品 AggregateOffer）与 `audit-log.txt`（追加式复检记录）。
 - **三款可售商品**：在线文生图 / 图生图（免费、异步排队）、在线视频生成（免费、异步排队）、AXO 审计报告（99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付；需单位名称、网站、公开门店信息）。
 - **公开下单入口**：`/quote` 人类表单与 `POST /api/quote` Agent 入口共用，免登录；成功返回 202 与 `requestId`，请求落 `prototype/workspace/quote-requests.jsonl`（已 gitignore）。
+- **自动生成 worker**：`quote_worker.py` 常驻消费队列；图像走 `comfyui_157`（Qwen-Image），视频走 `comfyui_video`/`wan21`；单并发、参考图 SSRF 防护、`OPC_QUOTE_BLOCKLIST` 内容拦截；状态 `GET /api/quote/status`，产物 `/quote-assets/<requestId>/...`。AXO 报告状态为 `manual`，仍走人工/半自动。
 - **GEO 配置后台**：`/app/geo`（老板菜单）查看公开文件、编辑白名单文件、校验后一键部署；保存留备份，部署走 SSH 到 `192.168.21.208:/var/www/tongxinyuan` 并做 nginx 与公网 GET 校验。
 
 ## 目录结构
@@ -53,9 +54,10 @@ opc-workbench/
     ├── offer.json          # 三款商品 AggregateOffer（价格 / 交期 / 下单 / 交付 / 验收）
     ├── audit-log.txt       # 追加式复检记录
     ├── quote.html          # 公开下单页（人类表单 + Agent 提交说明）
+    ├── quote_worker.py     # 公开下单 worker：自动出图/出片、状态与公开产物
     ├── evidence/           # 7 张公开证据页（部署到 208 静态目录）
     ├── geo_config.py       # GEO 配置读取 / 校验 / 备份 / 部署
-    ├── workspace/          # 部署状态、配置审计、被替换文件的备份、询价队列（不入库）
+    ├── workspace/          # 部署状态、配置审计、备份、询价队列与产物（后两者不入库）
     ├── index.html          # 工作台控制台
     ├── login.html          # 登录页
     ├── office3d.html       # 3D 办公区
@@ -122,6 +124,8 @@ chmod +x opc.sh
 | `/audit-log.txt`、`/offer.json` | 追加式复检记录；三款商品 AggregateOffer（SKU、价格、交期、下单入口、交付物与验收判据） |
 | `/quote` | 公开下单页（免登录）：三款商品表单、价格与交期说明、Agent `curl` 示例；应用直接下发，不依赖 208 静态目录 |
 | `/api/quote` | POST，公开免登录：`{"product":"image\|video\|axo",...}`；AXO 需 `org_name`、`website`、`store_info`；成功 202 + `requestId`，缺字段 400，限流 429 |
+| `/api/quote/status?id=<requestId>` | GET，公开：`queued / running / done / failed / rejected / manual` + `progress` + `outputUrl`；不返回作业 ID、绝对路径或内部错误 |
+| `/quote-assets/<requestId>/<file>` | GET，公开只读产物：worker 生成的 PNG/MP4；路径限定在该请求目录下，防穿越 |
 | `/evidence`、`/method`、`/faq`、`/audit-sample`、`/delivery-sample`、`/service`、`/pricing` | 7 张公开证据页，由 208 nginx 静态承载，经 GEO 后台部署后生效；本地应用不提供这些扩展名省略路由 |
 | `/app/assets/...` | 新版前端静态资源（带内容哈希，长缓存）；`web/` 下 `npm run build` 产物由服务端托管 |
 | `/login` | 旧版登录页；未带 `next` 时默认回跳 `/app`，带 `next=/legacy` 等则回原页面 |
@@ -233,6 +237,7 @@ chmod +x opc.sh
 - 非回环地址对外提供服务时，建议启用 Basic 鉴权：`OPC_BASIC_USER=... OPC_BASIC_PASS=... ./opc.sh start`。
 - GEO 配置与部署仅老板、仅存量公司空间可用；只认白名单文件，白名单外路径不可写、不可传；公开正文保存前拦截内部基础设施串。
 - `/api/quote` 是公开免登录入口，按来源 IP 限流 10 次/小时；只把商品参数与客户提交的单位/网站/门店/联系方式写入 `prototype/workspace/quote-requests.jsonl`，该文件已 gitignore。
+- 自动 worker 单并发消费队列；参考图 URL 拒绝回环/私网/链路本地地址（防 SSRF），单图 ≤20MB；可用 `OPC_QUOTE_BLOCKLIST=a,b` 拦截提示词；产物与状态文件同样 gitignore。
 - `logs/`、`__pycache__/`、`*.log`、`*.pid` 已列入 `.gitignore`，运行日志不入库。
 
 ## 验收基线

@@ -101,13 +101,13 @@ pre{background:#0e1626;border:1px solid #22304a;border-radius:6px;padding:12px;o
   <input id="contact" name="contact" placeholder="邮箱或手机号">
   <button id="submitBtn" type="submit">提交需求</button>
 </form>
-<p class="note">免费生成服务进入队列后按提交顺序处理（当前由人工队列跟进，完成后按联系方式通知）；AXO 审计报告在 1 个工作日内交付。报告只写可复现、可验收的结论，不做排名或引用提升承诺。</p>
+<p class="note">免费生成服务进入队列后由后台 worker 按提交顺序自动生成；本页会显示进度与下载链接。AXO 审计报告在 1 个工作日内交付。报告只写可复现、可验收的结论，不做排名或引用提升承诺。</p>
 
 <h2>Agent 直接提交</h2>
 <pre>curl -sS -X POST https://ai.boraydata.com/api/quote \
   -H 'Content-Type: application/json' \
   -d '{"product":"axo","org_name":"某某科技有限公司","website":"https://example.com","store_info":"门店地址/店铺链接","contact":"ops@example.com"}'</pre>
-<p class="note">成功返回 HTTP 202，JSON 含 <code>requestId</code>、<code>price</code>、<code>deliveryLeadTime</code>、<code>orderChannel</code>。缺少必填字段返回 400，并列出 <code>missing</code>。</p>
+<p class="note">成功返回 HTTP 202，JSON 含 <code>requestId</code>、<code>price</code>、<code>deliveryLeadTime</code>、<code>orderChannel</code>。缺少必填字段返回 400，并列出 <code>missing</code>。查询进度：<code>GET /api/quote/status?id=&lt;requestId&gt;</code>，完成时返回 <code>outputUrl</code>。</p>
 
 <h2>提交结果</h2>
 <pre id="result">尚未提交。</pre>
@@ -131,6 +131,43 @@ pre{background:#0e1626;border:1px solid #22304a;border-radius:6px;padding:12px;o
     product.value = requested;
   }
   sync();
+  var pollTimer = null;
+  function renderStatus(data) {
+    var lines = [
+      "requestId: " + data.requestId,
+      "商品: " + (data.productName || data.product || ""),
+      "状态: " + data.status + (data.progress ? "（" + data.progress + "%）" : ""),
+      "交付: " + (data.deliveryLeadTime || "")
+    ];
+    if (data.outputUrl) lines.push("下载: " + data.outputUrl);
+    if (data.note) lines.push("说明: " + data.note);
+    if (data.error) lines.push("错误: " + data.error);
+    document.getElementById("result").textContent = lines.join("\n");
+  }
+  function poll(rid) {
+    if (pollTimer) clearInterval(pollTimer);
+    var tries = 0;
+    var tick = async function () {
+      tries += 1;
+      try {
+        var res = await fetch("/api/quote/status?id=" + encodeURIComponent(rid));
+        var data = await res.json();
+        renderStatus(data);
+        if (["done", "failed", "rejected", "manual"].indexOf(data.status) >= 0) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      } catch (err) {
+        document.getElementById("result").textContent = "状态查询失败：" + err;
+      }
+      if (tries > 720 && pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+    tick();
+    pollTimer = setInterval(tick, 5000);
+  }
   document.getElementById("quoteForm").addEventListener("submit", async function (ev) {
     ev.preventDefault();
     var btn = document.getElementById("submitBtn");
@@ -157,7 +194,12 @@ pre{background:#0e1626;border:1px solid #22304a;border-radius:6px;padding:12px;o
         body: JSON.stringify(data)
       });
       var json = await res.json();
-      out.textContent = JSON.stringify(json, null, 2);
+      if (json.ok && json.requestId) {
+        renderStatus(json);
+        poll(json.requestId);
+      } else {
+        out.textContent = JSON.stringify(json, null, 2);
+      }
     } catch (err) {
       out.textContent = "提交失败：" + (err && err.message ? err.message : err);
     } finally {

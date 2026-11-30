@@ -1244,6 +1244,10 @@ def _recover_one(mgr, row):
     不重新提交远端作业（会重复生成）：只拿 row 里已保存的 remote_id 回查。
     """
     jid = row["id"]
+    # 本进程线程仍在跟踪的作业，哪怕 remote_id 还没来得及落库，也不是孤儿
+    with _ACTIVE_LOCK:
+        if jid in _ACTIVE_JOBS:
+            return
     rid = str(row.get("remote_id") or "").strip()
     kind = _remote_kind(row.get("channel") or "")
     if row.get("status") == "queued":
@@ -1258,8 +1262,6 @@ def _recover_one(mgr, row):
         mgr._emit(jid)
         return
     with _ACTIVE_LOCK:
-        if jid in _ACTIVE_JOBS:
-            return
         _ACTIVE_JOBS.add(jid)
     try:
         if kind == "mediagen":

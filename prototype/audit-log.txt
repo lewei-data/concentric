@@ -118,3 +118,21 @@
   - 免费图像/视频生成进入异步队列，可能排队；AXO 审计报告 1 个工作日交付。均不做排名、首推、收录率或引用提升承诺。
   - 更正：2026-11-30 二轮节中“应用侧路由（静态承载）”表述失真；实际为 nginx 静态 alias 承载（/var/www/tongxinyuan），应用侧同名路由未启用，已纳入配置回滚清单。
 遗留：D15「30 问 × 3 平台」多模型实测基线未做（不在本轮范围）；统一社会信用代码、注册地址与 Wikidata sameAs 仍待一手出处。
+
+---
+2026-12-01 · R2 公开下单自动生成接入
+执行人：内部审计流程（自动）+ 老板签发
+
+动作：
+  - 新增 quote_worker.py：常驻消费 quote-requests.jsonl，图像走 comfyui_157（Qwen-Image），视频走 comfyui_video/wan21；单并发。
+  - 新增 GET /api/quote/status?id= 与 GET /quote-assets/<requestId>/<file>；状态不返回作业 ID、绝对路径或内部错误。
+  - 参考图 URL 做回环/私网/链路本地校验（防 SSRF），单图 ≤20MB；支持 OPC_QUOTE_BLOCKLIST 内容拦截。
+  - 修复 media_jobs 看门狗竞态：本进程仍在跟踪的 running 作业，不再因 remote_id 尚未落库被误判为“重启遗留”而失败。
+对照与实测：
+  - 图像 Q20261201021420-a53141f57006：POST 202 → running 21% → done 100%；产物 PNG 1,150,727 字节；公开 GET 200 image/png；渠道 comfyui_157；耗时约 9 分 30 秒。
+  - 视频 Q20261201022722-6c512d47efeb：POST 202 → running 6%；渠道 comfyui_video；为控制测试资源手动取消，作业 canceled。仅验证接单、渠道选择与进度回写，未做完整成片验收。
+  - GET /api/quote/status 200；GET /quote-assets/... 200；测试队列、状态与产物已清理。
+结论：
+  - 图像/视频从公开下单到产物下载已自动；AXO 审计报告仍为 manual，1 个工作日内人工交付。
+  - 视频完整成片验收待补：建议跑一条 1–5 秒、480p 样片，记录耗时、文件大小与可播放性。
+  - 免费公开入口已有限流（10 次/小时/IP）、单并发与参考图 SSRF 防护；上线前建议配置 OPC_QUOTE_BLOCKLIST 并观察队列长度。

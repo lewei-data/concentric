@@ -23,7 +23,7 @@
 - **TXY-VIDEO · 在线视频生成**：免费；异步队列，耗时较长，通常 1–2 个工作日，繁忙时顺延；提交提示词或参考图。
 - **TXY-AXO-REPORT · AXO 审计报告**：99.99 元/次；截至 2026-12-31 日限时免费；1 个工作日交付；需提供单位名称、网站、公开门店信息。
 
-三款商品均通过 [提交需求](https://ai.boraydata.com/quote) 或 `POST /api/quote` 下单，免登录；成功返回 HTTP 202 与 `requestId`。
+三款商品均通过 [提交需求](https://ai.boraydata.com/quote) 或 `POST /api/quote` 下单，免登录；成功返回 HTTP 202 与 `requestId`。图像/视频由后台 worker 自动生成，`GET /api/quote/status?id=<requestId>` 查询进度，完成后返回 `outputUrl`（`/quote-assets/<requestId>/...`）；AXO 报告状态为 `manual`，1 个工作日内人工交付。
 
 ## agent 可读资源
 
