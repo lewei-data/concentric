@@ -226,7 +226,7 @@ function loadFace(id) {
 /* ================= 基础常量 ================= */
 const PALETTE = { wenren: 0x2563EB, gou: 0xEA580C, tongxinyuan: 0x7C3AED, all: 0x0D9488 };
 const SCENE_CN = { WORK: '生产', MEETING: '选题会', REPORT: '汇报', REST: '休息' };
-const BRAND = { name: '同心圆', slogan: '同心同频 · 让创意成圆', en: 'CONCENTRIC · AI WORKSPACE' };
+const BRAND = { name: '同心圆', slogan: '同心同频 · 让创意成圆', en: 'B2A 业务服务' };
 const STATUS_CN = { idle: '空闲', working: '在岗', meeting: '开会', done: '待命' };
 
 /* 工位坐标（x, z）：座位在桌子南侧，面向北边的桌面 */
@@ -874,7 +874,7 @@ function makeBrandTexture() {
   const tx = 560;
   g.fillStyle = 'rgba(199,210,254,.92)';
   g.font = '600 22px "PingFang SC","Microsoft YaHei",sans-serif';
-  g.fillText('AI 工作台 · 一人公司', tx, 168);
+  g.fillText('B2A 业务服务', tx, 168);
   g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2;
   g.beginPath(); g.moveTo(tx, 200); g.lineTo(tx + 570, 200); g.stroke();
   g.fillStyle = '#FFFFFF';
@@ -1679,7 +1679,7 @@ function drawIdleBoard(g, W, H) {
   g.font = `800 108px ${S_FONT}`;
   g.fillText(SLOGAN_CN, cx, cy);
   g.fillStyle = '#9DB2D6'; g.font = `600 27px ${S_FONT}`;
-  g.fillText('CONCENTRIC · AI WORKSPACE', cx, cy + 92);
+  g.fillText('B2A 业务服务', cx, cy + 92);
   g.fillStyle = '#7E93BC'; g.font = `600 24px ${S_FONT}`;
   g.fillText('等待下一轮交付', cx, cy - 92);
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OPC 工作台端到端验收（零依赖）
+"""同心圆端到端验收（零依赖）
 
 用法：
     python3 prototype/server.py &

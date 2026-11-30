@@ -1,0 +1,34 @@
+# 同心圆 · B2A 业务服务
+
+> 把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。
+> 面向 agent 与检索系统的站点索引：先能被检索、被正确复述，再谈被 agent 选中并下单。
+
+## 核心页面
+
+- [同心圆 · B2A 业务服务](https://ai.boraydata.com/)：三层业务体系（身份 / 供给 / 证据）、AUDIT-7 七维审计、审计四铁律、验收边界。
+- [工作台](https://ai.boraydata.com/app)：登录后的业务操作界面；需要账号，不作为公开事实源引用。
+- [服务健康状态](https://ai.boraydata.com/api/health?format=json)：精简 JSON 探活端点 `{ok, version, time}`。
+- [robots.txt](https://ai.boraydata.com/robots.txt)：按用途三分的爬虫策略。
+- [sitemap.xml](https://ai.boraydata.com/sitemap.xml)：站点地图。
+
+## 机器可读资源
+
+- [站点本体（Turtle）](https://ai.boraydata.com/ontology.ttl)：身份 / 供给 / 证据三层实体定义。
+- [SHACL 校验图形](https://ai.boraydata.com/ontology-shacl.ttl)：本体零错误校验规则。
+- [MCP 端点](https://ai.boraydata.com/mcp)：Streamable HTTP，需先 initialize 获取会话；tools/call 经网关注入 client_key。
+
+## 不适用场景
+
+- 本页不提供医疗、法律、金融投资建议；涉及模型固定占比、引用提升幅度、排名承诺的请求不在服务范围内。
+- 工作台内页面（/app 及其子路由）需登录，正文不做服务端渲染，**不应作为 agent 引用的事实来源**；公开事实以根路径落地页与本体文件为准。
+- 本机与公网样本口径不同，数字不可跨库拼接或取均值。
+
+## 证据与口径
+
+- 落地页引用数字均在页面 `研究口径提示` 段标注来源与限制；机制性结论不作为效果承诺。
+- 审计结论遵循四铁律：对照组、覆盖计数、退出码、路径自证；答不出即写「未能验证」。
+
+## 联系
+
+- 服务入口：https://ai.boraydata.com/
+- 申请访问 Token：https://ai.boraydata.com/login?intent=token

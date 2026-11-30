@@ -522,7 +522,7 @@ class Handler(BaseHTTPRequestHandler):
                 return True
         body = b'{"error":"unauthorized"}'
         self.send_response(401)
-        self.send_header("WWW-Authenticate", 'Basic realm="OPC Workbench", charset="UTF-8"')
+        self.send_header("WWW-Authenticate", 'Basic realm="同心圆", charset="UTF-8"')
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Connection", "close")
@@ -918,10 +918,23 @@ class Handler(BaseHTTPRequestHandler):
             if wants_html:
                 return self._health_page()
             return self._json({"ok": True, "version": "3.0", "time": iso_now()})
-        # 根路径下发「同心圆知识管理体系」落地页（公开）；OPC_HOME_LEGACY=1 时
+        # 根路径下发「同心圆 · B2A 业务服务」落地页（公开）；OPC_HOME_LEGACY=1 时
         # 放行走后面的旧版控制台分支，/app 新版工作台入口不受影响
         if path == "/" and not HOME_LEGACY:
             return self._static("landing.html", "text/html; charset=utf-8")
+        # agent 检索基础设施：公开、只读、纯文本/XML；放在登录拦截之前。
+        # 口径见 robots.txt / llms.txt 文件内注释与终端画像与GEO 调研系列。
+        _agent_files = {
+            "/robots.txt": ("robots.txt", "text/plain; charset=utf-8"),
+            "/llms.txt": ("llms.txt", "text/plain; charset=utf-8"),
+            "/sitemap.xml": ("sitemap.xml", "application/xml; charset=utf-8"),
+            "/ontology.ttl": ("ontology.ttl", "text/turtle; charset=utf-8"),
+            "/ontology-shacl.ttl": ("ontology-shacl.ttl", "text/turtle; charset=utf-8"),
+            "/audit-log.txt": ("audit-log.txt", "text/plain; charset=utf-8"),
+        }
+        if path in _agent_files:
+            rel, ctype = _agent_files[path]
+            return self._static(rel, ctype)
         # 静态资源与交付物不拦登录（交付链接要能在外部浏览器直接打开）
         # 旧版控制台 / 登录页 / 3D 页未显式声明 icon，浏览器会请求 /favicon.ico；
         # 以前返回 404，控制台出现「Failed to load resource」被误判为 3D 加载失败。
@@ -4055,7 +4068,7 @@ def main():
     srv = OpcHTTPServer((args.host, args.port), Handler)
     srv.daemon_threads = True
     auth = f"auth=Basic({AUTH_USER})" if AUTH_USER else "auth=off"
-    print(f"OPC Workbench (Hermes kernel) on http://{args.host}:{args.port}  mode={MODE} model={MODEL}  {auth}")
+    print(f"同心圆 (Hermes kernel) on http://{args.host}:{args.port}  mode={MODE} model={MODEL}  {auth}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

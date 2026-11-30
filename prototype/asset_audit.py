@@ -730,7 +730,7 @@ def render(inv, issues, analysis, day=None):
         L.append("**依据**：" + "；".join(str(x) for x in analysis["evidence"]))
         L.append("")
     L.append("---")
-    L.append("> 本报告由 OPC 工作台每日凌晨自动盘点生成（过程库只读），口径变化请同步更新 asset_audit.py。")
+    L.append("> 本报告由同心圆每日凌晨自动盘点生成（过程库只读），口径变化请同步更新 asset_audit.py。")
     return "\n".join(L)
 
 

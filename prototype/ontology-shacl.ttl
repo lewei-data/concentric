@@ -1,0 +1,83 @@
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix ex:  <https://ai.boraydata.com/ns#> .
+@prefix schema: <https://schema.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# ============================================================
+# SHACL 校验图形：同心圆 · B2A 业务服务本体
+# 目标：零错误校验；约束「未核实的身份不写死」这条纪律。
+# ============================================================
+
+ex:OrganizationShape a sh:NodeShape ;
+    sh:targetClass schema:Organization ;
+    sh:property [
+        sh:path schema:name ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:uniqueLang true ;
+        sh:languageIn ("zh" "en") ;
+        sh:message "组织必须有且仅有一个名称（与页面可见文案逐字一致）。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:url ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "组织必须有可索引的 URL。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:description ;
+        sh:minCount 1 ;
+        sh:message "组织描述必填，且必须与页面可见文案逐字一致。"@zh ;
+    ] .
+
+ex:ServiceShape a sh:NodeShape ;
+    sh:targetClass schema:Service ;
+    sh:property [
+        sh:path schema:name ;
+        sh:minCount 1 ;
+        sh:message "服务必须有名称。"@zh ;
+    ] ;
+    sh:property [
+        sh:path schema:provider ;
+        sh:minCount 1 ;
+        sh:class schema:Organization ;
+        sh:message "服务必须指向一个 Organization，避免身份层缺失。"@zh ;
+    ] .
+
+ex:EvidenceShape a sh:NodeShape ;
+    sh:targetClass ex:Evidence ;
+    sh:property [
+        sh:path ex:claim ;
+        sh:minCount 1 ;
+        sh:message "每项证据必须绑定一条明确主张。"@zh ;
+    ] ;
+    sh:property [
+        sh:path ex:sourceUrl ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "每项证据必须有一个可索引 URL；纯文本引用不算证据。"@zh ;
+    ] ;
+    sh:property [
+        sh:path ex:evidenceGrade ;
+        sh:minCount 1 ;
+        sh:in ("A" "B" "C") ;
+        sh:message "证据必须标注 A/B/C 分级。"@zh ;
+    ] ;
+    sh:property [
+        sh:path ex:scopeNote ;
+        sh:minCount 1 ;
+        sh:message "证据必须声明口径与限制，禁止跨库取均值或写效果承诺。"@zh ;
+    ] .
+
+ex:WebPageShape a sh:NodeShape ;
+    sh:targetClass schema:WebPage ;
+    sh:property [
+        sh:path schema:url ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+        sh:path schema:citation ;
+        sh:minCount 1 ;
+        sh:class ex:Evidence ;
+        sh:message "可引用页面必须至少绑定一项可核验证据。"@zh ;
+    ] .

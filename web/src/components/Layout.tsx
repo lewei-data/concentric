@@ -56,11 +56,11 @@ export function Layout() {
     <div className="app">
       <header className="topbar">
         <div className="topbar-inner">
-          <NavLink to="/" className="brand-block" aria-label="B2A 业务服务体系首页">
+          <NavLink to="/" className="brand-block" aria-label="同心圆首页">
             <WuxingLogo element={wx.element} size={42} className="brand-logo" />
             <span className="brand-text">
-              <b>B2A 业务服务体系</b>
-              <small>同心圆 · OPC 工作台</small>
+              <b>同心圆</b>
+              <small>B2A 业务服务</small>
             </span>
           </NavLink>
 

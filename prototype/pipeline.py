@@ -415,7 +415,7 @@ def _stage_boss_report(kn, c):
     mail_lines += [
         "",
         "## 待办",
-        "- 开工审批单已生成（含成本/素材/合规检查），请老板在 OPC 工作台批准后进入制作。",
+        "- 开工审批单已生成（含成本/素材/合规检查），请老板在同心圆批准后进入制作。",
         f"- 会议纪要：{(c.meeting_doc or {}).get('minutes', '（未生成）')}",
     ]
     mail_subject = f"[每日选题] {src} · 定稿 {total} 条，待开工审批"

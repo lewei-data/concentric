@@ -1,0 +1,88 @@
+@prefix ex:   <https://ai.boraydata.com/ns#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ============================================================
+# 同心圆 · B2A 业务服务 —— 站点本体（身份 / 供给 / 证据 三层）
+# 编制：2026-11-30（0 号客户整改）
+# 纪律：只写页面可见且与调研口径一致的事实；未取得一手出处的
+#       统一社会信用代码、注册地址、外部图谱 sameAs 一律留待核，
+#       不写入本体（避免实体层张冠李戴）。
+# ============================================================
+
+# ---------- 身份层 Identity ----------
+ex:Org_tongxinyuan a schema:Organization ;
+    schema:name "同心圆"@zh ;
+    schema:alternateName "B2A 业务服务"@zh ;
+    schema:url <https://ai.boraydata.com/> ;
+    schema:description "把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。"@zh ;
+    ex:entityStatus ex:PendingExternalId ;
+    ex:note "统一社会信用代码、注册地址、Wikidata sameAs 尚未取得一手出处，待核后补；当前不以推测值消歧。"@zh .
+
+ex:PendingExternalId a skos:Concept ;
+    skos:prefLabel "外部身份待核"@zh .
+
+ex:Site_public a schema:WebSite ;
+    schema:name "同心圆 · B2A 业务服务"@zh ;
+    schema:url <https://ai.boraydata.com/> ;
+    schema:inLanguage "zh-CN" ;
+    schema:publisher ex:Org_tongxinyuan .
+
+# ---------- 供给层 Offering ----------
+ex:Service_b2a a schema:Service ;
+    schema:name "B2A 业务服务"@zh ;
+    schema:serviceType "Business-to-Agent 业务服务体系"@zh ;
+    schema:description "三层业务体系：身份层解决可被发现，供给层解决可下单可履约，证据层解决结论可验证。"@zh ;
+    schema:provider ex:Org_tongxinyuan ;
+    ex:hasCapability ex:Capability_discovery , ex:Capability_transaction , ex:Capability_governance .
+
+ex:Capability_discovery a ex:Capability ;
+    skos:prefLabel "发现层 · 可信可见"@zh ;
+    ex:summary "robots.txt 按用途三分、llms.txt 机器目录、Schema 零校验错误、关键事实服务端可读。"@zh .
+
+ex:Capability_transaction a ex:Capability ;
+    skos:prefLabel "交易层 · 可下单可履约"@zh ;
+    ex:summary "商品 Feed 与 ACP / AP2 / UCP 按平台成熟度接入，先要交易资格再谈 checkout。"@zh .
+
+ex:Capability_governance a ex:Capability ;
+    skos:prefLabel "治理层 · 可复购可审计"@zh ;
+    ex:summary "三库分治、事实唯一源、证据绑定、版本留痕与复测纠偏。"@zh .
+
+ex:Capability a skos:Concept ;
+    skos:prefLabel "能力"@zh .
+
+ex:Service_audit a schema:Service ;
+    schema:name "GEO 本体化知识库审计与优化服务"@zh ;
+    schema:serviceType "AUDIT-7 七维审计"@zh ;
+    schema:description "按抓取可达性、实体身份一致性、本体覆盖度、证据可验证性、内容可引用性、平台适配、治理持续更新七维审计。"@zh ;
+    schema:provider ex:Org_tongxinyuan .
+
+ex:AuditDimension a skos:Concept ;
+    skos:prefLabel "审计维度"@zh .
+
+ex:L0_Crawlability a ex:AuditDimension ; skos:prefLabel "L0 抓取可达性"@zh .
+ex:L1_Identity     a ex:AuditDimension ; skos:prefLabel "L1 实体身份一致性"@zh .
+ex:L2_Ontology     a ex:AuditDimension ; skos:prefLabel "L2 本体覆盖度"@zh .
+ex:L3_Evidence     a ex:AuditDimension ; skos:prefLabel "L3 证据可验证性"@zh .
+ex:L4_Citability   a ex:AuditDimension ; skos:prefLabel "L4 内容可引用性"@zh .
+ex:L5_Platform     a ex:AuditDimension ; skos:prefLabel "L5 平台与模型适配"@zh .
+ex:L6_Governance   a ex:AuditDimension ; skos:prefLabel "L6 治理与持续更新"@zh .
+
+# ---------- 证据层 Evidence ----------
+ex:Evidence_arxiv261015033 a ex:Evidence ;
+    ex:claim "页面属性只解释站内引用差异约 2.8%，检索解释 32%，46% 的品牌提及没有支撑页面。"@zh ;
+    ex:sourceUrl <https://arxiv.org/abs/2610.15033> ;
+    ex:sourceLabel "arXiv 2610.15033" ;
+    ex:evidenceGrade "A" ;
+    ex:scopeNote "机制性结论，样本 15.8 万答案 / 46.8 万引用；非效果承诺，不可跨库取均值。"@zh .
+
+ex:Evidence a skos:Concept ;
+    skos:prefLabel "证据"@zh .
+
+# 证据页（站内可索引 URL）
+ex:EvidencePage_publicLanding a schema:WebPage ;
+    schema:url <https://ai.boraydata.com/> ;
+    schema:name "同心圆 · B2A 业务服务"@zh ;
+    schema:about ex:Site_public , ex:Service_b2a ;
+    schema:citation ex:Evidence_arxiv261015033 .
