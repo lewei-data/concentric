@@ -30,11 +30,15 @@ PROBE_TTL = 15
 _PROBE = {"at": 0.0, "data": None}
 _PROBE_LOCK = threading.Lock()
 
-# CTO 节点台账：由 ops-patrol-30m 每 30 分钟写入（opsctl.py check）
+# CTO 节点台账：由每日巡检写入（crontab 09:00 的 patrol_cron.sh → opsctl.py check）
 NODES_DB = os.path.join(REPO_ROOT, "ops", "nodes.db")
 PATROL_JOBS = os.environ.get(
     "OPC_PATROL_JOBS", "/opt/sefs/hermes/profiles/cto/cron/jobs.json")
 NODE_TTL = 15
+try:
+    PATROL_HOUR = int(os.environ.get("OPC_PATROL_HOUR", "9"))
+except ValueError:
+    PATROL_HOUR = 9
 _NODES = {"at": 0.0, "data": None}
 _NODES_LOCK = threading.Lock()
 
@@ -274,7 +278,7 @@ def _local_jobs(limit=24):
 
 
 def _patrol_next_run():
-    """从 CTO 的 30 分钟巡检任务里读下次执行时间；读不到就按 lastCheck + 30m 估算。"""
+    """从 CTO 巡检任务里读下次执行时间；任务已停用或读不到时按每日巡检估算。"""
     try:
         with open(PATROL_JOBS, encoding="utf-8") as f:
             jobs = (json.load(f) or {}).get("jobs") or []
@@ -282,11 +286,13 @@ def _patrol_next_run():
             name = str(job.get("name") or "")
             if "patrol" not in name.lower():
                 continue
-            minutes = int(((job.get("schedule") or {}).get("minutes")) or 30)
+            if not job.get("enabled") or job.get("state") == "paused":
+                continue
+            minutes = int(((job.get("schedule") or {}).get("minutes")) or 1440)
             return str(job.get("next_run_at") or ""), minutes
     except (OSError, ValueError, TypeError):
         pass
-    return "", 30
+    return "", 1440
 
 
 def _add_minutes(ts, minutes):
@@ -295,6 +301,24 @@ def _add_minutes(ts, minutes):
     except (TypeError, ValueError):
         return ""
     return (dt + timedelta(minutes=minutes)).isoformat(timespec="seconds")
+
+
+def _cadence_label(minutes):
+    m = int(minutes or 0)
+    if m and m % 1440 == 0:
+        return f"{m // 1440} 天"
+    if m and m % 60 == 0:
+        return f"{m // 60} 小时"
+    return f"{m or 30} 分钟"
+
+
+def _next_daily_patrol():
+    """crontab 每日 09:00 巡检；任务停用或读不到 next_run_at 时用它兜底。"""
+    now = datetime.now(TZ)
+    nxt = now.replace(hour=PATROL_HOUR, minute=0, second=0, microsecond=0)
+    if nxt <= now:
+        nxt += timedelta(days=1)
+    return nxt.isoformat(timespec="seconds")
 
 
 def _nodes_view(force=False):
@@ -306,10 +330,13 @@ def _nodes_view(force=False):
         return cached
 
     next_run, cadence = _patrol_next_run()
+    if not next_run:
+        next_run = _next_daily_patrol()
     data = {
         "available": False,
         "dbPath": os.path.relpath(NODES_DB, REPO_ROOT),
         "cadenceMinutes": cadence,
+        "cadenceLabel": _cadence_label(cadence),
         "nextCheck": next_run,
         "lastCheck": "",
         "ageMinutes": None,
@@ -319,7 +346,7 @@ def _nodes_view(force=False):
         "history": [],
     }
     if not os.path.exists(NODES_DB):
-        data["error"] = "节点台账尚未生成（ops/nodes.db 不存在），等待 CTO 首轮 30 分钟巡检"
+        data["error"] = "节点台账尚未生成（ops/nodes.db 不存在），等待 CTO 首轮每日巡检"
         with _NODES_LOCK:
             _NODES["at"], _NODES["data"] = time.time(), data
         return data
@@ -437,7 +464,7 @@ def _nodes_view(force=False):
         "available": True,
         "lastCheck": last_check,
         "ageMinutes": age_minutes,
-        # 超过 1.5 个周期没写入，说明 30 分钟巡检本身可能停摆
+        # 超过 1.5 个周期没写入，说明每日巡检本身可能停摆
         "stale": age_minutes is not None and age_minutes > cadence * 1.5,
         "nextCheck": next_run or _add_minutes(last_check, cadence),
         "summary": {
@@ -452,7 +479,7 @@ def _nodes_view(force=False):
         "history": [
             {"ts": p["ts"], "total": int(p["total"] or 0), "ok": int(p["ok"] or 0),
              "failed": int(p["failed"] or 0), "summary": p.get("summary") or ""}
-            for p in reversed(patrols[:24])  # 升序，最近 24 轮（约 12 小时）
+            for p in reversed(patrols[:24])  # 升序，最近 24 轮（约 24 天）
         ],
     })
     with _NODES_LOCK:
@@ -760,17 +787,17 @@ def _build_inner(state, health, force_probe=False, runs=None, llm=None):
                 "detail": "健康检查返回 degraded，部分 TTS 工作进程不可用。",
                 "source": svc["url"], "at": _now(), "action": "检查引擎日志后恢复",
             })
-    # 节点台账里的 30 分钟巡检异常（以 SQLite 最近一次 check 为准）
+    # 节点台账里的每日巡检异常（以 SQLite 最近一次 check 为准）
     if node_view.get("available"):
         if node_view.get("stale"):
             alerts.append({
                 "id": "node-patrol-stale", "level": "warning",
                 "title": f"节点巡检 {node_view.get('ageMinutes')} 分钟未更新",
                 "detail": f"最近一次巡检 {node_view.get('lastCheck') or '—'}，"
-                          f"已超过 {node_view.get('cadenceMinutes')} 分钟周期；"
+                          f"已超过 {node_view.get('cadenceLabel') or '1 天'}周期；"
                           "页面显示的是历史快照，不代表节点当前状态。",
                 "source": "ops/nodes.db", "at": node_view.get("lastCheck") or "",
-                "action": "检查 CTO 定时任务 ops-patrol-30m 与 scripts/patrol_tick.sh 是否正常执行",
+                "action": "检查 CTO 每日巡检任务（crontab 09:00 的 patrol_cron.sh）是否正常执行",
             })
         for node in node_view.get("nodes") or []:
             for svc in node.get("services") or []:
@@ -783,7 +810,7 @@ def _build_inner(state, health, force_probe=False, runs=None, llm=None):
                     "detail": f"{node['host']}:{svc.get('port')}（{svc.get('proto')}）"
                               f"最近一次检查 {svc.get('checkedAt') or '—'}：{svc.get('detail') or '探测失败'}",
                     "source": f"ops/nodes.db · {node['id']}/{svc['id']}", "at": svc.get("checkedAt") or "",
-                    "action": "SSH 到节点确认服务进程 / 端口，修复后等下一轮 30 分钟巡检自动恢复",
+                    "action": "SSH 到节点确认服务进程 / 端口，修复后等下一轮每日巡检自动恢复",
                 })
     if failed_jobs:
         alerts.append({
@@ -1016,7 +1043,7 @@ def _build_inner(state, health, force_probe=False, runs=None, llm=None):
             "OpenMontage 渲染走 CLI 子进程（npx remotion render，工作目录 remotion-composer），无 HTTP 渲染 API；"
             "页面展示 CLI 通道健康（npx/依赖/入口）与唯一服务化组件 Backlot 看板（127.0.0.1:4750）的探活结果，"
             "看板属可选服务，离线按待机处理不告警。",
-            "节点监控来自 CTO 节点台账 ops/nodes.db（SQLite）：ops-patrol-30m 每 30 分钟执行 opsctl.py check，写入 nodes / services / checks / patrols；页面只读展示，不触发巡检。",
+            "节点监控来自 CTO 节点台账 ops/nodes.db（SQLite）：每日 09:00 由 crontab 执行 opsctl.py check，写入 nodes / services / checks / patrols；页面只读展示，不触发巡检。",
         ],
     }
     return data

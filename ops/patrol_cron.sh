@@ -1,5 +1,5 @@
 #!/bin/bash
-# 每小时全量巡检：只在有 FAIL 时通知，避免每天 24 条「一切正常」把告警淹没。
+# 每日全量巡检（crontab 09:00）：只在有 FAIL 时通知，避免每天多次「一切正常」把告警淹没。
 # 与 runbook（自愈）、ui_baseline（前端）互补：这个只读，不改任何状态。
 set -u
 cd /opt/sefs/opc-workbench || exit 1

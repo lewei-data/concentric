@@ -92,6 +92,7 @@ type NodeMonitor = {
   available: boolean;
   dbPath: string;
   cadenceMinutes: number;
+  cadenceLabel?: string;
   nextCheck: string;
   lastCheck: string;
   ageMinutes?: number | null;
@@ -743,7 +744,7 @@ export function OpsPage() {
           <div>
             <h2>节点监控</h2>
             <p className="ops-nodes-sub">
-              CTO 节点台账 · 每 {nodes?.cadenceMinutes ?? 30} 分钟自动巡检 · 读取 SQLite
+              CTO 节点台账 · 每 {nodes?.cadenceLabel ?? "1 天"}自动巡检 · 读取 SQLite
               {nodes?.dbPath ? `（${nodes.dbPath}）` : ""}
             </p>
           </div>
@@ -751,7 +752,7 @@ export function OpsPage() {
             <span className={`ops-pill ${nodes?.stale ? "warn" : "ok"}`}>
               {nodes?.stale
                 ? `巡检延迟 ${nodes.ageMinutes ?? "?"} 分钟`
-                : `${nodes?.cadenceMinutes ?? 30} 分钟巡检`}
+                : `${nodes?.cadenceLabel ?? "1 天"}巡检`}
             </span>
             <span>最近 <b>{shortTime(nodes?.lastCheck)}</b></span>
             <span>下次 <b>{shortTime(nodes?.nextCheck)}</b></span>
@@ -844,7 +845,7 @@ export function OpsPage() {
 
             <div className="patrol-history">
               <div className="patrol-history-head">
-                <h3>巡检历史 <small className="muted">最近 {history.length} 轮（每轮约 30 分钟）</small></h3>
+                <h3>巡检历史 <small className="muted">最近 {history.length} 轮（每轮约 {nodes?.cadenceLabel ?? "1 天"}）</small></h3>
                 <span className="patrol-legend"><i className="ok" />正常<i className="bad" />异常</span>
               </div>
               <div className="patrol-strip">

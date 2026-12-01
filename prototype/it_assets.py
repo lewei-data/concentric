@@ -449,7 +449,7 @@ def render(db):
     L.append("> **由 `prototype/opc.db` 表 `it_assets` 自动生成，勿手改**（手改必被下轮巡检覆盖）。")
     L.append("> 修改数据请改库（`sqlite3 prototype/opc.db` 或 `prototype/it_assets.py seed`），")
     L.append("> 权威口径见 `公司/岗位职责.md` CTO 节与恢复手册 `公司/运维手册/IT系统恢复手册.md`。")
-    L.append("> 生成时间：%s（ops-patrol-30m 每轮自动重写；⚠️=实测不通/漂移/待补）" % now())
+    L.append("> 生成时间：%s（每日巡检自动重写；⚠️=实测不通/漂移/待补）" % now())
     L.append("")
     L.append("| ID | %s | 状态 | 更新 |" % " | ".join(h for _, h in MD_COLS))
     L.append("|---|" + "---|" * (len(MD_COLS) + 3))
@@ -462,7 +462,7 @@ def render(db):
         # 状态列即 owner 后一列；见 MD_COLS 顺序（owner,status）
     L.append("")
     L.append("## 验活与漂移")
-    L.append("- 验活命令列在台账内一条命令可跑，退出码 0 即 alive；巡检每 30 分钟回写 status/updated_at。")
+    L.append("- 验活命令列在台账内一条命令可跑，退出码 0 即 alive；每日巡检回写 status/updated_at。")
     if bad:
         L.append("- 本轮异常/待补：%s" % "；".join(sorted(bad)))
     else:
