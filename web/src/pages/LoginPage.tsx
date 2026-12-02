@@ -148,11 +148,11 @@ export function LoginPage() {
               <WuxingLogo element={wx.element} size={44} />
             </span>
             <div>
-              <div className="login-brand-name">同心圆</div>
-              <div className="login-brand-tag">B2A 业务服务</div>
+              <div className="login-brand-name">同心元</div>
+              <div className="login-brand-tag">AI 知识库</div>
             </div>
           </div>
-          <p className="login-sub">登录以进入同心圆</p>
+          <p className="login-sub">登录以进入同心元</p>
           <div className="login-wx-note" title={wx.reading.reason}>
             <i aria-hidden="true" />
             {wx.manual ? "手选预览" : `今日${wx.reading.ganzhi}日`} · {WUXING[wx.element].fullName}{wx.manual ? "" : "宜用"} · {WUXING[wx.element].motto}
@@ -206,7 +206,7 @@ export function LoginPage() {
             </span>
             <div>
               <div className="login-brand-name">注册新用户</div>
-              <div className="login-brand-tag">B2A 业务服务 · 手机号注册独立空间</div>
+              <div className="login-brand-tag">AI 知识库 · 手机号注册独立空间</div>
             </div>
           </div>
           <label className="field">
@@ -260,7 +260,7 @@ export function LoginPage() {
           </label>
           {error && <p className="error">{error}</p>}
           <button type="submit" className="btn btn-primary" disabled={regLoading}>
-            {regLoading ? "注册中…" : "注册并进入同心圆"}
+            {regLoading ? "注册中…" : "注册并进入同心元"}
           </button>
           <p className="login-switch">
             已有账号？

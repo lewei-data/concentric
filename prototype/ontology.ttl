@@ -5,7 +5,7 @@
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 
 # ============================================================
-# 同心圆 · B2A 业务服务 —— 站点本体（身份 / 供给 / 证据 三层）
+# 同心元 · AI 知识库 —— 站点本体（身份 / 供给 / 证据 三层）
 # 编制：2026-11-30（0 号客户整改）；R1 整改与三商品目录：2026-12-01
 # 纪律：只写页面可见且与调研口径一致的事实；Organization 不再挂个人
 #       sameAs，个人主页改挂 founder → Person.sameAs；法定身份字段无
@@ -14,8 +14,8 @@
 
 # ---------- 身份层 Identity ----------
 ex:Org_tongxinyuan a schema:Organization ;
-    schema:name "同心圆"@zh ;
-    schema:alternateName "B2A 业务服务"@zh ;
+    schema:name "同心元"@zh ;
+    schema:alternateName "AI 知识库"@zh ;
     schema:url <https://ai.boraydata.com/> ;
     schema:description "把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。"@zh ;
     schema:founder ex:Person_liwenfeng ;
@@ -23,7 +23,7 @@ ex:Org_tongxinyuan a schema:Organization ;
     ex:note "Organization 不挂个人 sameAs；知乎个人主页挂在 founder 的 Person.sameAs 上。统一社会信用代码、注册地址与 Wikidata sameAs 仍待一手出处核后补。"@zh .
 
 ex:Person_liwenfeng a schema:Person ;
-    schema:name "同心圆创始人"@zh ;
+    schema:name "同心元创始人"@zh ;
     schema:jobTitle "创始人"@zh ;
     schema:sameAs <https://www.zhihu.com/people/li-wen-feng-19-50> ;
     ex:note "个人主页仅作为 Person 的外部消歧入口，不代表 Organization.sameAs。"@zh .
@@ -32,7 +32,7 @@ ex:PendingExternalId a skos:Concept ;
     skos:prefLabel "外部身份待核"@zh .
 
 ex:Site_public a schema:WebSite ;
-    schema:name "同心圆 · B2A 业务服务"@zh ;
+    schema:name "同心元 · AI 知识库"@zh ;
     schema:url <https://ai.boraydata.com/> ;
     schema:inLanguage "zh-CN" ;
     schema:publisher ex:Org_tongxinyuan .
@@ -216,7 +216,7 @@ ex:Evidence a skos:Concept ;
 # 证据页（站内可索引 URL）
 ex:EvidencePage_publicLanding a schema:WebPage ;
     schema:url <https://ai.boraydata.com/> ;
-    schema:name "同心圆 · B2A 业务服务"@zh ;
+    schema:name "同心元 · AI 知识库"@zh ;
     schema:about ex:Site_public , ex:Service_b2a ;
     schema:citation ex:Evidence_arxiv261015033 .
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>登录 · 同心圆 · B2A 业务服务</title>
+<title>登录 · 同心元 · AI 知识库</title>
 <style>
   :root{
     --ink:#111827; --muted:#6B7280; --line:#E5E7EB; --primary:#4F46E5;
@@ -76,10 +76,10 @@
         <circle cx="28" cy="16" r="1.8" fill="#fff"/>
       </svg>
     </span>
-    <span class="brand"><b>同心圆</b><i>B2A 业务服务</i></span>
+    <span class="brand"><b>同心元</b><i>AI 知识库</i></span>
   </div>
 
-  <h1>登录同心圆</h1>
+  <h1>登录同心元</h1>
   <p class="sub">账号支持手机号、邮箱或用户名；多个成员可在同一张凭据表里各自配置。</p>
 
   <form id="f" autocomplete="off">
@@ -158,7 +158,7 @@
       });
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.ok) {
-        say('验证通过，正在进入同心圆…', 'good');
+        say('验证通过，正在进入同心元…', 'good');
         location.replace(finalNext);
         return;
       }

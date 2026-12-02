@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>同心圆 · B2A 业务服务</title>
+<title>同心元 · AI 知识库</title>
 <style>
   :root{
     --bg:#F7F8FC; --card:#FFFFFF; --ink:#111827; --muted:#6B7280; --line:#E5E7EB;
@@ -225,7 +225,7 @@
         <circle cx="28" cy="16" r="1.8" fill="#fff"/>
       </svg>
     </span>
-    <span class="brand"><b>同心圆</b><i>B2A 业务服务</i></span>
+    <span class="brand"><b>同心元</b><i>AI 知识库</i></span>
   </div>
   <span id="mode" class="pill demo">DEMO</span>
   <span class="clock" id="clock">--:--:--</span>
@@ -316,7 +316,7 @@
 const PROJECTS = {
   wenren:{name:'贾文人',color:'#2563EB',kind:'自媒体'},
   gou:{name:'狗大人',color:'#EA580C',kind:'自媒体'},
-  tongxinyuan:{name:'同心圆',color:'#7C3AED',kind:'数字分身服务'}
+  tongxinyuan:{name:'同心元',color:'#7C3AED',kind:'数字分身服务'}
 };
 const TONE={wenren:'克制·书卷气',gou:'幽默·松弛',tongxinyuan:'专业·可信'};
 const STAGES=[['topic','选题'],['copy','文案'],['sample','样片'],['final','定版'],['review','审核'],['approved','待发布'],['published','已发布'],['archived','已归档']];
@@ -388,7 +388,7 @@ function renderKPIs(){
   const items=[
     {k:'贾文人 播放',v:fmtK(p.wenren?.kpi?.views)},
     {k:'狗大人 粉丝',v:fmtK(p.gou?.kpi?.fans)},
-    {k:'同心圆 可用性',v:(p.tongxinyuan?.kpi?.uptime??0)+'%'},
+    {k:'同心元 可用性',v:(p.tongxinyuan?.kpi?.uptime??0)+'%'},
     {k:'待审核',v:countStage(['review','approved'])},
     {k:'待老板审批',v:S.approvals.filter(a=>a.status==='pending').length},
     {k:'今日审批耗时',v:(S.stats.approvalSecondsAvg||0)+'s'}
@@ -425,7 +425,7 @@ function renderMap(){
   html+=zone(16,28,868,84,'管理层','#111827');
   html+=zone(20,138,290,224,`${pname('wenren','贾文人')} · 项目区`,pcolor('wenren','#2563EB'));
   html+=zone(320,138,290,224,`${pname('gou','狗大人')} · 项目区`,pcolor('gou','#EA580C'));
-  html+=zone(620,138,264,224,`${pname('tongxinyuan','同心圆')} · 项目区`,pcolor('tongxinyuan','#7C3AED'));
+  html+=zone(620,138,264,224,`${pname('tongxinyuan','同心元')} · 项目区`,pcolor('tongxinyuan','#7C3AED'));
   html+=zone(20,394,856,110,'中台支撑区','#0D9488');
   AGENTS.forEach(a=>{
     if(a.id==='boss') return;   // 老板不占管理层工位：身份显示在右上角（登录后可见）
@@ -945,7 +945,7 @@ function mockRun(){
   step(900,()=>{
     handle(msg('result','pm_wenren','ceo',{result:{summary:'贾文人：文化史与版权伦理切入',confidence:.88}},'wenren'));
     handle(msg('result','pm_gou','ceo',{result:{summary:'狗大人：段子讲避坑，轻松叙事',confidence:.71}},'gou'));
-    handle(msg('result','pm_tongxinyuan','ceo',{result:{summary:'同心圆：数字分身合规边界',confidence:.42}},'tongxinyuan'));
+    handle(msg('result','pm_tongxinyuan','ceo',{result:{summary:'同心元：数字分身合规边界',confidence:.42}},'tongxinyuan'));
   });
   step(700,()=>handle(msg('conflict','pm_gou','ceo',{text:'两个公众号抢同一热点，人设与排期冲突'},'all')));
   step(600,()=>{
@@ -975,7 +975,7 @@ function mockRun(){
   });
   step(800,()=>{
     const a={id:'ap_demo',traceId:tr,action:'publish.execute',risk:'high',status:'pending',approver:'老板',
-      title:'三项目内容发布审批（含同心圆对外承诺）',items:['c_wenren','c_gou','c_tongxinyuan'],createdAt:new Date().toISOString()};
+      title:'三项目内容发布审批（含同心元对外承诺）',items:['c_wenren','c_gou','c_tongxinyuan'],createdAt:new Date().toISOString()};
     applyApproval(a); renderApproval();
     handle({kind:'agent',traceId:tr,data:{id:'reviewer',status:'done',task:'审核完成'}});
   });

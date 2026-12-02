@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>同心圆 · 3D 会议室</title>
+<title>同心元 · 3D 会议室</title>
 <link rel="icon" href="./favicon.ico" type="image/svg+xml" />
 <style>
   :root{
@@ -156,7 +156,7 @@
       <circle cx="28" cy="16" r="1.8" fill="#fff"/>
     </svg>
   </span>
-  <span class="brand"><b>同心圆</b><i>3D 会议室 · MEETING ROOM</i></span>
+  <span class="brand"><b>同心元</b><i>3D 会议室 · MEETING ROOM</i></span>
   <span class="scene" id="modePill">空闲</span>
   <span class="mtitle" id="titlePill">暂无会议</span>
   <div class="chips">
@@ -304,7 +304,7 @@ function loadFace(id) {
 /* ================= 基础常量 ================= */
 const PROJECT_COLOR = { wenren: '#2563EB', gou: '#EA580C', tongxinyuan: '#7C3AED', all: '#0D9488' };
 const PROJECT_HEX = { wenren: 0x2563EB, gou: 0xEA580C, tongxinyuan: 0x7C3AED, all: 0x0D9488 };
-const PROJECT_NAME = { wenren: '贾文人', gou: '狗大人', tongxinyuan: '同心圆', all: '全公司' };
+const PROJECT_NAME = { wenren: '贾文人', gou: '狗大人', tongxinyuan: '同心元', all: '全公司' };
 const SKIN = [0xF3CBA7, 0xE8B98C, 0xD9A06B, 0xF7D7B6];
 const FONT = '"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
 
@@ -991,7 +991,7 @@ function badgeTexture(name, role, colorHex) {
   [11, 6].forEach(r => { g.beginPath(); g.arc(24, 23, r, 0, Math.PI * 2); g.stroke(); });
   g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(24, 23, 2.4, 0, Math.PI * 2); g.fill();
   g.font = `600 13px ${FONT}`;
-  g.textBaseline = 'middle'; g.fillText('同心圆 · AI', 42, 24);
+  g.textBaseline = 'middle'; g.fillText('同心元 · AI', 42, 24);
   g.textAlign = 'center';
   fitFont(g, name, W - 34, 44);
   g.fillStyle = '#111827'; g.fillText(name, W / 2, 118);
@@ -1322,7 +1322,7 @@ function drawScreen() {
   g.beginPath(); g.arc(78, 59, 2.6, 0, Math.PI * 2); g.fill();
   g.font = `700 23px ${FONT}`;
   g.fillStyle = '#C7D2FE'; g.textAlign = 'left'; g.textBaseline = 'middle';
-  g.fillText('同心圆 · 3D 会议室', 108, 59);
+  g.fillText('同心元 · 3D 会议室', 108, 59);
 
   const mode = M.active ? 'live' : (M.last ? 'ended' : 'idle');
   const pill = { live: ['会议进行中', '#34D399', 'rgba(52,211,153,.16)'],

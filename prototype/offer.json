@@ -2,7 +2,7 @@
   "@context": "https://schema.org",
   "@type": "AggregateOffer",
   "@id": "https://ai.boraydata.com/offer.json",
-  "name": "同心圆 · 可售商品目录",
+  "name": "同心元 · 可售商品目录",
   "url": "https://ai.boraydata.com/service",
   "offerCount": 3,
   "lowPrice": 0,

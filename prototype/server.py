@@ -556,7 +556,7 @@ class Handler(BaseHTTPRequestHandler):
                 return True
         body = b'{"error":"unauthorized"}'
         self.send_response(401)
-        self.send_header("WWW-Authenticate", 'Basic realm="同心圆", charset="UTF-8"')
+        self.send_header("WWW-Authenticate", 'Basic realm="同心元", charset="UTF-8"')
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Connection", "close")
@@ -960,7 +960,7 @@ class Handler(BaseHTTPRequestHandler):
             if wants_html:
                 return self._health_page()
             return self._json({"ok": True, "version": "3.0", "time": iso_now()})
-        # 根路径下发「同心圆 · B2A 业务服务」落地页（公开）；OPC_HOME_LEGACY=1 时
+        # 根路径下发「同心元 · AI 知识库」落地页（公开）；OPC_HOME_LEGACY=1 时
         # 放行走后面的旧版控制台分支，/app 新版工作台入口不受影响
         if path == "/" and not HOME_LEGACY:
             return self._static("landing.html", "text/html; charset=utf-8")
@@ -4296,7 +4296,7 @@ def main():
     srv = OpcHTTPServer((args.host, args.port), Handler)
     srv.daemon_threads = True
     auth = f"auth=Basic({AUTH_USER})" if AUTH_USER else "auth=off"
-    print(f"同心圆 (Hermes kernel) on http://{args.host}:{args.port}  mode={MODE} model={MODEL}  {auth}")
+    print(f"同心元 (Hermes kernel) on http://{args.host}:{args.port}  mode={MODE} model={MODEL}  {auth}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

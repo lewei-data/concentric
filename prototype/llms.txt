@@ -1,11 +1,11 @@
-# 同心圆 · B2A 业务服务
+# 同心元 · AI 知识库
 
 > 把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。
 > 面向 agent 与检索系统的站点索引：先能被检索、被正确复述，再谈被 agent 选中并下单。
 
 ## 核心页面
 
-- [同心圆 · B2A 业务服务](https://ai.boraydata.com/)：三层业务体系（身份 / 供给 / 证据）、三款可售商品、AUDIT-8 八维口径、审计四铁律、验收边界。
+- [同心元 · AI 知识库](https://ai.boraydata.com/)：三层业务体系（身份 / 供给 / 证据）、三款可售商品、AUDIT-8 八维口径、审计四铁律、验收边界。
 - [提交需求 / 下单](https://ai.boraydata.com/quote)：人类与 Agent 共用的免登录入口；也可直接 POST /api/quote。
 - [服务范围](https://ai.boraydata.com/service)：身份层、供给层、治理层的能力定义、三款商品与 P1–P4 交付节奏。
 - [审计方法](https://ai.boraydata.com/method)：AUDIT-8 八维口径（L0–L6 七维加权 + L7 可交易性门禁）、四铁律、可承诺与禁止承诺边界。
