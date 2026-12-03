@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>常见问题｜同心元 AI 知识库</title>
-<meta name="description" content="关于同心元 AI 知识库、/app 事实源边界、效果承诺、机器人策略、本体文件与复检方式的公开问答。">
+<title>常见问题｜同心元 A2A 服务体系</title>
+<meta name="description" content="关于同心元 A2A 服务体系、/app 事实源边界、效果承诺、机器人策略、本体文件与复检方式的公开问答。">
 <meta name="robots" content="index,follow,max-snippet:-1">
 <link rel="canonical" href="https://ai.boraydata.com/faq">
 <meta property="og:type" content="article">
-<meta property="og:title" content="常见问题｜同心元 AI 知识库">
+<meta property="og:title" content="常见问题｜同心元 A2A 服务体系">
 <meta property="og:description" content="公开问答：能承诺什么、不能承诺什么、如何核验。">
 <meta property="og:url" content="https://ai.boraydata.com/faq">
 <script type="application/ld+json">
@@ -17,9 +17,9 @@
   "@type": "FAQPage",
   "@id": "https://ai.boraydata.com/faq",
   "url": "https://ai.boraydata.com/faq",
-  "name": "常见问题｜同心元 AI 知识库",
+  "name": "常见问题｜同心元 A2A 服务体系",
   "mainEntity": [
-    {"@type":"Question","name":"什么是 AI 知识库？","acceptedAnswer":{"@type":"Answer","text":"AI 知识库面向 Agent 检索与交易链路，用同一份事实底座贯通发现层、交易层与治理层：身份层解决可发现，供给层解决可下单可履约，证据层解决结论可验证。"}},
+    {"@type":"Question","name":"什么是 A2A 服务体系？","acceptedAnswer":{"@type":"Answer","text":"A2A 服务体系面向 Agent 检索与交易链路，用同一份事实底座贯通发现层、交易层与治理层：身份层解决可发现，供给层解决可下单可履约，证据层解决结论可验证。"}},
     {"@type":"Question","name":"/app 可以作为 agent 引用的事实来源吗？","acceptedAnswer":{"@type":"Answer","text":"不可以。/app 是需要账号的 SPA 空壳，正文不做服务端渲染；llms.txt 已明示不应作为事实来源。公开事实以根路径落地页、公开证据页与本体文件为准。"}},
     {"@type":"Question","name":"是否承诺引用提升或排名？","acceptedAnswer":{"@type":"Answer","text":"不承诺。保排名、保首推、保收录率，以及任何模型的固定来源占比都属于禁止承诺项；引用份额只报趋势，不作为合同指标。"}},
     {"@type":"Question","name":"机器人策略为什么按用途分而不是按厂商一刀切？","acceptedAnswer":{"@type":"Answer","text":"检索型 UA 必须放行，否则会从 AI 答案中消失；用户触发型通常放行；训练型是商业与法务选择。本站只写有厂商文档的 UA，不写查无出处的自定义 UA。"}} ,
@@ -27,18 +27,20 @@
     {"@type":"Question","name":"如何核验审计结论？","acceptedAnswer":{"@type":"Answer","text":"按四铁律核验：对照组、覆盖计数、退出码、路径自证。一次执行的结构化记录见 /audit-log.txt，面向阅读的版本见 /audit-sample。"}},
     {"@type":"Question","name":"三款商品怎么下单，价格与交期是什么？","acceptedAnswer":{"@type":"Answer","text":"三款商品共用 /quote 与 POST /api/quote 免登录入口。在线文生图/图生图与在线视频生成免费、异步排队；AXO 审计报告 99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付。价格与交期以 /offer.json 为准。"}},
     {"@type":"Question","name":"AXO 审计报告需要提供什么材料？","acceptedAnswer":{"@type":"Answer","text":"需提供单位名称、网站与公开门店信息（地址、平台店铺链接等）。报告按公开可抓取层面检查，不评价客户业务能力，不做排名或引用提升承诺。"}},
-    {"@type":"Question","name":"免费图像/视频生成为什么可能排队？","acceptedAnswer":{"@type":"Answer","text":"免费服务采用异步队列，按提交顺序处理；图像通常 1 个工作日内，视频耗时较长，通常 1–2 个工作日，繁忙时顺延。提交后返回 requestId 与队列状态。"}}
+    {"@type":"Question","name":"免费图像/视频生成为什么可能排队？","acceptedAnswer":{"@type":"Answer","text":"免费服务采用异步队列，按提交顺序处理；图像通常 1 个工作日内，视频耗时较长，通常 1–2 个工作日，繁忙时顺延。提交后返回 requestId 与队列状态。"}},
+    {"@type":"Question","name":"A2A 和 MCP 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"A2A 是 agent 与 agent 之间的横向协议，MCP 是 agent 与工具、数据之间的纵向协议。本站用 A2A 暴露公开事实查询与三款商品提交，用 MCP 提供工具与数据访问；两者不互相替代。"}},
+    {"@type":"Question","name":"外部 agent 如何接入并下单？","acceptedAnswer":{"@type":"Answer","text":"先读取 /.well-known/agent-card.json，选择 JSONRPC 1.0 接口，再向 https://ai.boraydata.com/a2a/v1 发送 JSON-RPC 的 SendMessage，并携带 A2A-Version: 1.0。事实查询同步返回 message；生成或审计返回 task，用 GetTask 轮询。完整说明见 /a2a-guide。"}}
   ]
 }
 </script>
 <style>body{margin:0;background:#070c17;color:#e9effc;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}header,main,footer{max-width:900px;margin:auto;padding:20px}header{border-bottom:1px solid #22304a}nav a,footer a{color:#7ce0c3;margin-right:14px;text-decoration:none}h1{color:#7ce0c3}h2{margin-top:32px;border-left:3px solid #4c8dff;padding-left:10px}.qa{border-bottom:1px solid #22304a;padding:12px 0}.q{color:#f2b45c;font-weight:600}.note{color:#93a1bd;font-size:14px}</style>
 </head>
 <body>
-<header><a href="/">同心元 · AI 知识库</a> · 公开问答页</header>
-<nav><a href="/evidence">证据索引</a><a href="/method">审计方法</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/audit-sample">审计样本</a><a href="/quote">提交需求</a></nav>
+<header><a href="/">同心元 · A2A 服务体系</a> · 公开问答页</header>
+<nav><a href="/evidence">证据索引</a><a href="/method">审计方法</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/audit-sample">审计样本</a><a href="/a2a-guide">A2A 接入</a><a href="/quote">提交需求</a></nav>
 <main>
 <h1>常见问题</h1>
-<div class="qa"><div class="q">什么是 AI 知识库？</div><div>面向 Agent 检索与交易链路，用同一份事实底座贯通发现层、交易层与治理层：身份层解决可发现，供给层解决可下单可履约，证据层解决结论可验证。</div></div>
+<div class="qa"><div class="q">什么是 A2A 服务体系？</div><div>面向 Agent 检索与交易链路，用同一份事实底座贯通发现层、交易层与治理层：身份层解决可发现，供给层解决可下单可履约，证据层解决结论可验证。</div></div>
 <div class="qa"><div class="q">/app 可以作为 agent 引用的事实来源吗？</div><div>不可以。/app 是需要账号的 SPA 空壳，正文不做服务端渲染；<a href="/llms.txt">llms.txt</a> 已明示不应作为事实来源。公开事实以根路径落地页、公开证据页与本体文件为准。</div></div>
 <div class="qa"><div class="q">是否承诺引用提升或排名？</div><div>不承诺。保排名、保首推、保收录率，以及任何模型的固定来源占比都属于禁止承诺项；引用份额只报趋势，不作为合同指标。</div></div>
 <div class="qa"><div class="q">机器人策略为什么按用途分而不是按厂商一刀切？</div><div>检索型 UA 必须放行，否则会从 AI 答案中消失；用户触发型通常放行；训练型是商业与法务选择。本站只写有厂商文档的 UA，不写查无出处的自定义 UA。详见 <a href="/robots.txt">robots.txt</a>。</div></div>
@@ -47,8 +49,10 @@
 <div class="qa"><div class="q">三款商品怎么下单，价格与交期是什么？</div><div>三款商品共用 <a href="/quote">/quote</a> 与 <code>POST /api/quote</code> 免登录入口。在线文生图/图生图与在线视频生成免费、异步排队；AXO 审计报告 99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付。价格与交期以 <a href="/offer.json">offer.json</a> 为准。</div></div>
 <div class="qa"><div class="q">AXO 审计报告需要提供什么材料？</div><div>需提供单位名称、网站与公开门店信息（地址、平台店铺链接等）。报告按公开可抓取层面检查，不评价客户业务能力，不做排名或引用提升承诺。</div></div>
 <div class="qa"><div class="q">免费图像/视频生成为什么可能排队？</div><div>免费服务采用异步队列，按提交顺序处理；图像通常 1 个工作日内，视频耗时较长，通常 1–2 个工作日，繁忙时顺延。提交后返回 <code>requestId</code> 与队列状态。</div></div>
+<div class="qa"><div class="q">A2A 和 MCP 有什么区别？</div><div>A2A 是 agent 与 agent 之间的横向协议，MCP 是 agent 与工具、数据之间的纵向协议。本站用 A2A 暴露公开事实查询与三款商品提交，用 MCP 提供工具与数据访问；两者不互相替代。</div></div>
+<div class="qa"><div class="q">外部 agent 如何接入并下单？</div><div>先读取 <a href="/.well-known/agent-card.json">Agent Card</a>，选择 JSONRPC 1.0 接口，再向 <code>/a2a/v1</code> 发送 JSON-RPC 的 <code>SendMessage</code>，并携带 <code>A2A-Version: 1.0</code>。事实查询同步返回 <code>message</code>；生成或审计返回 <code>task</code>，用 <code>GetTask</code> 轮询。完整说明见 <a href="/a2a-guide">A2A 接入</a>。</div></div>
 <p class="note">本页为服务端可读静态正文；结构化问答使用 FAQPage 标记。</p>
 </main>
-<footer>同心元 · AI 知识库 · v1.3 · 最后更新 2026-12-01 · <a href="/quote">提交需求</a> · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
+<footer>同心元 · A2A 服务体系 · v1.5 · 最后更新 2026-12-04 · <a href="/quote">提交需求</a> · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a> · <a href="/a2a-guide">A2A</a></footer>
 </body>
 </html>

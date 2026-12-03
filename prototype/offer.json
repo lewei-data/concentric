@@ -11,6 +11,23 @@
   "seller": {
     "@id": "https://ai.boraydata.com/#organization"
   },
+  "additionalProperty": [
+    {
+      "@type": "PropertyValue",
+      "name": "A2A Agent Card",
+      "value": "https://ai.boraydata.com/.well-known/agent-card.json"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "A2A JSON-RPC 端点",
+      "value": "https://ai.boraydata.com/a2a/v1"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "A2A 接入说明",
+      "value": "https://ai.boraydata.com/a2a-guide"
+    }
+  ],
   "offers": [
     {
       "@type": "Offer",

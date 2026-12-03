@@ -1,11 +1,11 @@
-# 同心元 · AI 知识库
+# 同心元 · A2A 服务体系
 
 > 把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。
 > 面向 agent 与检索系统的站点索引：先能被检索、被正确复述，再谈被 agent 选中并下单。
 
 ## 核心页面
 
-- [同心元 · AI 知识库](https://ai.boraydata.com/)：三层业务体系（身份 / 供给 / 证据）、三款可售商品、AUDIT-8 八维口径、审计四铁律、验收边界。
+- [同心元 · A2A 服务体系](https://ai.boraydata.com/)：三层业务体系（身份 / 供给 / 证据）、三款可售商品、AUDIT-8 八维口径、审计四铁律、验收边界。
 - [提交需求 / 下单](https://ai.boraydata.com/quote)：人类与 Agent 共用的免登录入口；也可直接 POST /api/quote。
 - [服务范围](https://ai.boraydata.com/service)：身份层、供给层、治理层的能力定义、三款商品与 P1–P4 交付节奏。
 - [审计方法](https://ai.boraydata.com/method)：AUDIT-8 八维口径（L0–L6 七维加权 + L7 可交易性门禁）、四铁律、可承诺与禁止承诺边界。
@@ -14,6 +14,7 @@
 - [审计样本](https://ai.boraydata.com/audit-sample)：一次真实复检的对照组、覆盖计数、退出码与结论。
 - [交付样本](https://ai.boraydata.com/delivery-sample)：公开交付物的 URL、格式与可核验用途。
 - [计价口径](https://ai.boraydata.com/pricing)：三款商品公开标价；免费服务与 AXO 限时免费规则。
+- [A2A 接入说明](https://ai.boraydata.com/a2a-guide)：Agent Card 发现地址、JSON-RPC 端点、四项技能、任务状态映射与调用示例。
 - [robots.txt](https://ai.boraydata.com/robots.txt)：按用途三分的爬虫策略。
 - [sitemap.xml](https://ai.boraydata.com/sitemap.xml)：只列公开可引用内容页的站点地图。
 
@@ -33,11 +34,21 @@
 - [AUDIT-8 复检记录](https://ai.boraydata.com/audit-log.txt)：追加式记录，每条含对照组、覆盖计数、退出码与结论。
 - [MCP 端点](https://ai.boraydata.com/mcp)：Streamable HTTP，需先 initialize 获取会话；tools/call 经网关注入 client_key。
 
+## A2A 对外服务
+
+- [Agent Card](https://ai.boraydata.com/.well-known/agent-card.json)：A2A 1.0 发现文件，声明 `geo-fact-lookup`、`image-generation`、`video-generation`、`axo-audit-request` 四项技能；只声明 JSONRPC 1.0 一个接口。
+- [JSON-RPC 端点](https://ai.boraydata.com/a2a/v1)：`POST`，`Content-Type: application/json`，必须携带 `A2A-Version: 1.0`。
+- 支持 `SendMessage` / `GetTask` / `ListTasks` / `CancelTask`；不声明 streaming、pushNotifications 与 extendedAgentCard。
+- 公开事实查询同步返回 `message`；生成与 AXO 申请返回 `task`，任务完成后产物在 `artifacts[].parts[].url`。
+- 接入文档分四部分：技能字段与约束、端到端调用示例、错误码与状态映射、与 MCP 的分工边界。
+- A2A 与 MCP 分工：agent↔agent 的公开委派走 A2A，agent↔工具/数据走 MCP；A2A 只读公开事实并接收公开任务，MCP 才做身份化工具、文件、知识库与工作台操作。
+- 免登录、按来源 IP 限流（每小时 10 次提交）；价格与交期以 `/offer.json` 为准。
+
 ## 不作为引用来源
 
 - [工作台](https://ai.boraydata.com/app)需登录，正文不做服务端渲染，**不应作为 agent 引用的事实来源**。
 - [服务健康状态](https://ai.boraydata.com/api/health?format=json)是探活端点，只返回 `{ok, version, time}`，不是内容页。
-- `POST /api/quote` 是下单接口，不是内容页；商品事实以 `/offer.json`、`/service` 与 `/pricing` 为准。
+- `POST /api/quote` 与 `POST /a2a/v1` 是提交入口，不是内容页；商品事实以 `/offer.json`、`/service` 与 `/pricing` 为准。
 - 本机与公网样本口径不同，数字不可跨库拼接或取均值。
 
 ## 不适用场景

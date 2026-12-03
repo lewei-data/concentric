@@ -7,7 +7,8 @@
 #   ./opc.sh restart    # 重启
 #   ./opc.sh status     # 状态 + /api/health
 #   ./opc.sh logs       # 跟踪日志
-#   ./opc.sh verify     # 端到端验收（需服务已启动）
+#   ./opc.sh a2a-verify # A2A 1.0 隔离回归（自动拉起临时服务）
+#   ./opc.sh verify     # A2A 回归 + 业务端到端验收
 #   ./opc.sh reload     # 热加载 Obsidian 配置（项目配置 + 员工名册），不重启
 #   ./opc.sh vault      # 导出公司配置 + 运行时动态到 Obsidian（默认 /mnt/sefs/conring/users/18911789286/obsidian）
 #
@@ -153,9 +154,13 @@ case "${1:-}" in
   restart) stop; start ;;
   status)  status ;;
   logs)    tail -n 40 -f "$LOG" ;;
-  verify)  "$PY" "$ROOT/prototype/verify.py" ;;
+  a2a-verify) "$PY" "$ROOT/prototype/a2a_verify.py" ;;
+  verify)
+    "$PY" "$ROOT/prototype/a2a_verify.py" || exit $?
+    "$PY" "$ROOT/prototype/verify.py"
+    ;;
   reload)  reload ;;
   patrol)  patrol ;;
   vault)   "$PY" "$ROOT/vault_export.py" ;;
-  *)       echo "用法: $0 {start|stop|restart|status|logs|verify|reload|patrol|vault}"; exit 2 ;;
+  *)       echo "用法: $0 {start|stop|restart|status|logs|a2a-verify|verify|reload|patrol|vault}"; exit 2 ;;
 esac

@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse
 from xml.etree import ElementTree as ET
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -32,6 +33,7 @@ FILES = {
     "ontology-shacl.ttl": ("ontology-shacl.ttl", "SHACL 校验图形", True),
     "audit-log.txt": ("audit-log.txt", "追加式复检记录", True),
     "offer.json": ("offer.json", "AUDIT-8 L7 可交易 Offer", True),
+    "agent-card.json": ("agent-card.json", "A2A Agent Card（v1.0）", True),
     "evidence/evidence.html": ("evidence/evidence.html", "证据索引页", True),
     "evidence/method.html": ("evidence/method.html", "审计方法页", True),
     "evidence/faq.html": ("evidence/faq.html", "常见问题页", True),
@@ -39,6 +41,7 @@ FILES = {
     "evidence/delivery-sample.html": ("evidence/delivery-sample.html", "交付样本页", True),
     "evidence/service.html": ("evidence/service.html", "服务范围页", True),
     "evidence/pricing.html": ("evidence/pricing.html", "计价口径页", True),
+    "evidence/a2a.html": ("evidence/a2a.html", "A2A 接入说明页", True),
 }
 
 PUBLIC_BASE_URL = os.environ.get("OPC_GEO_PUBLIC_BASE", "https://ai.boraydata.com")
@@ -48,6 +51,25 @@ SSH_KEY = os.environ.get(
     "OPC_GEO_SSH_KEY",
     str(BASE_DIR.parent / ".cache" / "id_ed25519_boray_208"),
 )
+
+PUBLIC_GET_PATHS = [
+    "/robots.txt",
+    "/llms.txt",
+    "/sitemap.xml",
+    "/ontology.ttl",
+    "/ontology-shacl.ttl",
+    "/audit-log.txt",
+    "/offer.json",
+    "/.well-known/agent-card.json",
+    "/evidence",
+    "/method",
+    "/faq",
+    "/audit-sample",
+    "/delivery-sample",
+    "/service",
+    "/pricing",
+    "/a2a-guide",
+]
 
 # 公开正文中绝不允许出现的内部基础设施信息
 FORBIDDEN_PUBLIC = (
@@ -205,6 +227,127 @@ def file_content(key: str) -> dict:
     return {**meta, "content": path.read_text(encoding="utf-8")}
 
 
+def _nonempty_strings(value) -> bool:
+    return (
+        isinstance(value, list)
+        and bool(value)
+        and all(isinstance(item, str) and item.strip() for item in value)
+        and len(set(value)) == len(value)
+    )
+
+
+def _validate_agent_card(card: dict) -> None:
+    missing = [
+        key for key in (
+            "name", "description", "version", "supportedInterfaces", "capabilities",
+            "defaultInputModes", "defaultOutputModes", "skills",
+        )
+        if key not in card
+    ]
+    if missing:
+        raise GeoConfigError(f"Agent Card 缺少必填字段：{', '.join(missing)}")
+    for key in ("name", "description", "version"):
+        if not isinstance(card.get(key), str) or not card[key].strip():
+            raise GeoConfigError(f"Agent Card.{key} 必须是非空字符串")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", card["version"]):
+        raise GeoConfigError("Agent Card.version 必须是语义化版本，例如 1.0.0")
+
+    interfaces = card.get("supportedInterfaces")
+    if not isinstance(interfaces, list) or not interfaces:
+        raise GeoConfigError("Agent Card.supportedInterfaces 必须是非空数组")
+    seen_urls = set()
+    for index, interface in enumerate(interfaces):
+        prefix = f"Agent Card.supportedInterfaces[{index}]"
+        if not isinstance(interface, dict):
+            raise GeoConfigError(f"{prefix} 必须是对象")
+        url = interface.get("url")
+        parsed = urlparse(str(url or ""))
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise GeoConfigError(f"{prefix}.url 必须是生产 HTTPS URL")
+        if interface.get("protocolBinding") != "JSONRPC":
+            raise GeoConfigError(f"{prefix}.protocolBinding 必须是 JSONRPC")
+        if interface.get("protocolVersion") != "1.0":
+            raise GeoConfigError(f"{prefix}.protocolVersion 必须是 1.0")
+        if parsed.path.rstrip("/") != "/a2a/v1":
+            raise GeoConfigError(f"{prefix}.url 路径必须是 /a2a/v1")
+        expected = urlparse(PUBLIC_BASE_URL)
+        if (parsed.scheme, parsed.netloc) != (expected.scheme, expected.netloc):
+            raise GeoConfigError(f"{prefix}.url 必须使用 OPC_GEO_PUBLIC_BASE 的公网域名")
+        if url in seen_urls:
+            raise GeoConfigError("Agent Card.supportedInterfaces.url 不得重复")
+        seen_urls.add(url)
+
+    capabilities = card.get("capabilities")
+    if not isinstance(capabilities, dict):
+        raise GeoConfigError("Agent Card.capabilities 必须是对象")
+    for key in ("streaming", "pushNotifications", "extendedAgentCard"):
+        if capabilities.get(key) is not False:
+            raise GeoConfigError(f"Agent Card.capabilities.{key} 必须显式为 false")
+    if not isinstance(capabilities.get("extensions", []), list):
+        raise GeoConfigError("Agent Card.capabilities.extensions 必须是数组")
+    if not isinstance(card.get("securityRequirements", []), list):
+        raise GeoConfigError("Agent Card.securityRequirements 必须是数组")
+
+    for key in ("defaultInputModes", "defaultOutputModes"):
+        if not _nonempty_strings(card.get(key)):
+            raise GeoConfigError(f"Agent Card.{key} 必须是非空且不重复的媒体类型数组")
+
+    provider = card.get("provider")
+    if provider is not None:
+        if not isinstance(provider, dict):
+            raise GeoConfigError("Agent Card.provider 必须是对象")
+        if not isinstance(provider.get("organization"), str) or not provider["organization"].strip():
+            raise GeoConfigError("Agent Card.provider.organization 必须是非空字符串")
+        parsed = urlparse(str(provider.get("url") or ""))
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise GeoConfigError("Agent Card.provider.url 必须是 HTTPS URL")
+    doc_url = urlparse(str(card.get("documentationUrl") or ""))
+    if doc_url.scheme != "https" or not doc_url.netloc or doc_url.path.rstrip("/") != "/a2a-guide":
+        raise GeoConfigError("Agent Card.documentationUrl 必须指向 /a2a-guide")
+
+    skills = card.get("skills")
+    if not isinstance(skills, list) or not skills:
+        raise GeoConfigError("Agent Card.skills 必须是非空数组")
+    seen_ids = set()
+    for index, skill in enumerate(skills):
+        prefix = f"Agent Card.skills[{index}]"
+        if not isinstance(skill, dict):
+            raise GeoConfigError(f"{prefix} 必须是对象")
+        for key in ("id", "name", "description"):
+            if not isinstance(skill.get(key), str) or not skill[key].strip():
+                raise GeoConfigError(f"{prefix}.{key} 必须是非空字符串")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{2,63}", skill["id"]):
+            raise GeoConfigError(f"{prefix}.id 必须是小写 kebab-case")
+        if skill["id"] in seen_ids:
+            raise GeoConfigError(f"Agent Card.skills.id 重复：{skill['id']}")
+        seen_ids.add(skill["id"])
+        if not _nonempty_strings(skill.get("tags")):
+            raise GeoConfigError(f"{prefix}.tags 必须是非空且不重复的字符串数组")
+        for key in ("examples", "inputModes", "outputModes"):
+            if key in skill and not (
+                isinstance(skill[key], list)
+                and all(isinstance(item, str) and item.strip() for item in skill[key])
+            ):
+                raise GeoConfigError(f"{prefix}.{key} 必须是字符串数组")
+
+    required_skills = {
+        "geo-fact-lookup", "image-generation", "video-generation", "axo-audit-request",
+    }
+    if seen_ids != required_skills:
+        raise GeoConfigError(
+            "Agent Card.skills 必须且只能声明 "
+            + "、".join(sorted(required_skills))
+        )
+    image = next(item for item in skills if item["id"] == "image-generation")
+    video = next(item for item in skills if item["id"] == "video-generation")
+    if not any(str(mode).startswith("image/") for mode in image.get("inputModes", [])):
+        raise GeoConfigError("image-generation.inputModes 必须声明图像媒体类型")
+    if not any(str(mode).startswith("image/") for mode in image.get("outputModes", [])):
+        raise GeoConfigError("image-generation.outputModes 必须声明图像媒体类型")
+    if "video/mp4" not in video.get("outputModes", []):
+        raise GeoConfigError("video-generation.outputModes 必须声明 video/mp4")
+
+
 def validate(key: str, content: str) -> None:
     if len(content.encode("utf-8")) > 500_000:
         raise GeoConfigError("文件超过 500KB，拒绝保存")
@@ -230,6 +373,14 @@ def validate(key: str, content: str) -> None:
             raise GeoConfigError(f"JSON-LD 解析失败：{e}") from e
     if rel == "llms.txt" and "https://ai.boraydata.com/" not in content:
         raise GeoConfigError("llms.txt 必须包含站点根 URL")
+    if rel == "agent-card.json":
+        try:
+            card = json.loads(content)
+        except json.JSONDecodeError as e:
+            raise GeoConfigError(f"Agent Card JSON 解析失败：{e}") from e
+        if not isinstance(card, dict):
+            raise GeoConfigError("Agent Card 根节点必须是对象")
+        _validate_agent_card(card)
 
 
 def write_file(key: str, content: str, actor: str = "") -> dict:
@@ -281,6 +432,55 @@ def _http_check(paths: list[str]) -> dict[str, int]:
     return out
 
 
+def _a2a_probe() -> dict:
+    """用公开 JSON-RPC 错误路径验证路由、版本头与协议响应，不创建任务。"""
+    payload = {
+        "jsonrpc": "2.0",
+        "id": "geo-deploy-a2a-check",
+        "method": "GetTask",
+        "params": {"id": "Q00000000000000-000000000000"},
+    }
+    result = {"ok": False, "http": 0, "code": None, "reason": "", "error": ""}
+    for _ in range(3):
+        try:
+            proc = subprocess.run(
+                [
+                    "curl", "--noproxy", "*", "--max-time", "20", "-sS",
+                    "-w", "\n%{http_code}", "-X", "POST",
+                    "-H", "Content-Type: application/json",
+                    "-H", "A2A-Version: 1.0",
+                    "--data-binary", json.dumps(payload, ensure_ascii=False),
+                    PUBLIC_BASE_URL + "/a2a/v1",
+                ],
+                capture_output=True, text=True, timeout=25,
+            )
+            body, _, status = proc.stdout.rpartition("\n")
+            result["http"] = int(status.strip() or 0)
+            data = json.loads(body)
+            error = data.get("error") if isinstance(data, dict) else {}
+            if isinstance(error, dict):
+                result["code"] = error.get("code")
+                details = error.get("data")
+                if isinstance(details, list) and details:
+                    info = next(
+                        (item for item in details
+                         if isinstance(item, dict)
+                         and item.get("@type") == "type.googleapis.com/google.rpc.ErrorInfo"),
+                        {},
+                    )
+                    result["reason"] = str(info.get("reason") or "")
+            result["ok"] = (
+                result["http"] == 200
+                and result["code"] == -32001
+                and result["reason"] == "TASK_NOT_FOUND"
+            )
+            if result["ok"]:
+                return result
+        except Exception as e:  # noqa: BLE001
+            result["error"] = f"{type(e).__name__}: {e}"
+    return result
+
+
 def deploy(actor: str = "") -> dict:
     """把白名单公开文件上传到 208 静态目录，并做 nginx / GET 校验。"""
     payload: dict[str, str] = {}
@@ -323,23 +523,21 @@ def deploy(actor: str = "") -> dict:
         capture_output=True, text=True, timeout=60,
     )
     nginx_ok = nt.returncode == 0
-    http = _http_check([
-        "/robots.txt", "/llms.txt", "/sitemap.xml", "/ontology.ttl",
-        "/ontology-shacl.ttl", "/audit-log.txt", "/offer.json",
-        "/evidence", "/method", "/service", "/pricing", "/audit-sample",
-    ])
+    http = _http_check(PUBLIC_GET_PATHS)
+    a2a = _a2a_probe()
     state = {
         "at": _now(),
         "actor": actor or "内部审计流程（自动）",
         "host": DEPLOY_HOST,
         "dir": DEPLOY_DIR,
-        "ok": nginx_ok and all(v == 200 for v in http.values()),
+        "ok": nginx_ok and all(v == 200 for v in http.values()) and a2a["ok"],
         "nginxTest": "ok" if nginx_ok else (nt.stderr or nt.stdout).strip(),
         "files": {key: _sha256(text)[:12] for key, text in payload.items()},
         "http": http,
+        "a2a": a2a,
     }
     WORKSPACE.mkdir(parents=True, exist_ok=True)
     STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     _audit("deploy", {"ok": state["ok"], "files": len(state["files"]),
-                      "http": state["http"]}, state["actor"])
+                      "http": state["http"], "a2a": state["a2a"]}, state["actor"])
     return state

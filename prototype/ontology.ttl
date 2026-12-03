@@ -5,7 +5,7 @@
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 
 # ============================================================
-# 同心元 · AI 知识库 —— 站点本体（身份 / 供给 / 证据 三层）
+# 同心元 · A2A 服务体系 —— 站点本体（身份 / 供给 / 证据 三层）
 # 编制：2026-11-30（0 号客户整改）；R1 整改与三商品目录：2026-12-01
 # 纪律：只写页面可见且与调研口径一致的事实；Organization 不再挂个人
 #       sameAs，个人主页改挂 founder → Person.sameAs；法定身份字段无
@@ -15,7 +15,7 @@
 # ---------- 身份层 Identity ----------
 ex:Org_tongxinyuan a schema:Organization ;
     schema:name "同心元"@zh ;
-    schema:alternateName "AI 知识库"@zh ;
+    schema:alternateName "A2A 服务体系"@zh ;
     schema:url <https://ai.boraydata.com/> ;
     schema:description "把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。"@zh ;
     schema:founder ex:Person_liwenfeng ;
@@ -32,7 +32,7 @@ ex:PendingExternalId a skos:Concept ;
     skos:prefLabel "外部身份待核"@zh .
 
 ex:Site_public a schema:WebSite ;
-    schema:name "同心元 · AI 知识库"@zh ;
+    schema:name "同心元 · A2A 服务体系"@zh ;
     schema:url <https://ai.boraydata.com/> ;
     schema:inLanguage "zh-CN" ;
     schema:publisher ex:Org_tongxinyuan .
@@ -44,7 +44,7 @@ ex:Service_b2a a schema:Service ;
     schema:description "三层业务体系：身份层解决可被发现，供给层解决可下单可履约，证据层解决结论可验证。"@zh ;
     schema:provider ex:Org_tongxinyuan ;
     schema:offers <https://ai.boraydata.com/offer.json> ;
-    ex:hasCapability ex:Capability_discovery , ex:Capability_transaction , ex:Capability_governance .
+    ex:hasCapability ex:Capability_discovery , ex:Capability_transaction , ex:Capability_governance , ex:Capability_a2a .
 
 ex:Capability_discovery a ex:Capability ;
     skos:prefLabel "发现层 · 可信可见"@zh ;
@@ -57,6 +57,16 @@ ex:Capability_transaction a ex:Capability ;
 ex:Capability_governance a ex:Capability ;
     skos:prefLabel "治理层 · 可复购可审计"@zh ;
     ex:summary "三库分治、事实唯一源、证据绑定、版本留痕与复测纠偏。"@zh .
+
+ex:Capability_a2a a ex:Capability ;
+    skos:prefLabel "A2A 对外服务"@zh ;
+    ex:summary "用 A2A 1.0 Agent Card 暴露公开事实查询与三款商品提交；只声明 JSONRPC 1.0，不暴露内部记忆、提示词与工具。"@zh ;
+    ex:agentCard <https://ai.boraydata.com/.well-known/agent-card.json> ;
+    ex:endpoint <https://ai.boraydata.com/a2a/v1> ;
+    ex:protocolVersion "1.0" ;
+    ex:skill "geo-fact-lookup" , "image-generation" , "video-generation" , "axo-audit-request" ;
+    ex:authentication "public"@en ;
+    ex:note "不声明 streaming、pushNotifications 与 extendedAgentCard；按来源 IP 限流。"@zh .
 
 ex:Capability a skos:Concept ;
     skos:prefLabel "能力"@zh .
@@ -216,7 +226,7 @@ ex:Evidence a skos:Concept ;
 # 证据页（站内可索引 URL）
 ex:EvidencePage_publicLanding a schema:WebPage ;
     schema:url <https://ai.boraydata.com/> ;
-    schema:name "同心元 · AI 知识库"@zh ;
+    schema:name "同心元 · A2A 服务体系"@zh ;
     schema:about ex:Site_public , ex:Service_b2a ;
     schema:citation ex:Evidence_arxiv261015033 .
 
@@ -230,4 +240,10 @@ ex:EvidencePage_pricing a schema:WebPage ;
     schema:url <https://ai.boraydata.com/pricing> ;
     schema:name "计价口径"@zh ;
     schema:about ex:Offer_image , ex:Offer_video , ex:Offer_axo ;
+    schema:citation ex:Evidence_arxiv261015033 .
+
+ex:EvidencePage_a2a a schema:WebPage ;
+    schema:url <https://ai.boraydata.com/a2a-guide> ;
+    schema:name "A2A 对外服务"@zh ;
+    schema:about ex:Service_b2a , ex:Capability_a2a ;
     schema:citation ex:Evidence_arxiv261015033 .

@@ -24,18 +24,19 @@
     {"@type":"CreativeWork","name":"AUDIT-8 复检记录","url":"https://ai.boraydata.com/audit-log.txt"},
     {"@type":"AggregateOffer","name":"三款商品 AggregateOffer","url":"https://ai.boraydata.com/offer.json"},
     {"@type":"CreativeWork","name":"公开下单入口","url":"https://ai.boraydata.com/quote"},
+    {"@type":"CreativeWork","name":"A2A Agent Card","url":"https://ai.boraydata.com/.well-known/agent-card.json"},
     {"@type":"CreativeWork","name":"站点本体","url":"https://ai.boraydata.com/ontology.ttl"},
     {"@type":"CreativeWork","name":"SHACL 校验图形","url":"https://ai.boraydata.com/ontology-shacl.ttl"},
     {"@type":"CreativeWork","name":"知乎个人主页（Person.sameAs）","url":"https://www.zhihu.com/people/li-wen-feng-19-50"}
   ],
-  "isPartOf": {"@type": "WebSite", "name": "同心元 · AI 知识库", "url": "https://ai.boraydata.com/"}
+  "isPartOf": {"@type": "WebSite", "name": "同心元 · A2A 服务体系", "url": "https://ai.boraydata.com/"}
 }
 </script>
 <style>body{margin:0;background:#070c17;color:#e9effc;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}header,main,footer{max-width:900px;margin:auto;padding:20px}header{border-bottom:1px solid #22304a}nav a,footer a{color:#7ce0c3;margin-right:14px;text-decoration:none}h1{color:#7ce0c3}h2{margin-top:32px;border-left:3px solid #4c8dff;padding-left:10px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #22304a;padding:8px;text-align:left;vertical-align:top}.note{color:#93a1bd;font-size:14px}</style>
 </head>
 <body>
-<header><a href="/">同心元 · AI 知识库</a> · 公开证据索引</header>
-<nav><a href="/method">审计方法</a><a href="/faq">常见问题</a><a href="/audit-sample">审计样本</a><a href="/delivery-sample">交付样本</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/quote">提交需求</a></nav>
+<header><a href="/">同心元 · A2A 服务体系</a> · 公开证据索引</header>
+<nav><a href="/method">审计方法</a><a href="/faq">常见问题</a><a href="/audit-sample">审计样本</a><a href="/delivery-sample">交付样本</a><a href="/service">服务范围</a><a href="/pricing">计价口径</a><a href="/a2a-guide">A2A 接入</a><a href="/quote">提交需求</a></nav>
 <main>
 <h1>公开证据索引</h1>
 <p>每项证据绑定一个可索引 URL。外部数字保持原论文样本口径，站内结论保持原复检口径；不同样本不可拼接或取均值，机制性结论不作为效果承诺。</p>
@@ -60,6 +61,7 @@
 <tr><td>SHACL 校验图形</td><td><a href="/ontology-shacl.ttl">/ontology-shacl.ttl</a></td><td>正样本 conforms=true，故意缺 sourceUrl 的负样本 conforms=false。</td></tr>
 <tr><td>三款商品 AggregateOffer</td><td><a href="/offer.json">/offer.json</a></td><td>在线文生图/图生图、在线视频生成、AXO 审计报告；含价格、交期、下单入口、SKU 级交付物与验收判据。</td></tr>
 <tr><td>公开下单入口</td><td><a href="/quote">/quote</a> · <code>POST /api/quote</code></td><td>免登录提交；Agent 与人类共用，成功返回 202 与 requestId。</td></tr>
+<tr><td>A2A Agent Card 与端点</td><td><a href="/.well-known/agent-card.json">/.well-known/agent-card.json</a> · <code>POST /a2a/v1</code></td><td>声明四项技能与 JSONRPC 1.0 接口；调用约定见 <a href="/a2a-guide">A2A 接入</a>。</td></tr>
 <tr><td>交付物清单</td><td><a href="/delivery-sample">/delivery-sample</a></td><td>公开产物 URL 与用途，不写客户名、金额或上线效果。</td></tr>
 </table>
 
@@ -67,6 +69,6 @@
 <p>不列统一社会信用代码、注册地址、Wikidata sameAs 等未经一手核实的值；不把论文基准上限写成合同承诺；工作台内页面不作为事实来源。</p>
 <p class="note">结构化索引与爬虫策略见 <a href="/llms.txt">llms.txt</a>、<a href="/robots.txt">robots.txt</a>、<a href="/sitemap.xml">sitemap.xml</a>。</p>
 </main>
-<footer>同心元 · AI 知识库 · v1.3 · 最后更新 2026-12-01 · <a href="/quote">提交需求</a> · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a></footer>
+<footer>同心元 · A2A 服务体系 · v1.5 · 最后更新 2026-12-04 · <a href="/quote">提交需求</a> · <a href="/audit-log.txt">复检记录</a> · <a href="/llms.txt">llms.txt</a> · <a href="/offer.json">Offer</a> · <a href="/a2a-guide">A2A</a></footer>
 </body>
 </html>

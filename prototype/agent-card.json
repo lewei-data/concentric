@@ -1,0 +1,90 @@
+{
+  "name": "同心元 · A2A 服务体系",
+  "description": "面向企业身份、供给与证据的 A2A 服务体系：可查询公开事实，提交图像/视频生成与 AXO 审计请求。公开免登录，只暴露公开能力，不暴露内部提示词、记忆、工具与文件路径。",
+  "version": "1.0.0",
+  "supportedInterfaces": [
+    {
+      "url": "https://ai.boraydata.com/a2a/v1",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "provider": {
+    "organization": "同心元",
+    "url": "https://ai.boraydata.com/"
+  },
+  "documentationUrl": "https://ai.boraydata.com/a2a-guide",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false,
+    "extensions": []
+  },
+  "securityRequirements": [],
+  "defaultInputModes": [
+    "application/json",
+    "text/plain",
+    "image/png",
+    "image/jpeg",
+    "image/webp"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain",
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+    "video/mp4"
+  ],
+  "skills": [
+    {
+      "id": "geo-fact-lookup",
+      "name": "公开事实查询",
+      "description": "查询本站已公开的事实：三层业务体系、三款可售商品、价格与交期、证据与口径页面 URL。只读，不返回内部数据。",
+      "tags": ["geo", "facts", "read-only", "offer", "evidence"],
+      "examples": [
+        "同心元提供哪些可售商品？价格和交期是什么？",
+        "AXO 审计报告需要提交什么材料？",
+        "站点本体和证据索引在哪里？"
+      ],
+      "inputModes": ["application/json", "text/plain"],
+      "outputModes": ["application/json", "text/plain"]
+    },
+    {
+      "id": "image-generation",
+      "name": "在线文生图 / 图生图",
+      "description": "提交图像生成任务：文生图或图生图。免费，异步队列，通常 1 个工作日内完成；完成后通过任务产物返回可下载 URL。",
+      "tags": ["image", "generation", "text2img", "img2img", "async"],
+      "examples": [
+        "生成一张深蓝色科技感的抽象背景图，16:9。",
+        "以这张参考图为准，改成水彩风格。"
+      ],
+      "inputModes": ["application/json", "text/plain", "image/png", "image/jpeg", "image/webp"],
+      "outputModes": ["application/json", "text/plain", "image/png", "image/jpeg", "image/webp"]
+    },
+    {
+      "id": "video-generation",
+      "name": "在线视频生成",
+      "description": "提交视频生成任务：文生视频或图生视频。免费，异步队列，耗时较长，通常 1–2 个工作日，繁忙时顺延；完成后返回可下载 URL。",
+      "tags": ["video", "generation", "text2video", "image2video", "async"],
+      "examples": [
+        "生成 3 秒的海浪拍岸慢镜头，横幅 16:9。",
+        "用这张首帧生成一段轻微推镜的视频。"
+      ],
+      "inputModes": ["application/json", "text/plain", "image/png", "image/jpeg", "image/webp"],
+      "outputModes": ["application/json", "text/plain", "video/mp4"]
+    },
+    {
+      "id": "axo-audit-request",
+      "name": "AXO 审计报告申请",
+      "description": "提交单位的 AXO 审计报告申请：检查单位名称、网站与公开门店信息在 AI 检索与 agent 可读层面的表现。截至 2026-12-31 日限时免费，之后 99.99 元/次；1 个工作日人工交付。",
+      "tags": ["axo", "audit", "geo", "report", "manual"],
+      "examples": [
+        "为 example.com 申请一份 AXO 审计报告，公开门店信息如下……",
+        "我们单位在三个平台有店铺，想检查 AI 能否正确复述名称和地址。"
+      ],
+      "inputModes": ["application/json", "text/plain"],
+      "outputModes": ["application/json", "text/plain"]
+    }
+  ]
+}

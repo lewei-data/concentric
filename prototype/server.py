@@ -20,6 +20,7 @@ from pathlib import Path
 import hashlib
 import hmac
 import json
+import mimetypes
 import os
 import queue
 import re
@@ -339,9 +340,12 @@ if DBX:
 # 共享热点消息流：系统定时采集（HN / GitHub / 抖音 / 快手），公用区域全用户可见
 FEED_STOP = threading.Event()
 try:
-    import hotspot_feed
-    hotspot_feed.start(interval_sec=1800, stop_event=FEED_STOP)
-    print("[feed] 共享热点采集线程已启动（30 分钟一轮）", flush=True)
+    if os.environ.get("OPC_HOTSPOT_FEED", "1") == "1":
+        import hotspot_feed
+        hotspot_feed.start(interval_sec=1800, stop_event=FEED_STOP)
+        print("[feed] 共享热点采集线程已启动（30 分钟一轮）", flush=True)
+    else:
+        print("[feed] 已按 OPC_HOTSPOT_FEED=0 关闭", flush=True)
 except Exception as e:
     print(f"[feed] 采集线程启动失败：{type(e).__name__}: {e}", flush=True)
 
@@ -464,8 +468,8 @@ class Handler(BaseHTTPRequestHandler):
     # 单请求体上限：旧实现按 Content-Length 无限 read，超大 body 会把单线程内存打爆
     MAX_BODY = 32 * 1024 * 1024
     # 公开询价/下单入口的轻量限流（进程内，按来源 IP，1 小时窗口）
-    QUOTE_LIMIT = 10
-    QUOTE_WINDOW = 3600
+    QUOTE_LIMIT = int(os.environ.get("OPC_QUOTE_LIMIT", "10"))
+    QUOTE_WINDOW = int(os.environ.get("OPC_QUOTE_WINDOW", "3600"))
     _quote_hits = {}
     _quote_lock = threading.Lock()
     QUOTE_PRODUCTS = {
@@ -931,6 +935,23 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             self._head_only = False
 
+    def do_OPTIONS(self):
+        """A2A / 公开下单的 CORS 预检；不写入任何业务状态。"""
+        self._strip_proxy_prefix()
+        path = unquote(urlparse(self.path).path)
+        if path not in ("/a2a", "/a2a/v1", "/api/quote"):
+            self.send_response(404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, A2A-Version, Authorization")
+        self.send_header("Access-Control-Max-Age", "86400")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_GET(self):
         self._strip_proxy_prefix()
         path = unquote(urlparse(self.path).path)
@@ -960,6 +981,10 @@ class Handler(BaseHTTPRequestHandler):
             if wants_html:
                 return self._health_page()
             return self._json({"ok": True, "version": "3.0", "time": iso_now()})
+        # A2A Agent Card：公开发现文件（v1.0 约定在 /.well-known/agent-card.json）
+        if path in ("/.well-known/agent-card.json", "/.well-known/agent.json",
+                    "/agent-card.json"):
+            return self._static("agent-card.json", "application/json; charset=utf-8")
         # 根路径下发「同心元 · AI 知识库」落地页（公开）；OPC_HOME_LEGACY=1 时
         # 放行走后面的旧版控制台分支，/app 新版工作台入口不受影响
         if path == "/" and not HOME_LEGACY:
@@ -1613,19 +1638,22 @@ class Handler(BaseHTTPRequestHandler):
 
     def _quote_submit(self):
         """公开询价/下单：三款商品共用；不要求登录，成功返回 202。"""
-        body = self._body()
+        return self._json(*self._quote_create(self._body()))
+
+    def _quote_create(self, body, check_rate=True):
+        """校验下单请求并落队列；返回 (响应体, HTTP 状态码)。A2A 复用同一校验。"""
         if not isinstance(body, dict) or not body:
-            return self._json({"ok": False, "error": "请求体必须是 JSON 对象",
-                               "orderChannel": "https://ai.boraydata.com/quote"}, 400)
+            return ({"ok": False, "error": "请求体必须是 JSON 对象",
+                     "orderChannel": "https://ai.boraydata.com/quote"}, 400)
         product = str(body.get("product") or "").strip().lower()
         if product not in self.QUOTE_PRODUCTS:
-            return self._json({"ok": False,
-                               "error": "product 必须是 image、video 或 axo",
-                               "products": list(self.QUOTE_PRODUCTS),
-                               "orderChannel": "https://ai.boraydata.com/quote"}, 400)
-        if not self._quote_rate_ok():
-            return self._json({"ok": False, "error": "提交过于频繁，请稍后再试",
-                               "retry_after_sec": self.QUOTE_WINDOW}, 429)
+            return ({"ok": False,
+                     "error": "product 必须是 image、video 或 axo",
+                     "products": list(self.QUOTE_PRODUCTS),
+                     "orderChannel": "https://ai.boraydata.com/quote"}, 400)
+        if check_rate and not self._quote_rate_ok():
+            return ({"ok": False, "error": "提交过于频繁，请稍后再试",
+                     "retry_after_sec": self.QUOTE_WINDOW}, 429)
 
         missing = []
         payload = {}
@@ -1634,15 +1662,17 @@ class Handler(BaseHTTPRequestHandler):
             if not prompt:
                 missing.append("prompt")
             payload["prompt"] = prompt
+            reference = self._quote_clip(
+                body.get("reference") or body.get("reference_image"), 2000)
             if product == "image":
                 mode = str(body.get("mode") or "text2img").strip().lower()
                 if mode not in ("text2img", "img2img"):
                     missing.append("mode(text2img|img2img)")
-                reference = self._quote_clip(
-                    body.get("reference") or body.get("reference_image"), 2000)
                 if mode == "img2img" and not reference:
                     missing.append("reference")
                 payload.update({"mode": mode, "reference": reference})
+            elif reference:
+                payload["reference"] = reference
         else:
             org_name = self._quote_clip(body.get("org_name"), 200)
             website = self._quote_clip(body.get("website"), 500)
@@ -1660,15 +1690,16 @@ class Handler(BaseHTTPRequestHandler):
             payload.update({"org_name": org_name, "website": website,
                             "store_info": store_info})
         if missing:
-            return self._json({"ok": False, "error": "缺少必填字段",
-                               "missing": missing,
-                               "product": product,
-                               "orderChannel": "https://ai.boraydata.com/quote"}, 400)
+            return ({"ok": False, "error": "缺少必填字段",
+                     "missing": missing,
+                     "product": product,
+                     "orderChannel": "https://ai.boraydata.com/quote"}, 400)
 
         contact = self._quote_clip(body.get("contact"), 200)
         payload["contact"] = contact
         meta = self.QUOTE_PRODUCTS[product]
-        rid = "Q" + time.strftime("%Y%m%d%H%M%S") + "-" + uuid.uuid4().hex[:12]
+        # 24 位十六进制是不可猜测的任务能力；旧 12 位任务仍可读取与查询。
+        rid = "Q" + time.strftime("%Y%m%d%H%M%S") + "-" + secrets.token_hex(12)
         record = {
             "requestId": rid,
             "at": iso_now(),
@@ -1678,14 +1709,10 @@ class Handler(BaseHTTPRequestHandler):
             "payload": payload,
         }
         try:
-            out_dir = os.path.join(BASE_DIR, "workspace")
-            os.makedirs(out_dir, exist_ok=True)
-            with open(os.path.join(out_dir, "quote-requests.jsonl"), "a",
-                      encoding="utf-8") as f:
-                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            quote_worker.append_request(record)
         except Exception as e:  # noqa: BLE001
-            return self._json({"ok": False,
-                               "error": f"队列写入失败：{type(e).__name__}"}, 500)
+            return ({"ok": False,
+                     "error": f"队列写入失败：{type(e).__name__}"}, 500)
 
         price = {"amount": 0.0, "currency": "CNY", "note": "免费"}
         if product == "axo":
@@ -1705,7 +1732,624 @@ class Handler(BaseHTTPRequestHandler):
             "next": ("已进入队列；完成或需要补充信息时按提交的联系方式通知"
                      if contact else "已进入队列；请保留 requestId 以便查询"),
         }
-        return self._json(resp, 202)
+        return resp, 202
+
+    # ---------------- A2A 1.0（Agent2Agent）公开接口 ----------------
+    # 只暴露公开能力：事实查询 + 三款商品提交；不暴露内部提示词、记忆、工具与文件路径。
+    A2A_VERSION = "1.0"
+    A2A_WAIT_SEC = float(os.environ.get("OPC_A2A_WAIT_SEC", "120"))
+    A2A_CONTEXT_TTL = int(os.environ.get("OPC_A2A_CONTEXT_TTL", str(30 * 86400)))
+    A2A_CONTEXT_MAX = int(os.environ.get("OPC_A2A_CONTEXT_MAX", "20000"))
+    A2A_STATE = {
+        "queued": "TASK_STATE_SUBMITTED",
+        "submitting": "TASK_STATE_WORKING",
+        "running": "TASK_STATE_WORKING",
+        "manual": "TASK_STATE_WORKING",
+        "done": "TASK_STATE_COMPLETED",
+        "failed": "TASK_STATE_FAILED",
+        "rejected": "TASK_STATE_REJECTED",
+        "canceled": "TASK_STATE_CANCELED",
+    }
+    A2A_SKILL_PRODUCT = {
+        "image-generation": "image", "image": "image",
+        "video-generation": "video", "video": "video",
+        "axo-audit-request": "axo", "axo": "axo",
+    }
+    A2A_TERMINAL = {"done", "failed", "rejected", "canceled"}
+    A2A_STATES = set(A2A_STATE.values())
+    A2A_ERROR_REASONS = {
+        -32700: "PARSE_ERROR",
+        -32600: "INVALID_REQUEST",
+        -32601: "METHOD_NOT_FOUND",
+        -32602: "INVALID_PARAMETER",
+        -32603: "INTERNAL_ERROR",
+        -32000: "TOO_MANY_REQUESTS",
+        -32001: "TASK_NOT_FOUND",
+        -32002: "TASK_NOT_CANCELABLE",
+        -32003: "PUSH_NOTIFICATION_NOT_SUPPORTED",
+        -32004: "UNSUPPORTED_OPERATION",
+        -32005: "CONTENT_TYPE_NOT_SUPPORTED",
+        -32008: "EXTENSION_SUPPORT_REQUIRED",
+        -32009: "VERSION_NOT_SUPPORTED",
+    }
+    A2A_CONTEXTS = os.path.join(quote_worker.WORKSPACE, "a2a-contexts.json")
+    _a2a_lock = threading.Lock()
+
+    def _a2a_reply(self, rid, result=None, error=None):
+        body = {"jsonrpc": "2.0", "id": rid}
+        if error is not None:
+            body["error"] = error
+        else:
+            body["result"] = result if result is not None else {}
+        data = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("A2A-Version", self.A2A_VERSION)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self._write_body(data)
+
+    def _a2a_err(self, rid, code, message, detail=None, reason=None, metadata=None):
+        """构造规范 JSON-RPC 错误；data 始终是带 @type 的对象数组。"""
+        err = {"code": code, "message": message}
+        details = []
+        meta = dict(metadata or {})
+        if isinstance(detail, list):
+            details.extend(detail)
+        elif isinstance(detail, dict):
+            field = detail.get("field")
+            description = detail.get("detail")
+            for key, value in detail.items():
+                if key not in ("field", "detail"):
+                    meta.setdefault(key, value)
+            if field:
+                details.append({
+                    "@type": "type.googleapis.com/google.rpc.BadRequest",
+                    "fieldViolations": [{
+                        "field": str(field),
+                        "description": str(description or "Invalid value"),
+                    }],
+                })
+        elif detail:
+            meta.setdefault("detail", str(detail))
+
+        reason = reason or self.A2A_ERROR_REASONS.get(code)
+        if reason:
+            info = {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": reason,
+                "domain": "a2a-protocol.org",
+            }
+            if meta:
+                info["metadata"] = {str(k): str(v) for k, v in meta.items()}
+            details.append(info)
+        if details:
+            err["data"] = details
+        return self._a2a_reply(rid, error=err)
+
+    @staticmethod
+    def _a2a_context_valid(value):
+        """匿名端点把 contextId 当访问能力，要求足够熵或兼容旧的 ctx-<12hex>。"""
+        value = str(value or "")
+        return bool(
+            re.fullmatch(r"ctx-[0-9a-f]{12,64}", value)
+            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{23,127}", value)
+        )
+
+    def _a2a_contexts_read(self):
+        try:
+            with open(self.A2A_CONTEXTS, encoding="utf-8") as f:
+                data = json.load(f)
+            return data if isinstance(data, dict) else {}
+        except (FileNotFoundError, ValueError, OSError):
+            return {}
+
+    def _a2a_contexts_write(self, data):
+        now = time.time()
+        cleaned = {}
+        for rid, value in data.items():
+            if isinstance(value, dict):
+                context_id = str(value.get("contextId") or "")
+                updated = float(value.get("updatedAt") or 0)
+            else:
+                context_id = str(value or "")
+                updated = 0
+            if not context_id:
+                continue
+            if updated and self.A2A_CONTEXT_TTL > 0 and now - updated > self.A2A_CONTEXT_TTL:
+                continue
+            cleaned[str(rid)] = {"contextId": context_id, "updatedAt": updated or now}
+        if len(cleaned) > self.A2A_CONTEXT_MAX > 0:
+            keep = sorted(cleaned.items(), key=lambda kv: kv[1]["updatedAt"], reverse=True)
+            cleaned = dict(keep[:self.A2A_CONTEXT_MAX])
+        os.makedirs(os.path.dirname(self.A2A_CONTEXTS), exist_ok=True)
+        tmp = self.A2A_CONTEXTS + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(cleaned, f, ensure_ascii=False)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, self.A2A_CONTEXTS)
+
+    def _a2a_context(self, rid, context_id=None):
+        """记录 taskId → contextId；未记录时回退到不可猜测的 requestId。"""
+        with self._a2a_lock:
+            data = self._a2a_contexts_read()
+            if context_id:
+                data[rid] = {"contextId": context_id, "updatedAt": time.time()}
+                try:
+                    self._a2a_contexts_write(data)
+                except OSError:
+                    return None
+                return context_id
+            value = data.get(rid)
+            if isinstance(value, dict):
+                value = value.get("contextId")
+            return str(value or ("ctx-" + rid))
+
+    @staticmethod
+    def _a2a_timestamp(value):
+        raw = str(value or "").strip()
+        if raw:
+            try:
+                dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                return dt.astimezone(timezone.utc).isoformat()
+            except ValueError:
+                pass
+        return datetime.now(timezone.utc).isoformat()
+
+    @staticmethod
+    def _a2a_int_param(params, key, default=None, minimum=0, maximum=None):
+        if key not in params:
+            return default, None
+        value = params.get(key)
+        if isinstance(value, bool) or not isinstance(value, int):
+            return None, (key, "必须是整数")
+        if value < minimum or (maximum is not None and value > maximum):
+            bounds = f"{minimum}..{maximum}" if maximum is not None else f">={minimum}"
+            return None, (key, f"必须在 {bounds} 内")
+        return value, None
+
+    def _a2a_task(self, rid, history_length=None, include_artifacts=True):
+        st = quote_worker.status_for(rid)
+        if not st:
+            return None
+        raw_state = str(st.get("status") or "")
+        state = self.A2A_STATE.get(raw_state, "TASK_STATE_SUBMITTED")
+        ctx = self._a2a_context(rid)
+        status = {"state": state, "timestamp": self._a2a_timestamp(st.get("updatedAt"))}
+        note = str(st.get("note") or "").strip()
+        if note:
+            status["message"] = {
+                "messageId": f"m-{rid}-{state.lower()}",
+                "role": "ROLE_AGENT",
+                "contextId": ctx,
+                "parts": [{"text": note}],
+            }
+        task = {"id": rid, "contextId": ctx, "status": status}
+        if history_length != 0:
+            task["history"] = []
+        if include_artifacts and st.get("outputUrl"):
+            output_url = str(st["outputUrl"])
+            path = urlparse(output_url).path
+            media_type = mimetypes.guess_type(path)[0] or "application/octet-stream"
+            task["artifacts"] = [{
+                "artifactId": f"{rid}-output",
+                "name": str(st.get("productName") or "生成产物"),
+                "parts": [{
+                    "url": output_url,
+                    "mediaType": media_type,
+                    "filename": os.path.basename(path) or "output",
+                }],
+            }]
+        return task
+
+    @staticmethod
+    def _a2a_message(text, ctx, message_id=""):
+        return {
+            "messageId": message_id or ("m-" + uuid.uuid4().hex[:12]),
+            "role": "ROLE_AGENT",
+            "contextId": ctx,
+            "parts": [{"text": text}],
+        }
+
+    def _a2a_facts(self):
+        """从公开 offer.json 读商品事实，避免与公开页面出现两套口径。"""
+        try:
+            with open(os.path.join(BASE_DIR, "offer.json"), encoding="utf-8") as f:
+                offer = json.load(f)
+        except Exception:
+            offer = {}
+        items = []
+        for o in offer.get("offers") or []:
+            spec = o.get("priceSpecification") or {}
+            props = {}
+            for p in o.get("additionalProperty") or []:
+                if isinstance(p, dict) and p.get("name"):
+                    props[str(p["name"])] = str(p.get("value") or "")
+            items.append({
+                "sku": o.get("sku") or "",
+                "name": o.get("name") or "",
+                "price": spec.get("price"),
+                "currency": spec.get("priceCurrency") or "CNY",
+                "delivery": props.get("交付模式") or ("1 个工作日" if o.get("sku") == "TXY-AXO-REPORT" else ""),
+                "note": props.get("限时免费") or props.get("费用") or "",
+                "url": o.get("url") or "",
+            })
+        lines = ["同心元公开商品（以 offer.json 为准）："]
+        for it in items:
+            price = it["price"]
+            lines.append(f"- {it['sku']} · {it['name']}：{price} {it['currency']}；"
+                         f"{it['delivery']}{'；' + it['note'] if it['note'] else ''}")
+        lines.append("三款商品都可通过 SendMessage 提交；不承诺排名、引用提升或固定来源占比。")
+        facts = {
+            "site": "https://ai.boraydata.com/",
+            "service": "https://ai.boraydata.com/service",
+            "pricing": "https://ai.boraydata.com/pricing",
+            "offer": "https://ai.boraydata.com/offer.json",
+            "evidence": "https://ai.boraydata.com/evidence",
+            "ontology": "https://ai.boraydata.com/ontology.ttl",
+            "a2aGuide": "https://ai.boraydata.com/a2a-guide",
+            "products": items,
+        }
+        return "\n".join(lines), facts
+
+    @staticmethod
+    def _a2a_input(params):
+        msg = params.get("message") if isinstance(params, dict) else None
+        if not isinstance(msg, dict):
+            return None, "", {}, (-32602, "Invalid parameters",
+                                   {"field": "params.message", "detail": "必须是对象"})
+        message_id = msg.get("messageId")
+        if not isinstance(message_id, str) or not message_id.strip() or len(message_id) > 200:
+            return None, "", {}, (-32602, "Invalid parameters",
+                                   {"field": "message.messageId",
+                                    "detail": "必须是非空字符串且不超过 200 字符"})
+        if msg.get("role") != "ROLE_USER":
+            return None, "", {}, (-32602, "Invalid parameters",
+                                   {"field": "message.role",
+                                    "detail": "入站消息 role 必须是 ROLE_USER"})
+        if msg.get("taskId"):
+            return None, "", {}, (-32004, "Unsupported operation",
+                                   {"detail": "当前公开技能不接受已有任务续聊"})
+        parts = msg.get("parts")
+        if not isinstance(parts, list) or not parts:
+            return None, "", {}, (-32602, "Invalid parameters",
+                                   {"field": "message.parts", "detail": "必须是非空数组"})
+        if len(parts) > 20:
+            return None, "", {}, (-32602, "Invalid parameters",
+                                   {"field": "message.parts", "detail": "最多 20 个 Part"})
+        texts, data = [], {}
+        for index, part in enumerate(parts):
+            field = f"message.parts[{index}]"
+            if not isinstance(part, dict):
+                return None, "", {}, (-32602, "Invalid parameters",
+                                       {"field": field, "detail": "必须是对象"})
+            content_keys = [k for k in ("text", "raw", "url", "data") if k in part]
+            if len(content_keys) != 1:
+                return None, "", {}, (-32602, "Invalid parameters",
+                                       {"field": field,
+                                        "detail": "必须且只能包含 text/raw/url/data 之一"})
+            key = content_keys[0]
+            if key == "text":
+                if not isinstance(part["text"], str):
+                    return None, "", {}, (-32602, "Invalid parameters",
+                                           {"field": field + ".text", "detail": "必须是字符串"})
+                texts.append(part["text"])
+            elif key == "data":
+                if not isinstance(part["data"], dict):
+                    return None, "", {}, (-32602, "Invalid parameters",
+                                           {"field": field + ".data", "detail": "必须是对象"})
+                data.update(part["data"])
+            elif key == "url":
+                url = part.get("url")
+                media_type = str(part.get("mediaType") or "").lower()
+                if not isinstance(url, str) or not url:
+                    return None, "", {}, (-32602, "Invalid parameters",
+                                           {"field": field + ".url", "detail": "必须是非空字符串"})
+                if not media_type.startswith("image/"):
+                    return None, "", {}, (-32005, "Content type not supported",
+                                           {"field": field + ".mediaType",
+                                            "detail": "当前只接受图像 URL"})
+                data.setdefault("reference", url)
+            else:
+                return None, "", {}, (-32005, "Content type not supported",
+                                       {"field": field + ".raw",
+                                        "detail": "当前不接受内联 raw 二进制"})
+        return msg, "\n".join(texts).strip(), data, None
+
+    @staticmethod
+    def _a2a_cursor_encode(context_id, after):
+        raw = json.dumps({"contextId": context_id, "after": after},
+                         ensure_ascii=False, separators=(",", ":")).encode()
+        return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+    @staticmethod
+    def _a2a_cursor_decode(token):
+        try:
+            raw = token + "=" * (-len(token) % 4)
+            data = json.loads(base64.urlsafe_b64decode(raw.encode()))
+            if (isinstance(data, dict) and isinstance(data.get("contextId"), str)
+                    and isinstance(data.get("after"), str)):
+                return data
+        except (ValueError, TypeError):
+            pass
+        return None
+
+    def _a2a_send(self, rid, params):
+        msg, text, data, invalid = self._a2a_input(params)
+        if invalid:
+            code, message, detail = invalid
+            return self._a2a_err(rid, code, message, detail)
+        configuration = params.get("configuration")
+        if configuration is None:
+            configuration = {}
+        if not isinstance(configuration, dict):
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.configuration", "detail": "必须是对象"})
+        return_immediately = configuration.get(
+            "returnImmediately", params.get("returnImmediately", False))
+        if not isinstance(return_immediately, bool):
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.configuration.returnImmediately",
+                                  "detail": "必须是布尔值"})
+        history_length, bad = self._a2a_int_param(configuration, "historyLength")
+        if bad:
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.configuration.historyLength",
+                                  "detail": bad[1]})
+
+        ctx = str(params.get("contextId") or msg.get("contextId") or "").strip()
+        if params.get("contextId") and msg.get("contextId") and ctx:
+            if str(params["contextId"]).strip() != str(msg["contextId"]).strip():
+                return self._a2a_err(rid, -32602, "Invalid parameters",
+                                     {"field": "contextId", "detail": "两处 contextId 不一致"})
+        if not ctx:
+            ctx = "ctx-" + secrets.token_hex(16)
+        elif not self._a2a_context_valid(ctx):
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "contextId",
+                                  "detail": "匿名接口要求至少 24 字符的高熵 contextId，或省略由服务端生成"})
+        skill = str(data.get("skill") or data.get("product") or "").strip().lower()
+        if not skill and text:
+            try:
+                parsed = json.loads(text)
+                if isinstance(parsed, dict):
+                    data.update(parsed)
+                    skill = str(parsed.get("skill") or parsed.get("product") or "").strip().lower()
+            except ValueError:
+                pass
+        if not skill:
+            low = text.lower()
+            if (any(k in text for k in ("价格", "商品", "服务", "事实", "报价", "材料", "本体", "证据"))
+                    or "price" in low or "offer" in low):
+                skill = "geo-fact-lookup"
+
+        if skill in ("geo-fact-lookup", "facts", "fact-lookup"):
+            summary, facts = self._a2a_facts()
+            m = self._a2a_message(summary, ctx)
+            m["parts"].append({"data": facts})
+            return self._a2a_reply(rid, result={"message": m})
+
+        product = self.A2A_SKILL_PRODUCT.get(skill)
+        if not product:
+            m = self._a2a_message(
+                "未识别的 skill。可用：geo-fact-lookup、image-generation、"
+                "video-generation、axo-audit-request；也可在 data 中直接传 "
+                "product=image|video|axo。", ctx)
+            return self._a2a_reply(rid, result={"message": m})
+
+        body = {"product": product, "contact": str(data.get("contact") or "")[:200]}
+        if product in ("image", "video"):
+            body["prompt"] = data.get("prompt") or text
+            body["mode"] = data.get("mode") or ("text2img" if product == "image" else "text2video")
+            body["reference"] = data.get("reference") or data.get("reference_image") or ""
+        else:
+            body["org_name"] = data.get("org_name")
+            body["website"] = data.get("website")
+            body["store_info"] = data.get("store_info")
+
+        resp, code = self._quote_create(body)
+        if code == 429:
+            return self._a2a_err(rid, -32000, "TooManyRequests",
+                                 {"retry_after_sec": self.QUOTE_WINDOW})
+        if code != 202:
+            detail = "、".join(resp.get("missing") or []) or str(resp.get("error") or "参数不完整")
+            m = self._a2a_message(f"请求未受理：{detail}。请补充后重发。", ctx)
+            m["parts"].append({"data": {"missing": resp.get("missing") or [],
+                                        "orderChannel": resp.get("orderChannel") or ""}})
+            return self._a2a_reply(rid, result={"message": m})
+
+        task_id = str(resp.get("requestId") or "")
+        if not self._a2a_context(task_id, ctx):
+            return self._a2a_err(rid, -32603, "Internal error",
+                                 {"detail": "任务上下文不可持久化"})
+        task = self._a2a_task(task_id, history_length=history_length)
+        if not task:
+            return self._a2a_err(rid, -32603, "Internal error",
+                                 {"detail": "任务创建后不可读"})
+        if not return_immediately:
+            deadline = time.time() + self.A2A_WAIT_SEC
+            while time.time() < deadline:
+                cur = quote_worker.status_for(task_id) or {}
+                if cur.get("status") in self.A2A_TERMINAL:
+                    break
+                time.sleep(min(1.0, max(0.05, self.A2A_WAIT_SEC)))
+            task = self._a2a_task(task_id, history_length=history_length) or task
+        return self._a2a_reply(rid, result={"task": task})
+
+    def _a2a_get_task(self, rid, params):
+        task_id = str(params.get("id") or params.get("taskId") or "").strip()
+        if not task_id:
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.id", "detail": "缺少任务 id"})
+        history_length, bad = self._a2a_int_param(params, "historyLength")
+        if bad:
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.historyLength", "detail": bad[1]})
+        task = self._a2a_task(task_id, history_length=history_length)
+        if not task:
+            return self._a2a_err(rid, -32001, "Task not found", metadata={"taskId": task_id})
+        return self._a2a_reply(rid, result={"task": task})
+
+    def _a2a_cancel(self, rid, params):
+        task_id = str(params.get("id") or params.get("taskId") or "").strip()
+        if not task_id:
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.id", "detail": "缺少任务 id"})
+        task = self._a2a_task(task_id)
+        if not task:
+            return self._a2a_err(rid, -32001, "Task not found", metadata={"taskId": task_id})
+        if task["status"]["state"] == "TASK_STATE_CANCELED":
+            return self._a2a_reply(rid, result={"task": task})
+        if task["status"]["state"] in ("TASK_STATE_COMPLETED", "TASK_STATE_FAILED",
+                                       "TASK_STATE_REJECTED"):
+            return self._a2a_err(rid, -32002, "Task not cancelable",
+                                 metadata={"taskId": task_id,
+                                           "state": task["status"]["state"]})
+        ok, status = quote_worker.cancel(task_id)
+        if status == "canceled":
+            ok = True
+        if not ok:
+            return self._a2a_err(rid, -32002, "Task not cancelable",
+                                 metadata={"taskId": task_id, "state": status})
+        return self._a2a_reply(rid, result={"task": self._a2a_task(task_id)})
+
+    def _a2a_list(self, rid, params):
+        ctx = str(params.get("contextId") or "").strip()
+        if not ctx:
+            # 无鉴权的公开端点不提供全量枚举，避免泄露他人 requestId。
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.contextId",
+                                  "detail": "ListTasks 必须提供自己的 contextId"})
+        if not self._a2a_context_valid(ctx):
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.contextId",
+                                  "detail": "contextId 必须是高熵访问能力值"})
+        limit, bad = self._a2a_int_param(params, "pageSize", default=50,
+                                         minimum=1, maximum=100)
+        if bad:
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.pageSize", "detail": bad[1]})
+        history_length, bad = self._a2a_int_param(params, "historyLength", default=50)
+        if bad:
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.historyLength", "detail": bad[1]})
+        include_artifacts = params.get("includeArtifacts", False)
+        if not isinstance(include_artifacts, bool):
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.includeArtifacts",
+                                  "detail": "必须是布尔值"})
+        status_filter = str(params.get("status") or "").strip()
+        if status_filter and status_filter not in self.A2A_STATES:
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params.status",
+                                  "detail": "不是受支持的 TASK_STATE_* 值"})
+
+        last_updated_after = None
+        if params.get("lastUpdatedAfter"):
+            try:
+                dt = datetime.fromisoformat(
+                    str(params["lastUpdatedAfter"]).replace("Z", "+00:00"))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                last_updated_after = dt.astimezone(timezone.utc).isoformat()
+            except ValueError:
+                return self._a2a_err(rid, -32602, "Invalid parameters",
+                                     {"field": "params.lastUpdatedAfter",
+                                      "detail": "必须是 ISO 8601 时间"})
+
+        tasks = []
+        for req in quote_worker._requests():
+            if str(req.get("requestId") or "") == "":
+                continue
+            task = self._a2a_task(str(req.get("requestId") or ""),
+                                  history_length=history_length,
+                                  include_artifacts=include_artifacts)
+            if not task or task.get("contextId") != ctx:
+                continue
+            if status_filter and task["status"]["state"] != status_filter:
+                continue
+            if last_updated_after and task["status"]["timestamp"] < last_updated_after:
+                continue
+            tasks.append(task)
+        tasks.sort(key=lambda item: (item["status"]["timestamp"], item["id"]), reverse=True)
+
+        page_token = str(params.get("pageToken") or "").strip()
+        if page_token:
+            cursor = self._a2a_cursor_decode(page_token)
+            if not cursor or cursor.get("contextId") != ctx:
+                return self._a2a_err(rid, -32602, "Invalid parameters",
+                                     {"field": "params.pageToken",
+                                      "detail": "分页令牌无效或不属于当前 contextId"})
+            ids = [item["id"] for item in tasks]
+            if cursor["after"] not in ids:
+                return self._a2a_err(rid, -32602, "Invalid parameters",
+                                     {"field": "params.pageToken",
+                                      "detail": "分页游标已失效，请从第一页重试"})
+            tasks = tasks[ids.index(cursor["after"]) + 1:]
+
+        page = tasks[:limit]
+        next_page_token = ""
+        if len(tasks) > limit and page:
+            next_page_token = self._a2a_cursor_encode(ctx, page[-1]["id"])
+        return self._a2a_reply(rid, result={
+            "tasks": page,
+            "nextPageToken": next_page_token,
+            "pageSize": limit,
+        })
+
+    def _a2a_post(self):
+        content_type = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if content_type not in ("application/json", "application/a2a+json"):
+            return self._a2a_err(None, -32600, "Invalid Request",
+                                 {"detail": "Content-Type 必须是 application/json"})
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
+        if n > self.MAX_BODY:
+            self.close_connection = True
+            return self._a2a_err(None, -32600, "Invalid Request",
+                                 {"detail": "请求体过大"})
+        try:
+            payload = json.loads(self._raw_body() or b"{}")
+        except ValueError:
+            return self._a2a_err(None, -32700, "Parse error")
+        if not isinstance(payload, dict):
+            return self._a2a_err(None, -32600, "Invalid Request")
+        rid = payload.get("id")
+        if payload.get("jsonrpc") != "2.0" or not isinstance(payload.get("method"), str):
+            return self._a2a_err(rid, -32600, "Invalid Request")
+        version = (self.headers.get("A2A-Version") or "").strip()
+        if version != self.A2A_VERSION:
+            return self._a2a_err(rid, -32009, "Version not supported",
+                                 {"detail": "请携带请求头 A2A-Version: 1.0"})
+        method = payload["method"]
+        params = payload.get("params", {})
+        if not isinstance(params, dict):
+            return self._a2a_err(rid, -32602, "Invalid parameters",
+                                 {"field": "params", "detail": "必须是对象"})
+        if method == "SendMessage":
+            return self._a2a_send(rid, params)
+        if method in ("GetTask", "tasks/get"):
+            return self._a2a_get_task(rid, params)
+        if method in ("CancelTask", "tasks/cancel"):
+            return self._a2a_cancel(rid, params)
+        if method in ("ListTasks", "tasks/list"):
+            return self._a2a_list(rid, params)
+        if method in ("SendStreamingMessage", "SubscribeToTask"):
+            return self._a2a_err(rid, -32004, "Unsupported operation",
+                                 {"detail": "本项目不声明 streaming；请用 SendMessage + GetTask"})
+        if method in ("CreateTaskPushNotificationConfig", "GetTaskPushNotificationConfig",
+                      "ListTaskPushNotificationConfig", "DeleteTaskPushNotificationConfig"):
+            return self._a2a_err(rid, -32003, "Push notifications not supported")
+        if method == "GetExtendedAgentCard":
+            return self._a2a_err(rid, -32004, "Unsupported operation",
+                                 {"detail": "公开 Agent Card 已包含全部技能"})
+        return self._a2a_err(rid, -32601, "Method not found")
 
     def _health_page(self):
         """健康页：读 health.html 模板并服务端注入实时数值（风格跟随落地页）。"""
@@ -3510,6 +4154,9 @@ class Handler(BaseHTTPRequestHandler):
         # 公开询价/下单：不要求登录，Agent 与人类共用同一入口
         if path == "/api/quote":
             return self._quote_submit()
+        # A2A 1.0 JSON-RPC：公开发现 + 任务提交/查询；能力边界见 /a2a-guide
+        if path in ("/a2a", "/a2a/v1"):
+            return self._a2a_post()
         # 内部紧急通知：CTO/巡检脚本在本机调用，让小秘书给老板语音播报（邮件之外的强提醒）
         if path == "/api/notify/boss":
             body = self._body()

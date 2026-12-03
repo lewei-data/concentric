@@ -23,9 +23,10 @@ import factory
 import media_jobs
 from opc_paths import BASE_DIR
 
-QUEUE = os.path.join(BASE_DIR, "workspace", "quote-requests.jsonl")
-STATUS = os.path.join(BASE_DIR, "workspace", "quote-status.json")
-ASSETS = os.path.join(BASE_DIR, "workspace", "quote-assets")
+WORKSPACE = os.environ.get("OPC_QUOTE_WORKSPACE", os.path.join(BASE_DIR, "workspace"))
+QUEUE = os.path.join(WORKSPACE, "quote-requests.jsonl")
+STATUS = os.path.join(WORKSPACE, "quote-status.json")
+ASSETS = os.path.join(WORKSPACE, "quote-assets")
 PUBLIC_BASE = os.environ.get("OPC_GEO_PUBLIC_BASE",
                              "https://ai.boraydata.com").rstrip("/")
 ENABLED = os.environ.get("OPC_QUOTE_WORKER", "1").lower() not in ("0", "false", "no")
@@ -33,6 +34,7 @@ MAX_REF_BYTES = 20 * 1024 * 1024
 IMAGE_TIMEOUT = 30 * 60
 VIDEO_TIMEOUT = 60 * 60
 STATUS_LOCK = threading.Lock()
+QUEUE_LOCK = threading.Lock()
 STOP = threading.Event()
 THREAD = None
 KERNEL = None
@@ -92,6 +94,35 @@ def _update(rid, **kw):
     return cur
 
 
+def append_request(record):
+    """原子追加一条下单记录，避免并发 POST 把 JSONL 行写花。"""
+    os.makedirs(WORKSPACE, exist_ok=True)
+    line = json.dumps(record, ensure_ascii=False) + "\n"
+    with QUEUE_LOCK:
+        with open(QUEUE, "a", encoding="utf-8") as f:
+            f.write(line)
+
+
+def _public_note(status, current):
+    """公开状态只回固定文案，不把异常类型、作业号或内部路径带出去。"""
+    fixed = {
+        "queued": "已受理，等待处理",
+        "rejected": "内容不符合公开生成规则，未进入生成队列",
+        "failed": "处理失败，请稍后重试或联系管理员并提供 requestId",
+        "canceled": "调用方已取消",
+        "manual": "AXO 审计报告需人工跟进，1 个工作日内按提交联系方式交付",
+        "done": "生成完成，可下载",
+    }
+    if status in fixed:
+        return fixed[status]
+    if status == "running":
+        current = str(current or "").strip()
+        if current in ("已受理，等待生成", "已进入生成队列"):
+            return current
+        return "生成中"
+    return "处理中"
+
+
 def status_for(rid):
     """公开状态视图：不返回作业 ID、绝对路径或内部错误。"""
     rid = str(rid or "").strip()
@@ -106,6 +137,7 @@ def status_for(rid):
         "video": ("在线视频生成", "异步队列，通常 1–2 个工作日"),
         "axo": ("AXO 审计报告", "1 个工作日"),
     }.get(product, (product, ""))
+    note = _public_note(status, st.get("note"))
     out = {
         "ok": True,
         "requestId": rid,
@@ -115,16 +147,61 @@ def status_for(rid):
         "progress": int(st.get("progress") or 0),
         "deliveryLeadTime": meta[1],
         "outputUrl": st.get("outputUrl") or "",
-        "note": st.get("note") or "",
+        "note": note,
         "updatedAt": st.get("updatedAt") or "",
     }
     if status == "failed":
-        out["error"] = "生成失败，请稍后重试或联系管理员并提供 requestId"
+        out["error"] = note
     elif status == "rejected":
-        out["error"] = "内容不符合公开生成规则，未进入生成队列"
-    elif status == "manual":
-        out["note"] = "AXO 审计报告需人工跟进，1 个工作日内按提交联系方式交付"
+        out["error"] = note
     return out
+
+
+def cancel(rid):
+    """调用方取消：仅在作业尚未提交到生成端时可取消，已提交的生成无法中断。
+
+    返回 (ok, status)：ok=False 时 status 为当前终态或 "running"。
+    """
+    rid = str(rid or "").strip()
+    if not next((r for r in _requests() if r.get("requestId") == rid), None):
+        return False, ""
+    with STATUS_LOCK:
+        data = _read_status()
+        cur = data.get(rid) if isinstance(data.get(rid), dict) else {}
+        status = str(cur.get("status") or "queued")
+        if status in ("done", "failed", "rejected", "manual"):
+            return False, status
+        if status == "canceled":
+            return True, "canceled"
+        if cur.get("jobId") or cur.get("submitting"):
+            return False, "running"
+        cur.update(status="canceled", progress=0, note="调用方已取消",
+                   updatedAt=time.strftime("%Y-%m-%dT%H:%M:%S%z"))
+        cur["requestId"] = rid
+        data[rid] = cur
+        _write_status(data)
+        return True, "canceled"
+
+
+def _claim_for_submit(rid, channel):
+    """在调用生成端前原子占位；取消与提交只能有一个赢得状态转换。"""
+    with STATUS_LOCK:
+        data = _read_status()
+        cur = data.get(rid) if isinstance(data.get(rid), dict) else {}
+        status = str(cur.get("status") or "queued")
+        if status == "canceled":
+            return False
+        if cur.get("jobId"):
+            return True
+        if cur.get("submitting"):
+            return False
+        cur.update(status="running", progress=0, channel=channel, submitting=True,
+                   note="已受理，等待生成",
+                   updatedAt=time.strftime("%Y-%m-%dT%H:%M:%S%z"))
+        cur["requestId"] = rid
+        data[rid] = cur
+        _write_status(data)
+        return True
 
 
 def asset_file(rel):
@@ -136,7 +213,7 @@ def asset_file(rel):
     if len(parts) != 2:
         return None
     rid, name = parts
-    if not re.fullmatch(r"Q\d{14}-[0-9a-f]{12}", rid):
+    if not re.fullmatch(r"Q\d{14}-[0-9a-f]{12,32}", rid):
         return None
     if os.path.basename(name) != name or name.startswith("."):
         return None
@@ -213,6 +290,8 @@ def _process(req):
     product = str(req.get("product") or "")
     payload = req.get("payload") if isinstance(req.get("payload"), dict) else {}
     prompt = str(payload.get("prompt") or "").strip()
+    if (_read_status().get(rid) or {}).get("status") == "canceled":
+        return
     if any(word.lower() in prompt.lower() for word in _blocklist()):
         _update(rid, status="rejected", progress=0)
         return
@@ -233,7 +312,8 @@ def _process(req):
     cur = _read_status().get(rid) or {}
     job_id = str(cur.get("jobId") or "")
     if not job_id:
-        _update(rid, status="running", progress=0, channel=channel, note="已受理，等待生成")
+        if not _claim_for_submit(rid, channel):
+            return
         params = {}
         sec = 0.0
         if kind == "video":
@@ -246,14 +326,16 @@ def _process(req):
             res = factory.toolbox_run(KERNEL, kind, [channel], prompt=prompt,
                                       sec=sec, frame=frame, params=params)
         except Exception as e:  # noqa: BLE001
-            _update(rid, status="failed", progress=0, note=f"提交失败：{type(e).__name__}")
+            _update(rid, status="failed", progress=0, submitting=False,
+                    note=f"提交失败：{type(e).__name__}")
             return
         jobs = res.get("jobs") or []
         job_id = str((jobs[0] or {}).get("id") or "") if jobs else ""
         if not job_id:
-            _update(rid, status="failed", progress=0, note="生成端未返回作业号")
+            _update(rid, status="failed", progress=0, submitting=False,
+                    note="生成端未返回作业号")
             return
-        _update(rid, status="running", progress=0, channel=channel,
+        _update(rid, status="running", progress=0, channel=channel, submitting=False,
                 jobId=job_id, note="已进入生成队列")
     mgr = factory._media(KERNEL)
     deadline = time.time() + (VIDEO_TIMEOUT if kind == "video" else IMAGE_TIMEOUT)
@@ -299,7 +381,7 @@ def _run():
             for req in requests:
                 rid = str(req.get("requestId") or "")
                 cur = status.get(rid) or {}
-                if cur.get("status") in ("done", "failed", "rejected", "manual"):
+                if cur.get("status") in ("done", "failed", "rejected", "manual", "canceled"):
                     continue
                 if req.get("product") == "axo":
                     _update(rid, status="manual", progress=0,

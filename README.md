@@ -1,9 +1,9 @@
-# 同心圆（Concentric）· OPC 一人公司 AI 员工工作台
+# 同心元 · A2A 服务体系｜OPC 一人公司 AI 员工工作台
 
 18 名 AI 员工组成的「一人公司」（不含老板本人；名册共 19 条 = 老板 1 + AI 员工 18），用真实大模型跑内容生产流水线：选题 → 文案 → 分镜/样片 → 审核 → 审批 → 发布。
 业务配置（项目、员工、阶段、高危工具）与人读产物仍来自 Obsidian Markdown；过程数据（事件、trace、统一消息、token 用量）改落 SQLite `prototype/opc.db`（`OPC_DB=1`，`PROCESS-DATA-DB-PLAN.md`）。
 
-对外公开面是「同心圆 · B2A 业务服务」GEO 站点：公开落地页、7 张证据页、检索基础设施（`robots.txt` / `llms.txt` / `sitemap.xml`）、站点本体与 SHACL 校验、Offer 与追加式复检记录；由新版「GEO 配置」后台维护并一键部署到 208 静态承载目录。方法口径来自 `终端画像与GEO` 系列文档，见 [GEO / B2A 业务线](#geo--b2a-业务线)。
+对外公开面是「同心元 · A2A 服务体系」：公开落地页、8 张证据页、检索基础设施（`robots.txt` / `llms.txt` / `sitemap.xml`）、站点本体与 SHACL 校验、Offer 与追加式复检记录，以及 A2A 1.0 的 Agent Card 与 JSON-RPC 端点；由新版「GEO 配置」后台维护并一键部署到 208 静态承载目录。方法口径来自 `终端画像与GEO` 系列文档，见 [GEO / A2A 服务体系](#geo--a2a-服务体系)。
 
 ## 功能概览
 
@@ -18,20 +18,22 @@
 - **样片渲染**：MCP-TTS 合成旁白 → OpenMontage(Remotion) 出片 → 画面验收门，竖屏 1080×1920 @30fps。
 - **内部邮件**：SMTP 发信 + 邮件审计（仅在配置了邮箱凭据文件时启用）。
 - **知识库导出**：`vault_export.py` 把公司配置与运行时动态导出为 Markdown 页面。
-- **GEO / B2A 公开站点**：`/` 为「同心圆 · B2A 业务服务」落地页（免登录），配套 7 张证据页：证据索引 / 审计方法 / 常见问题 / 审计样本 / 交付样本 / 服务范围 / 计价口径。
+- **GEO / A2A 公开站点**：`/` 为「同心元 · A2A 服务体系」落地页（免登录），配套 8 张证据页：证据索引 / 审计方法 / 常见问题 / 审计样本 / 交付样本 / 服务范围 / 计价口径 / A2A 接入。
 - **agent 检索基础设施**：`robots.txt` 按用途三分（检索型 / 用户触发型 / 训练型）、`llms.txt` 提供 agent 可读目录、`sitemap.xml` 只列公开内容页、`ontology.ttl` + `ontology-shacl.ttl` 承载身份 / 供给 / 证据三层本体与零错误校验。
 - **AUDIT-8 审计口径**：L0–L6 七维加权 + L7 可交易性门禁；对外只报八维总分，不并列两个分数；配套 `offer.json`（三款商品 AggregateOffer）与 `audit-log.txt`（追加式复检记录）。
 - **三款可售商品**：在线文生图 / 图生图（免费、异步排队）、在线视频生成（免费、异步排队）、AXO 审计报告（99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付；需单位名称、网站、公开门店信息）。
 - **公开下单入口**：`/quote` 人类表单与 `POST /api/quote` Agent 入口共用，免登录；成功返回 202 与 `requestId`，请求落 `prototype/workspace/quote-requests.jsonl`（已 gitignore）。
 - **自动生成 worker**：`quote_worker.py` 常驻消费队列；图像走 `comfyui_157`（Qwen-Image），视频走 `comfyui_video`/`wan21`；单并发、参考图 SSRF 防护、`OPC_QUOTE_BLOCKLIST` 内容拦截；状态 `GET /api/quote/status`，产物 `/quote-assets/<requestId>/...`。AXO 报告状态为 `manual`，仍走人工/半自动。
+- **A2A 对外服务**：`/.well-known/agent-card.json` 声明 A2A 1.0 与四项技能（`geo-fact-lookup` / `image-generation` / `video-generation` / `axo-audit-request`）；`POST /a2a/v1` 提供 JSON-RPC 2.0 的 `SendMessage` / `GetTask` / `ListTasks` / `CancelTask`。事实查询同步返回 `message`，生成与审计返回 `task`；任务复用 `/api/quote` 的队列、限流与产物，不另造一套状态。不声明 streaming / pushNotifications / extendedAgentCard。
 - **GEO 配置后台**：`/app/geo`（老板菜单）查看公开文件、编辑白名单文件、校验后一键部署；保存留备份，部署走 SSH 到 `192.168.21.208:/var/www/tongxinyuan` 并做 nginx 与公网 GET 校验。
 
 ## 目录结构
 
 ```
 opc-workbench/
-├── opc.sh                  # 后台管理脚本：start/stop/restart/status/logs/verify/reload/patrol/vault
+├── opc.sh                  # 后台管理脚本：start/stop/restart/status/logs/verify/a2a-verify/reload/patrol/vault
 ├── vault_export.py         # 公司配置 + 运行时动态 → Obsidian Markdown
+├── deploy/nginx/           # 生产 nginx 片段：Agent Card alias 与 A2A JSON-RPC 反代
 ├── web/                    # 新版前端（React 18 + Refine v4 + Vite，构建产物 dist 托管在 /app）
 ├── mcp/                    # OPC MCP 服务端（opc_mcp，9104 业务 + 9105 分片上传）
 ├── mcp-bridge/             # MCP stdio → Streamable HTTP 网关（9100 邮件 / 9101 TTS / 9102 ASR / 9104 OPC）
@@ -41,21 +43,23 @@ opc-workbench/
 ├── media-engine/           # 常驻媒体引擎（TTS/ASR/视频，192.168.21.206:9200）
 └── prototype/                # 旧版前端与服务端（旧界面仍保留，回滚用）
     ├── server.py           # 服务端主程序（标准库 HTTP + SSE + Hermes 适配层）
-    ├── verify.py           # 端到端验收（零依赖）
+    ├── verify.py           # 业务端到端验收（零依赖）
+    ├── a2a_verify.py       # A2A 1.0 隔离回归（自动拉起临时服务）
     ├── deliverables.py     # 交付物落盘（Markdown / 封面 / 分镜帧）
     ├── om_render.py        # 真实样片渲染（MCP-TTS + Remotion + 验收门）
     ├── illustration.py     # 分镜 → 透明底 SVG 插图资产
-    ├── landing.html        # 公开落地页（B2A 业务服务，根路径 `/`）
+    ├── landing.html        # 公开落地页（A2A 服务体系，根路径 `/`）
     ├── robots.txt          # 爬虫策略：按用途三分
     ├── llms.txt            # agent 可读目录
     ├── sitemap.xml         # 只列公开可引用内容页
     ├── ontology.ttl        # 站点本体（身份 / 供给 / 证据三层 + AUDIT-8）
     ├── ontology-shacl.ttl  # SHACL 校验图形
     ├── offer.json          # 三款商品 AggregateOffer（价格 / 交期 / 下单 / 交付 / 验收）
+    ├── agent-card.json     # A2A 1.0 Agent Card（发现文件，部署到 208 的 /.well-known/）
     ├── audit-log.txt       # 追加式复检记录
     ├── quote.html          # 公开下单页（人类表单 + Agent 提交说明）
     ├── quote_worker.py     # 公开下单 worker：自动出图/出片、状态与公开产物
-    ├── evidence/           # 7 张公开证据页（部署到 208 静态目录）
+    ├── evidence/           # 8 张公开证据页（部署到 208 静态目录）
     ├── geo_config.py       # GEO 配置读取 / 校验 / 备份 / 部署
     ├── workspace/          # 部署状态、配置审计、备份、询价队列与产物（后两者不入库）
     ├── index.html          # 工作台控制台
@@ -85,7 +89,8 @@ chmod +x opc.sh
 ./opc.sh start        # 默认 0.0.0.0:8848
 ./opc.sh status       # 状态 + /api/health
 ./opc.sh logs         # 跟踪日志
-./opc.sh verify       # 端到端验收，预期 RESULT: ALL PASS
+./opc.sh a2a-verify   # A2A 隔离回归，预期 A2A RESULT: ALL PASS
+./opc.sh verify       # A2A 回归 + 业务端到端验收
 ./opc.sh vault        # 导出 Markdown 到 /opt/sefs/obsidian
 ```
 
@@ -113,20 +118,22 @@ chmod +x opc.sh
 
 | 路径 | 说明 |
 | --- | --- |
-| `/` | **「同心圆 · B2A 业务服务」公开落地页**（`prototype/landing.html`，免登录）：三层业务体系、AUDIT-8 八维口径、审计四铁律与验收边界；设 `OPC_HOME_LEGACY=1` 并重启可回退为旧版控制台 |
+| `/` | **「同心元 · A2A 服务体系」公开落地页**（`prototype/landing.html`，免登录）：A2A 发现与任务入口、四项技能、三层业务体系、AUDIT-8 八维口径、审计四铁律与验收边界；设 `OPC_HOME_LEGACY=1` 并重启可回退为旧版控制台 |
 | `/legacy`、`/index.html`、`/app/legacy` | 旧版工作台控制台（需登录）；新版顶栏「旧版控制台」与 `/app/legacy` 都指向 `/legacy`，旧版右上角「新版界面 →」回 `/app` |
 | `/app` | 新版界面（React + Refine，页面公开、数据接口需登录）：总览 / 热点 / 素材 / 加工厂 / 成品仓库 / 知识库 / 消息中心 / 运维监控 / Office 3D / Meeting 3D；老板菜单另有组织配置、模型管理、GEO 配置；SPA 深链回退 `web/dist/index.html` |
 | `/app/inspiration` | 创意灵感（CCO 视角）：热点分析 / 视频分析 / 蒸馏启发三类线索，可筛选、搜索、展开要点、跳原文 |
 | `/app/ops` | 运维监控（CTO 视角）：系统运行、任务执行、视频生成链路、异常告警与恢复运行动作 |
 | `/app/geo` | GEO 配置（仅老板、仅存量公司空间）：公开文件清单与身份字段、编辑白名单文件、一键部署与校验结果 |
 | `/robots.txt`、`/llms.txt`、`/sitemap.xml` | 公开只读检索基础设施，在登录拦截之前放行；`sitemap` 只列公开内容页，不含 `/app` 与 `/api/health` |
+| `/.well-known/agent-card.json`、`/.well-known/agent.json` | A2A 1.0 Agent Card（公开发现文件）；208 nginx 直接 alias 静态文件，不走应用登录 |
+| `/a2a/v1` | POST，公开：A2A JSON-RPC 2.0；需 `A2A-Version: 1.0`；支持 `SendMessage` / `GetTask` / `ListTasks` / `CancelTask` |
 | `/ontology.ttl`、`/ontology-shacl.ttl` | 站点本体与 SHACL 校验图形，`text/turtle` 公开可读 |
 | `/audit-log.txt`、`/offer.json` | 追加式复检记录；三款商品 AggregateOffer（SKU、价格、交期、下单入口、交付物与验收判据） |
 | `/quote` | 公开下单页（免登录）：三款商品表单、价格与交期说明、Agent `curl` 示例；应用直接下发，不依赖 208 静态目录 |
 | `/api/quote` | POST，公开免登录：`{"product":"image\|video\|axo",...}`；AXO 需 `org_name`、`website`、`store_info`；成功 202 + `requestId`，缺字段 400，限流 429 |
 | `/api/quote/status?id=<requestId>` | GET，公开：`queued / running / done / failed / rejected / manual` + `progress` + `outputUrl`；不返回作业 ID、绝对路径或内部错误 |
 | `/quote-assets/<requestId>/<file>` | GET，公开只读产物：worker 生成的 PNG/MP4；路径限定在该请求目录下，防穿越 |
-| `/evidence`、`/method`、`/faq`、`/audit-sample`、`/delivery-sample`、`/service`、`/pricing` | 7 张公开证据页，由 208 nginx 静态承载，经 GEO 后台部署后生效；本地应用不提供这些扩展名省略路由 |
+| `/evidence`、`/method`、`/faq`、`/audit-sample`、`/delivery-sample`、`/service`、`/pricing`、`/a2a-guide` | 8 张公开证据页，由 208 nginx 静态承载，经 GEO 后台部署后生效；本地应用不提供这些扩展名省略路由 |
 | `/app/assets/...` | 新版前端静态资源（带内容哈希，长缓存）；`web/` 下 `npm run build` 产物由服务端托管 |
 | `/login` | 旧版登录页；未带 `next` 时默认回跳 `/app`，带 `next=/legacy` 等则回原页面 |
 | `/office3d`、`/meeting3d` | 3D 办公区 / 会议室（需登录）；`?embed=1` 为新版 iframe 内嵌模式，隐藏重复 HUD 并通过 `postMessage` 通知父页就绪、跳转与会话过期 |
@@ -164,9 +171,19 @@ chmod +x opc.sh
 - **及时处理 / 恢复运行**：页面提供「一键恢复运行」（`patrol`：清陈旧 trace → 待审批则停止派单 → 有任务在跑则等待 → 否则派单全员复工）、「热加载配置」（`reload_config`，校验失败保留旧值），以及待审审批单的直接批准/驳回；统一走 `POST /api/ops/recover`，仅老板可用并有二次确认。重启主服务或媒体引擎仍需运维执行 `opc.sh restart` / `systemctl restart`，前端不直接重启进程。
 - 两页都订阅 `/api/events` 增量刷新，另有 15s / 60s 兜底轮询；数据全部来自真实接口与文件，不造样例数据。
 
-## GEO / B2A 业务线
+## GEO / A2A 服务体系
 
-公开站点与工作台同仓：方法论来自 `终端画像与GEO` 系列（源目录 `/mnt/sefs/conring/终端画像与GEO`，不在本仓库跟踪）。仓库内 `docs/terminal-profile-geo` 是指向该目录的本机软链，已列入 `.gitignore`；下方相对链接在本机可用，其他克隆需自行建同名软链。代码、公开文件与部署状态在本仓库维护。同一套机制分三种用途：对外面向第三方模型（GEO / B2A）、对内面向自己的 agent（个人知识库）、以及把机制产品化对外交付。
+公开站点与工作台同仓：方法论来自 `终端画像与GEO` 系列（源目录 `/mnt/sefs/conring/终端画像与GEO`，不在本仓库跟踪）。仓库内 `docs/terminal-profile-geo` 是指向该目录的本机软链，已列入 `.gitignore`；下方相对链接在本机可用，其他克隆需自行建同名软链。代码、公开文件与部署状态在本仓库维护。当前对外主入口统一为 A2A 服务体系，GEO 负责发现与事实底座，A2A 负责 agent 发现、任务提交、状态跟踪和产物交付；历史方法论文档名中的 B2A 仅作为研究来源保留。
+
+### A2A 服务体系
+
+- **发现**：`/.well-known/agent-card.json` 声明 Agent Card `1.0.0`、唯一 `JSONRPC` 接口与 `protocolVersion=1.0`，并提供 `/.well-known/agent.json`、`/agent-card.json` 两个兼容别名。
+- **协议**：`POST /a2a/v1` 使用 JSON-RPC 2.0，必须携带 `A2A-Version: 1.0`；支持 `SendMessage`、`GetTask`、`ListTasks`、`CancelTask`。
+- **技能**：`geo-fact-lookup` 同步返回公开事实；`image-generation`、`video-generation`、`axo-audit-request` 复用公开下单队列，返回任务 ID 供轮询。
+- **阻塞语义**：`SendMessage` 默认阻塞等待，服务端由 `OPC_A2A_WAIT_SEC` 限制为 120 秒；到期未完成时返回当前非终态任务，客户端继续调用 `GetTask`。需要立即返回时可传 `params.configuration.returnImmediately=true`。
+- **分页与历史**：`GetTask` 支持 `historyLength`；`ListTasks` 默认 50 条、最大 100 条，响应回传 `pageSize` 与 `nextPageToken`，并支持 `status`、`lastUpdatedAfter`、`includeArtifacts`。
+- **匿名能力边界**：端点公开免登录，不建立用户身份。高熵 `requestId` 与 `contextId` 是访问能力值，必须自行安全保存；`contextId` 只用于归组和隔离任务，不能当作账号凭据。
+- **与 MCP 分工**：A2A 只暴露公开事实与公开任务，MCP 才承载内部工具、知识库、文件和工作台写操作。
 
 ### 三层业务体系与 AUDIT-8
 
@@ -183,21 +200,24 @@ chmod +x opc.sh
 | `prototype/landing.html` | 落地页（`/`），三层业务体系、AUDIT-8、四铁律、验收边界；本地应用直接下发，不上传 208 |
 | `prototype/robots.txt` | 爬虫策略按用途三分：检索 / 索引型必须放行，用户触发型通常放行，训练型是商业 / 法务选择（当前放行） |
 | `prototype/llms.txt` | agent 可读目录：核心页面、可读资源、不作为引用来源、不适用场景 |
-| `prototype/sitemap.xml` | 只列公开可引用内容页（9 个 URL，含 `/quote`），不含 `/app` 与 `/api/health` |
+| `prototype/sitemap.xml` | 只列公开可引用内容页（10 个 URL，含 `/quote` 与 `/a2a-guide`），不含 `/app` 与 `/api/health` |
 | `prototype/ontology.ttl` | 站点本体：身份 / 供给 / 证据三层实体 + AUDIT-8 八个维度 |
 | `prototype/ontology-shacl.ttl` | SHACL 校验图形：名称唯一语言、URL 必填、`sameAs` 约束等 |
 | `prototype/offer.json` | 三款商品 AggregateOffer：TXY-IMAGE / TXY-VIDEO / TXY-AXO-REPORT；价格、交期、`/quote` 下单入口、SKU 级交付物与验收判据 |
+| `prototype/agent-card.json` | A2A 1.0 Agent Card：JSONRPC 1.0 接口、四项技能、能力开关；部署到 208 的 `.well-known/` |
 | `prototype/quote.html` | 公开下单页（`/quote`）：三款商品表单、价格与交期、Agent `curl` 示例；应用直接下发 |
 | `prototype/audit-log.txt` | 追加式复检记录，每条含对照组、覆盖计数、退出码与结论 |
-| `prototype/evidence/*.html` | 7 张证据页：证据索引 / 审计方法 / 常见问题 / 审计样本 / 交付样本 / 服务范围 / 计价口径 |
+| `prototype/evidence/*.html` | 8 张证据页：证据索引 / 审计方法 / 常见问题 / 审计样本 / 交付样本 / 服务范围 / 计价口径 / A2A 接入 |
 
 ### 部署与校验
 
 `prototype/geo_config.py` 只被老板 API 调用，按白名单读写与部署，不提供公开写入口：
 
 - **保存**：先校验（≤500KB、无空字节、公开正文不含 `/opt/sefs`、`/home/boray`、`192.168.` 等内部基础设施串；sitemap 禁 DTD/实体；HTML 必须含可解析 JSON-LD；`llms.txt` 必须含站点根 URL），再备份到 `prototype/workspace/geo-backups/`、原子替换，并追加 `geo-config-audit.jsonl`。
-- **部署**：打包白名单文件 → SSH 到 `boray@192.168.21.208:/var/www/tongxinyuan` → `sudo tar` 解包并修正权限 → `nginx -t` → 公网 GET 校验 12 个端点 → 结果写 `prototype/workspace/geo-deploy-state.json`；不 reload nginx。
+- **部署**：打包白名单文件 → SSH 到 `boray@192.168.21.208:/var/www/tongxinyuan` → `sudo tar` 解包并修正权限 → `nginx -t` → 公网 GET 校验 16 个端点 → 对 `/a2a/v1` 发一条不创建任务的 `GetTask` POST 探测（预期 `-32001 / TASK_NOT_FOUND`）→ 结果写 `prototype/workspace/geo-deploy-state.json`。日常文件部署不 reload nginx。
+- **A2A 路由安装**：首次上线或 nginx 拓扑变化时，把 `deploy/nginx/a2a-location.conf` 安装为受管 snippet，并在 `ai.boraydata.com` 的 HTTPS `server` 块内 `include`；随后执行 `nginx -t` 并 reload 一次。该片段包含 Agent Card 静态 alias、`/a2a-guide`、`/a2a/v1` 反代与 300 秒读超时。
 - **可覆盖环境变量**：`OPC_GEO_PUBLIC_BASE`、`OPC_GEO_DEPLOY_HOST`、`OPC_GEO_DEPLOY_DIR`、`OPC_GEO_SSH_KEY`。
+- **A2A / worker 环境变量**：`OPC_A2A_WAIT_SEC`（默认 120）、`OPC_A2A_CONTEXT_TTL`（默认 30 天）、`OPC_A2A_CONTEXT_MAX`（默认 20000）、`OPC_QUOTE_WORKSPACE`（隔离队列与状态目录）、`OPC_QUOTE_LIMIT` / `OPC_QUOTE_WINDOW`（默认 10 次 / 3600 秒）。
 
 ### 方法论文档
 
@@ -236,11 +256,15 @@ chmod +x opc.sh
 - 账号密码只存放在 Obsidian 凭据文件，仓库内不含任何明文凭据。
 - 非回环地址对外提供服务时，建议启用 Basic 鉴权：`OPC_BASIC_USER=... OPC_BASIC_PASS=... ./opc.sh start`。
 - GEO 配置与部署仅老板、仅存量公司空间可用；只认白名单文件，白名单外路径不可写、不可传；公开正文保存前拦截内部基础设施串。
-- `/api/quote` 是公开免登录入口，按来源 IP 限流 10 次/小时；只把商品参数与客户提交的单位/网站/门店/联系方式写入 `prototype/workspace/quote-requests.jsonl`，该文件已 gitignore。
+- `/api/quote` 与 A2A 提交类技能共用公开免登录入口，默认按来源 IP 限流 10 次/小时；只把商品参数与客户提交的单位/网站/门店/联系方式写入 `prototype/workspace/quote-requests.jsonl`，该文件已 gitignore。
+- A2A 不建立账号或用户身份；`requestId` / `contextId` 是高熵访问能力值。日志与公开状态不得返回内部作业号、绝对路径和异常栈。
 - 自动 worker 单并发消费队列；参考图 URL 拒绝回环/私网/链路本地地址（防 SSRF），单图 ≤20MB；可用 `OPC_QUOTE_BLOCKLIST=a,b` 拦截提示词；产物与状态文件同样 gitignore。
 - `logs/`、`__pycache__/`、`*.log`、`*.pid` 已列入 `.gitignore`，运行日志不入库。
 
 ## 验收基线
 
+`prototype/a2a_verify.py` 自动拉起隔离服务，覆盖 Agent Card、版本头、Message/Part 校验、事实查询、默认阻塞与立即返回、`GetTask` 历史上的
+`historyLength`、`ListTasks` 分页/过滤/隔离、幂等取消、产物元数据、错误结构和公开状态脱敏。
+
 `prototype/verify.py` 覆盖：18 名 AI 员工编制（名册 19 条含老板）与三项目分布、SSE 实时事件、选题会与冲突投票、审核、
-审批门闭环、未审批不得发布、人设串味驳回、trace 可回放、知识归档、日报生成、审批耗时统计。
+审批门闭环、未审批不得发布、人设串味驳回、trace 可回放、知识归档、日报生成、审批耗时统计。`./opc.sh verify` 会先跑 A2A 隔离回归，通过后再跑业务端到端验收。

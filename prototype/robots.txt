@@ -1,4 +1,4 @@
-# 同心元 · AI 知识库 / robots.txt
+# 同心元 · A2A 服务体系 / robots.txt
 # 口径：按「用途」三分，不按厂商一刀切。
 # 政策来源：终端画像与GEO 调研系列（B2A 落地方案 §3.1①、GEO 本体化服务汇总 §1.2）。
 # 注意：只写有厂商文档的 UA；不写查无出处的自定义 UA（如 DoubaoSpider / KimiBot）。
@@ -53,6 +53,9 @@ Allow: /
 # ---------- 4. 默认 ----------
 User-agent: *
 Allow: /
+# A2A 发现文件与 JSON-RPC 端点：允许 agent 探测与调用（端点不是内容抓取目标）
+Allow: /.well-known/
+Allow: /a2a/
 
 Disallow: /private/
 Disallow: /api/chat/
