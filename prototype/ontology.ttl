@@ -38,9 +38,9 @@ ex:Site_public a schema:WebSite ;
     schema:publisher ex:Org_tongxinyuan .
 
 # ---------- 供给层 Offering ----------
-ex:Service_b2a a schema:Service ;
-    schema:name "B2A 业务服务"@zh ;
-    schema:serviceType "Business-to-Agent 业务服务体系"@zh ;
+ex:Service_a2a a schema:Service ;
+    schema:name "A2A 服务体系"@zh ;
+    schema:serviceType "Agent-to-Agent 公开服务与任务体系"@zh ;
     schema:description "三层业务体系：身份层解决可被发现，供给层解决可下单可履约，证据层解决结论可验证。"@zh ;
     schema:provider ex:Org_tongxinyuan ;
     schema:offers <https://ai.boraydata.com/offer.json> ;
@@ -227,13 +227,13 @@ ex:Evidence a skos:Concept ;
 ex:EvidencePage_publicLanding a schema:WebPage ;
     schema:url <https://ai.boraydata.com/> ;
     schema:name "同心元 · A2A 服务体系"@zh ;
-    schema:about ex:Site_public , ex:Service_b2a ;
+    schema:about ex:Site_public , ex:Service_a2a ;
     schema:citation ex:Evidence_arxiv261015033 .
 
 ex:EvidencePage_service a schema:WebPage ;
     schema:url <https://ai.boraydata.com/service> ;
     schema:name "服务范围与可售商品"@zh ;
-    schema:about ex:Service_b2a , ex:Service_image , ex:Service_video , ex:Service_axo ;
+    schema:about ex:Service_a2a , ex:Service_image , ex:Service_video , ex:Service_axo ;
     schema:citation ex:Evidence_arxiv261015033 .
 
 ex:EvidencePage_pricing a schema:WebPage ;
@@ -245,5 +245,5 @@ ex:EvidencePage_pricing a schema:WebPage ;
 ex:EvidencePage_a2a a schema:WebPage ;
     schema:url <https://ai.boraydata.com/a2a-guide> ;
     schema:name "A2A 对外服务"@zh ;
-    schema:about ex:Service_b2a , ex:Capability_a2a ;
+    schema:about ex:Service_a2a , ex:Capability_a2a ;
     schema:citation ex:Evidence_arxiv261015033 .

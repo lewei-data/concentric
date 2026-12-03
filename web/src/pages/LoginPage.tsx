@@ -149,7 +149,7 @@ export function LoginPage() {
             </span>
             <div>
               <div className="login-brand-name">同心元</div>
-              <div className="login-brand-tag">AI 知识库</div>
+              <div className="login-brand-tag">A2A 服务体系</div>
             </div>
           </div>
           <p className="login-sub">登录以进入同心元</p>
@@ -206,7 +206,7 @@ export function LoginPage() {
             </span>
             <div>
               <div className="login-brand-name">注册新用户</div>
-              <div className="login-brand-tag">AI 知识库 · 手机号注册独立空间</div>
+              <div className="login-brand-tag">A2A 服务体系 · 工作台独立空间</div>
             </div>
           </div>
           <label className="field">

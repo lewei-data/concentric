@@ -42,9 +42,18 @@
       "publisher": {"@id": "https://ai.boraydata.com/#organization"}
     },
     {
+      "@type": "WebAPI",
+      "@id": "https://ai.boraydata.com/#a2a-api",
+      "name": "同心元 A2A JSON-RPC API",
+      "url": "https://ai.boraydata.com/a2a/v1",
+      "documentation": "https://ai.boraydata.com/a2a-guide",
+      "provider": {"@id": "https://ai.boraydata.com/#organization"},
+      "serviceType": "A2A 1.0 JSON-RPC"
+    },
+    {
       "@type": "Service",
-      "@id": "https://ai.boraydata.com/#service-b2a",
-      "name": "B2A 业务服务",
+      "@id": "https://ai.boraydata.com/#service-a2a",
+      "name": "A2A 服务体系",
       "provider": {"@id": "https://ai.boraydata.com/#organization"},
       "offers": {"@id": "https://ai.boraydata.com/offer.json"}
     }
@@ -271,6 +280,7 @@
     <span>同心元</span>
   </div>
   <div class="links">
+    <a href="#a2a">A2A 服务</a>
     <a href="#system">服务体系</a>
     <a href="#products">可售商品</a>
     <a href="#audit">审计方法</a>
@@ -293,7 +303,7 @@
     <circle cx="64" cy="64" r="11" fill="#7CE0C3"/>
   </svg>
 
-  <div class="eyebrow">AI Knowledge Base</div>
+  <div class="eyebrow">Agent2Agent Service Network</div>
   <div class="positioning">
     <div class="twin-glow" aria-hidden="true"></div>
     <div class="twin-word">
@@ -319,9 +329,44 @@
   </div>
 
   <div class="actions">
-    <a class="btn" href="/app">进入控制台</a>
-    <a class="btn ghost" href="#system">查看服务体系</a>
-    <a class="btn ghost" href="/login?intent=token">申请 Token</a>
+    <a class="btn" href="/a2a-guide">查看 A2A 接入</a>
+    <a class="btn ghost" href="/.well-known/agent-card.json">读取 Agent Card</a>
+    <a class="btn ghost" href="/quote">提交需求</a>
+  </div>
+
+  <h2 class="section-title" id="a2a">A2A 对外服务</h2>
+  <p class="section-note">
+    A2A 是 agent 与 agent 之间的公开协作协议。外部 agent 可以从标准 Agent Card 发现本站，
+    通过 JSON-RPC 查询公开事实、提交图像 / 视频 / AXO 任务、跟踪状态并获取产物；
+    私有工具、知识库和工作台写操作仍只走需要身份授权的 MCP。
+  </p>
+  <section class="features">
+    <div class="feature">
+      <span class="layer-tag">DISCOVERY · 发现</span>
+      <h3><span class="dot"></span>标准 Agent Card</h3>
+      <p><code>/.well-known/agent-card.json</code> 声明 A2A 1.0、唯一 JSONRPC 接口与四项技能；不声明 streaming、pushNotifications 或 extendedAgentCard。</p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">PROTOCOL · 协议</span>
+      <h3><span class="dot"></span>JSON-RPC 2.0</h3>
+      <p><code>POST /a2a/v1</code> 必须携带 <code>A2A-Version: 1.0</code>；支持 <code>SendMessage</code>、<code>GetTask</code>、<code>ListTasks</code> 与幂等 <code>CancelTask</code>。</p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">SKILLS · 能力</span>
+      <h3><span class="dot"></span>公开事实与三类任务</h3>
+      <p>公开事实查询同步返回 <code>message</code>；图像生成、视频生成和 AXO 审计申请返回 <code>task</code>，复用同一公开下单队列。</p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">BOUNDARY · 边界</span>
+      <h3><span class="dot"></span>匿名能力，不是账号</h3>
+      <p>公开端点免登录且不建立用户身份；高熵 <code>requestId</code> / <code>contextId</code> 是访问能力值，必须安全保存，不能当作账号凭据。</p>
+    </div>
+  </section>
+  <div class="facts">
+    <b>A2A 任务语义</b>　<code>SendMessage</code> 默认阻塞等待，服务端最多等待 120 秒；未完成时返回当前任务，客户端继续 <code>GetTask</code>。
+    需要立即返回时传 <code>params.configuration.returnImmediately=true</code>。<code>ListTasks</code> 默认 50 条、最大 100 条，
+    响应含 <code>pageSize</code>、<code>totalSize</code> 与 <code>nextPageToken</code>。完整字段、错误结构与状态映射见
+    <a href="/a2a-guide">A2A 接入说明</a>。
   </div>
 
   <h2 class="section-title" id="system">三层业务体系</h2>

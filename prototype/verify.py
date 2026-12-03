@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""同心圆端到端验收（零依赖）
+"""同心元 A2A 服务体系 · 工作台业务端到端验收（零依赖）
 
 用法：
     python3 prototype/server.py &

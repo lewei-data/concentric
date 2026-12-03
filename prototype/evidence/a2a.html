@@ -19,7 +19,7 @@
   "url": "https://ai.boraydata.com/a2a-guide",
   "name": "A2A 服务体系 · 技能、调用示例与 MCP 分工",
   "description": "A2A 1.0 的发现地址、四项技能输入输出、端到端调用示例、错误码、任务状态与 MCP 分工边界。",
-  "about": {"@id": "https://ai.boraydata.com/#service-b2a"},
+  "about": {"@id": "https://ai.boraydata.com/#service-a2a"},
   "isPartOf": {"@type": "WebSite", "name": "同心元 · A2A 服务体系", "url": "https://ai.boraydata.com/"},
   "citation": {"@type": "CreativeWork", "name": "A2A Protocol Specification v1.0", "url": "https://a2a-protocol.org/latest/specification/"}
 }
@@ -73,7 +73,7 @@ pre code{background:none;padding:0}
 <tr><td><code>video-generation</code></td><td>在线视频生成：文生视频 / 参考图生成</td><td>异步 <code>task</code></td><td>是</td></tr>
 <tr><td><code>axo-audit-request</code></td><td>AXO 审计报告申请</td><td>人工 <code>task</code></td><td>是（1 个工作日内）</td></tr>
 </table>
-<p class="note">技能输入放在 <code>message.parts[].data</code> 对象里；也可以只发一段 JSON 文本，服务端会尝试解析。缺少必填字段时返回 <code>ROLE_AGENT</code> 的澄清消息，而不是直接失败。也可以用 <code>data.product=image|video|axo</code> 代替 <code>skill</code>。</p>
+<p class="note">A2A 1.0 的 <code>DataPart.data</code> 可承载任意 JSON 值；本服务的技能字段需放在 <code>message.parts[].data</code> 对象里。也可以只发一段 JSON 文本，服务端会尝试解析。缺少必填字段时返回 <code>ROLE_AGENT</code> 的澄清消息，而不是直接失败。也可以用 <code>data.product=image|video|axo</code> 代替 <code>skill</code>。</p>
 
 <h2>3. 技能详情</h2>
 
@@ -119,7 +119,7 @@ pre code{background:none;padding:0}
 <p>返回人工任务：标准价 99.99 元/次，截至 2026-12-31 日限时免费；1 个工作日内交付。状态会停留在 <code>TASK_STATE_WORKING</code> 并附带“需人工跟进”的状态消息；报告交付前不返回生成类产物 URL。</p>
 
 <h2>4. 端到端调用示例</h2>
-<p>所有请求都使用同一端点与请求头；下面的 <code>id</code> 只用于 JSON-RPC 请求关联。</p>
+<p>所有请求都使用同一端点与请求头；下面的 <code>id</code> 只用于 JSON-RPC 请求关联。<code>SendMessage</code> 默认阻塞等待任务进入终态，服务端最多等待 120 秒；到期仍未完成时返回当前非终态任务，客户端应保存任务 ID 并继续调用 <code>GetTask</code>。需要立即返回时，把 <code>returnImmediately</code> 放在 <code>params.configuration</code> 内。</p>
 
 <h3>4.1 查询公开事实</h3>
 <pre><code>curl -s https://ai.boraydata.com/a2a/v1 \
@@ -141,27 +141,28 @@ pre code{background:none;padding:0}
   -H 'Content-Type: application/json' \
   -H 'A2A-Version: 1.0' \
   -d '{"jsonrpc":"2.0","id":2,"method":"SendMessage","params":{
-        "returnImmediately":true,
+        "configuration":{"returnImmediately":true},
         "message":{"messageId":"m-2","role":"ROLE_USER",
                    "parts":[{"data":{"skill":"image-generation",
                                      "prompt":"深蓝色抽象科技背景，16:9"}}]}}}'</code></pre>
 <pre><code>{"jsonrpc":"2.0","id":2,"result":{"task":{
   "id":"Q20261204031426-xxxxxxxxxxxx","contextId":"ctx-...",
-  "status":{"state":"TASK_STATE_SUBMITTED","timestamp":"..."},
+  "status":{"state":"TASK_STATE_SUBMITTED","timestamp":"2026-12-04T03:14:26.000Z"},
   "history":[]}}}</code></pre>
 <pre><code>curl -s https://ai.boraydata.com/a2a/v1 \
   -H 'Content-Type: application/json' \
   -H 'A2A-Version: 1.0' \
   -d '{"jsonrpc":"2.0","id":3,"method":"GetTask","params":{"id":"&lt;requestId&gt;"}}'</code></pre>
-<p>完成时任务形如：</p>
-<pre><code>{"id":"Q...","contextId":"ctx-...",
- "status":{"state":"TASK_STATE_COMPLETED","timestamp":"..."},
+<p><code>GetTask</code> 的 <code>result</code> 直接是 <code>Task</code>，完成时形如：</p>
+<pre><code>{"jsonrpc":"2.0","id":3,"result":{"id":"Q...","contextId":"ctx-...",
+ "status":{"state":"TASK_STATE_COMPLETED","timestamp":"2026-12-04T03:15:02.000Z"},
  "artifacts":[{"artifactId":"Q...-output","name":"在线文生图 / 图生图",
-               "parts":[{"url":"https://ai.boraydata.com/quote-assets/Q.../image.png"}]}]}</code></pre>
+               "parts":[{"url":"https://ai.boraydata.com/quote-assets/Q.../image.png"}]}]}}</code></pre>
+<p class="note">所有 <code>timestamp</code> 均为 UTC 的 ISO 8601 格式，以 <code>Z</code> 结尾并使用毫秒精度；不要依赖本地时区偏移。</p>
 
 <h3>4.3 图生图</h3>
 <pre><code>{"jsonrpc":"2.0","id":4,"method":"SendMessage","params":{
-  "returnImmediately":true,
+  "configuration":{"returnImmediately":true},
   "message":{"messageId":"m-4","role":"ROLE_USER","parts":[{"data":{
     "skill":"image-generation","mode":"img2img",
     "prompt":"改成水彩风格，保留构图",
@@ -169,13 +170,13 @@ pre code{background:none;padding:0}
 
 <h3>4.4 视频生成</h3>
 <pre><code>{"jsonrpc":"2.0","id":5,"method":"SendMessage","params":{
-  "returnImmediately":true,
+  "configuration":{"returnImmediately":true},
   "message":{"messageId":"m-5","role":"ROLE_USER","parts":[{"data":{
     "skill":"video-generation","prompt":"3 秒海浪拍岸慢镜头，16:9"}}]}}}</code></pre>
 
 <h3>4.5 AXO 审计申请</h3>
 <pre><code>{"jsonrpc":"2.0","id":6,"method":"SendMessage","params":{
-  "returnImmediately":true,
+  "configuration":{"returnImmediately":true},
   "message":{"messageId":"m-6","role":"ROLE_USER","parts":[{"data":{
     "skill":"axo-audit-request","org_name":"单位名称",
     "website":"https://example.com",
@@ -189,12 +190,40 @@ pre code{background:none;padding:0}
 
 <h3>4.6 列表与取消</h3>
 <pre><code>{"jsonrpc":"2.0","id":7,"method":"ListTasks",
- "params":{"contextId":"ctx-...","pageSize":20}}
+ "params":{
+   "contextId":"ctx-...",
+   "pageSize":20,
+   "status":"TASK_STATE_WORKING",
+   "historyLength":0,
+   "includeArtifacts":false
+ }}
 </code></pre>
+<pre><code>{"jsonrpc":"2.0","id":8,"method":"ListTasks","params":{
+  "contextId":"ctx-...",
+  "pageToken":"&lt;nextPageToken&gt;"
+}}</code></pre>
+<p>列表响应包含当前页任务、<code>pageSize</code>、<code>totalSize</code> 与 <code>nextPageToken</code>：</p>
+<pre><code>{"jsonrpc":"2.0","id":7,"result":{
+  "tasks":[...],
+  "pageSize":20,
+  "nextPageToken":"eyJjb250ZXh0SWQiOi...",
+  "totalSize":3
+}}</code></pre>
+<table>
+<tr><th>参数</th><th>默认</th><th>约束</th></tr>
+<tr><td><code>contextId</code></td><td>无</td><td>必填；必须是高熵匿名访问能力值。</td></tr>
+<tr><td><code>pageSize</code></td><td>50</td><td>1–100；响应始终回传实际 <code>pageSize</code>。</td></tr>
+<tr><td><code>pageToken</code></td><td>空</td><td>使用上一页 <code>nextPageToken</code>；令牌绑定当前 <code>contextId</code>。</td></tr>
+<tr><td><code>status</code></td><td>不过滤</td><td>可选 <code>TASK_STATE_*</code>；只返回完全匹配的状态。</td></tr>
+<tr><td><code>statusTimestampAfter</code></td><td>不过滤</td><td>ISO 8601 时间；只返回状态更新时间大于或等于该时间的任务。</td></tr>
+<tr><td><code>historyLength</code></td><td>50</td><td>非负整数；当前任务历史为空数组，设为 <code>0</code> 时省略 <code>history</code>。</td></tr>
+<tr><td><code>includeArtifacts</code></td><td>false</td><td>布尔值；列表默认不返回大体积产物元数据，按需开启。</td></tr>
+</table>
 <pre><code>{"jsonrpc":"2.0","id":8,"method":"CancelTask",
  "params":{"id":"Q..."}}
 </code></pre>
-<p class="note"><code>ListTasks</code> 必须提供 <code>contextId</code>；不提供返回 <code>-32602</code>，避免公开端点枚举他人任务。<code>CancelTask</code> 只对尚未提交到生成端的任务有效；已开始生成返回 <code>-32002</code>。</p>
+<p><code>CancelTask</code> 的 <code>result</code> 同样直接返回更新后的 <code>Task</code>。</p>
+<p class="note"><code>ListTasks</code> 必须提供 <code>contextId</code>；不提供或传入低熵值返回 <code>-32602</code>，避免公开端点枚举他人任务。<code>contextId</code> 是高熵匿名访问能力，不是用户账号。任务 ID 本身同样是访问能力，应和 <code>contextId</code> 一起安全保存。<code>CancelTask</code> 只对尚未提交到生成端的任务有效；已开始生成或已终态返回 <code>-32002</code>，重复取消已取消任务则幂等返回同一 <code>TASK_STATE_CANCELED</code> 任务。</p>
 
 <h2>5. 任务状态映射</h2>
 <table>
@@ -211,10 +240,10 @@ pre code{background:none;padding:0}
 <h2>6. 方法与错误码</h2>
 <table>
 <tr><th>方法</th><th>用途</th><th>本项目行为</th></tr>
-<tr><td><code>SendMessage</code></td><td>提交消息，返回 <code>message</code> 或 <code>task</code></td><td>事实查询同步返回；生成/审计返回任务。默认最多等待 10 秒，建议传 <code>returnImmediately: true</code> 后轮询。</td></tr>
-<tr><td><code>GetTask</code></td><td>按任务 ID 查询状态与产物</td><td>支持 <code>id</code> 或 <code>taskId</code>；任务 ID 即公开下单的 <code>requestId</code>。</td></tr>
-<tr><td><code>ListTasks</code></td><td>列出同一 <code>contextId</code> 下的任务</td><td>必须提供 <code>contextId</code>；默认 20 条，最多 50 条。</td></tr>
-<tr><td><code>CancelTask</code></td><td>取消任务</td><td>仅未提交到生成端的任务可取消。</td></tr>
+<tr><td><code>SendMessage</code></td><td>提交消息，返回 <code>message</code> 或 <code>task</code></td><td>事实查询同步返回；生成/审计默认阻塞等待至终态，服务端最多 120 秒，到期返回当前任务供继续轮询。需要立即返回时传 <code>params.configuration.returnImmediately=true</code>。</td></tr>
+<tr><td><code>GetTask</code></td><td>按任务 ID 查询状态与产物</td><td>支持 <code>id</code> 或 <code>taskId</code> 与 <code>historyLength</code>；<code>result</code> 直接是 <code>Task</code>，任务 ID 即公开下单的 <code>requestId</code>。</td></tr>
+<tr><td><code>ListTasks</code></td><td>列出同一 <code>contextId</code> 下的任务</td><td>必须提供高熵 <code>contextId</code>；默认 50 条、最多 100 条，支持游标分页、状态与更新时间过滤。</td></tr>
+<tr><td><code>CancelTask</code></td><td>取消任务</td><td>仅未提交到生成端的任务可取消；<code>result</code> 直接是更新后的 <code>Task</code>，重复取消已取消任务幂等返回同一任务。</td></tr>
 <tr><td><code>SendStreamingMessage</code> · <code>SubscribeToTask</code></td><td>流式进度</td><td>不声明 <code>streaming</code>，返回 <code>-32004</code>。</td></tr>
 <tr><td>Push Notification 系列</td><td>Webhook 回调</td><td>不声明 <code>pushNotifications</code>，返回 <code>-32003</code>。</td></tr>
 <tr><td><code>GetExtendedAgentCard</code></td><td>鉴权后的扩展卡片</td><td>不声明 <code>extendedAgentCard</code>，返回 <code>-32004</code>；公开卡片已含全部技能。</td></tr>
@@ -225,15 +254,29 @@ pre code{background:none;padding:0}
 <tr><td><code>-32700</code></td><td>ParseError</td><td>请求体不是合法 JSON；修正序列化。</td></tr>
 <tr><td><code>-32600</code></td><td>InvalidRequest</td><td>缺少 <code>jsonrpc</code> / <code>method</code>，或请求体过大。</td></tr>
 <tr><td><code>-32601</code></td><td>Method not found</td><td>使用了未声明的方法，例如旧版 <code>message/send</code>；改用 1.0 方法名。</td></tr>
-<tr><td><code>-32602</code></td><td>InvalidParams</td><td><code>params.message</code> 缺失，或 <code>ListTasks</code> 未带 <code>contextId</code>。</td></tr>
+<tr><td><code>-32602</code></td><td>InvalidParams</td><td>Message / Part 字段不合法、<code>pageSize</code> 越界，或 <code>ListTasks</code> 未带高熵 <code>contextId</code>。</td></tr>
+<tr><td><code>-32603</code></td><td>InternalError</td><td>任务上下文或任务状态无法持久化；按 <code>retry_after_sec</code> 或联系维护方处理。</td></tr>
 <tr><td><code>-32001</code></td><td>TaskNotFoundError</td><td>任务 ID 不存在；检查是否拼错或已过期。</td></tr>
 <tr><td><code>-32002</code></td><td>TaskNotCancelableError</td><td>任务已开始生成或已终态，不能取消。</td></tr>
 <tr><td><code>-32003</code></td><td>PushNotificationNotSupportedError</td><td>本服务不支持 webhook；改为轮询。</td></tr>
 <tr><td><code>-32004</code></td><td>UnsupportedOperationError</td><td>请求了 streaming / 扩展卡片等未声明能力。</td></tr>
+<tr><td><code>-32005</code></td><td>ContentTypeNotSupportedError</td><td>Part 使用内联 <code>raw</code>，或 <code>url</code> 不是受支持的图像媒体类型。</td></tr>
 <tr><td><code>-32009</code></td><td>VersionNotSupportedError</td><td>缺少或不支持 <code>A2A-Version: 1.0</code>。</td></tr>
 <tr><td><code>-32000</code></td><td>TooManyRequests</td><td>提交类调用超过限流；按 <code>retry_after_sec</code> 退避。</td></tr>
 </table>
-<p class="note">JSON-RPC 错误以 HTTP 200 返回，错误信息在 <code>error</code> 对象中；不要只看 HTTP 状态码。</p>
+<p class="note">JSON-RPC 错误以 HTTP 200 返回，错误信息在 <code>error</code> 对象中；不要只看 HTTP 状态码。<code>error.data</code> 是对象数组，字段错误使用 <code>google.rpc.BadRequest</code>，机器可读原因使用 <code>google.rpc.ErrorInfo</code>，域为 <code>a2a-protocol.org</code>。</p>
+<pre><code>{"jsonrpc":"2.0","id":9,"error":{
+  "code":-32602,
+  "message":"Invalid parameters",
+  "data":[
+    {"@type":"type.googleapis.com/google.rpc.BadRequest",
+     "fieldViolations":[{"field":"message.parts[0]",
+                         "description":"必须且只能包含 text/raw/url/data 之一"}]},
+    {"@type":"type.googleapis.com/google.rpc.ErrorInfo",
+     "reason":"INVALID_PARAMETER",
+     "domain":"a2a-protocol.org"}
+  ]
+}}</code></pre>
 
 <h2 id="mcp">7. 与 MCP 的分工边界</h2>
 <p>A2A 解决“另一个 agent 如何找到我、把公开任务交给我、跟踪任务”；MCP 解决“我自己的 agent 如何调用工具与数据”。两者的调用方、鉴权和数据边界不同，不应互相替代。</p>
@@ -270,7 +313,8 @@ pre code{background:none;padding:0}
 
 <h3>7.3 数据与责任边界</h3>
 <ul>
-<li><strong>A2A 不建立用户身份</strong>：没有账号体系，任务凭随机 <code>requestId</code> 访问；不要把敏感信息放进任务描述。</li>
+<li><strong>A2A 不建立用户身份</strong>：没有账号体系。高熵 <code>requestId</code> 与 <code>contextId</code> 是访问能力值，持有者即可读取对应任务或上下文；不要把敏感信息放进任务描述。</li>
+<li><strong>contextId 不是账号</strong>：它只用于归组和隔离任务，至少 24 字符且应不可猜测；服务端可按 TTL 清理上下文映射。客户端必须自行安全持久化，丢失后无法凭用户身份找回。</li>
 <li><strong>MCP 才做身份与授权</strong>：个人 key / session 决定能访问哪些工具与数据；越权请求应被拒绝。</li>
 <li><strong>同一事实源</strong>：公开商品与价格以 <code>/offer.json</code> 为准；A2A 与页面不得出现两套口径。</li>
 <li><strong>可审计</strong>：A2A 提交复用公开下单队列与状态文件；变更与部署记录见 <a href="/audit-log.txt">audit-log.txt</a>。</li>
@@ -279,9 +323,10 @@ pre code{background:none;padding:0}
 <h2>8. 接入检查清单</h2>
 <ol>
 <li>先拉取 Agent Card，选择第一个 <code>protocolBinding=JSONRPC</code> 且 <code>protocolVersion=1.0</code> 的接口。</li>
+<li>Agent Card 里的自然语言技能示例可先作为 <code>text</code> Part 发送发起路由协商；生产集成或 AXO 等含结构化必填字段的技能，应在 <code>data</code> Part 中显式传 <code>skill</code>、<code>product</code> 或对应字段，避免意图歧义。</li>
 <li>每个请求都带 <code>A2A-Version: 1.0</code>；不要调用旧版 <code>message/send</code>。</li>
-<li><code>messageId</code> 保证唯一；同一会话复用 <code>contextId</code>，便于 <code>ListTasks</code>。</li>
-<li>生成类调用传 <code>returnImmediately: true</code>，再用 <code>GetTask</code> 轮询到终态。</li>
+<li><code>messageId</code> 保证唯一；同一会话复用自己生成的高熵 <code>contextId</code>，便于 <code>ListTasks</code>，不要复用他人的值。</li>
+<li>需要立即返回时传 <code>params.configuration.returnImmediately=true</code>，再用 <code>GetTask</code> 轮询到终态；默认阻塞模式在服务端 120 秒上限后也会返回当前任务。</li>
 <li>把 <code>TASK_STATE_WORKING</code> 且状态消息为“人工跟进”视为 AXO 正常处理中，不是失败。</li>
 <li>遇到 <code>-32009</code> 检查版本头；<code>-32001</code> 检查任务 ID；<code>-32002</code> 说明已开始生成；<code>-32004</code> 改为轮询。</li>
 <li>提交类调用按 IP 限流，遇到 <code>-32000</code> 按 <code>retry_after_sec</code> 退避；不要重试风暴。</li>

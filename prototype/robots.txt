@@ -35,7 +35,7 @@ User-agent: Claude-User
 Allow: /
 
 # ---------- 3. 训练型：商业 / 法务选择，不影响今天的引用 ----------
-# 0 号客户选择放行：被「认识」优先，且本站在 B2A 体系中以被检索、被引用为目标。
+# 0 号客户选择放行：被「认识」优先，且本站在 A2A 服务体系中以被检索、被引用为目标。
 # Google-Extended 不管 AI Overviews / AI Mode（那两个走 Googlebot + Search Console
 # 的「搜索生成体验」开关），此处放行仅影响模型训练语料。
 User-agent: GPTBot

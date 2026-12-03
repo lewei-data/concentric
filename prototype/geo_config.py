@@ -118,6 +118,16 @@ def _jsonld_blocks(text: str) -> list[str]:
     )
 
 
+def _walk_json(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from _walk_json(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _walk_json(child)
+
+
 def _safe_xml(text: str) -> ET.Element:
     """拒绝 DTD/实体后再解析，避免 XXE 与实体膨胀。"""
     upper = text.upper()
@@ -368,9 +378,27 @@ def validate(key: str, content: str) -> None:
         if not blocks:
             raise GeoConfigError("HTML 缺少 application/ld+json 结构化数据")
         try:
-            json.loads(blocks[0])
+            data = json.loads(blocks[0])
         except json.JSONDecodeError as e:
             raise GeoConfigError(f"JSON-LD 解析失败：{e}") from e
+        if "service-b2a" in content:
+            raise GeoConfigError("公开页面仍引用旧实体 #service-b2a，应改为 #service-a2a")
+        service_nodes = [
+            node for node in _walk_json(data)
+            if node.get("@type") == "Service"
+            or (isinstance(node.get("@type"), list) and "Service" in node["@type"])
+        ]
+        canonical_service_id = PUBLIC_BASE_URL.rstrip("/") + "/#service-a2a"
+        for node in service_nodes:
+            if node.get("@id") != canonical_service_id:
+                raise GeoConfigError("Service JSON-LD 的 @id 必须是 /#service-a2a")
+            if node.get("name") != "A2A 服务体系":
+                raise GeoConfigError("Service JSON-LD 的 name 必须是「A2A 服务体系」")
+    if rel == "ontology.ttl":
+        if "Service_b2a" in content or "B2A 业务服务" in content:
+            raise GeoConfigError("站点本体仍包含旧 B2A 服务实体")
+        if "ex:Service_a2a" not in content or 'schema:name "A2A 服务体系"@zh' not in content:
+            raise GeoConfigError("站点本体必须声明唯一的 ex:Service_a2a")
     if rel == "llms.txt" and "https://ai.boraydata.com/" not in content:
         raise GeoConfigError("llms.txt 必须包含站点根 URL")
     if rel == "agent-card.json":

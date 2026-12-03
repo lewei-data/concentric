@@ -1,4 +1,4 @@
-同心元 · AI 知识库 —— AUDIT-8 复检记录（含 2026-11-30 历史口径节）
+同心元 · A2A 服务体系 —— AUDIT-8 与 A2A 复检记录（含 2026-11-30 历史口径节）
 ============================================================
 格式：每条复检追加一节，保留日期、执行人、对照组结果、覆盖计数、退出码、结论。
 纪律：答不出「扫几组 / 对照命中几 / 退出码几 / 结论敢不敢下」只能写「未能验证」。
@@ -136,3 +136,33 @@
   - 图像/视频从公开下单到产物下载已自动；AXO 审计报告仍为 manual，1 个工作日内人工交付。
   - 视频完整成片验收待补：建议跑一条 1–5 秒、480p 样片，记录耗时、文件大小与可播放性。
   - 免费公开入口已有限流（10 次/小时/IP）、单并发与参考图 SSRF 防护；上线前建议配置 OPC_QUOTE_BLOCKLIST 并观察队列长度。
+
+---
+2026-12-04 · A2A 1.0 服务化整改与协议复检
+执行人：内部审计流程（自动）
+
+动作：
+  - 对外主命名统一为「同心元 · A2A 服务体系」，规范服务实体统一为 `#service-a2a`；落地页新增 A2A 发现、协议、技能和匿名能力边界章节。
+  - Agent Card 固定声明 JSONRPC 1.0、四项技能，并显式关闭 streaming、pushNotifications、extendedAgentCard；新增 nginx Agent Card alias 与 `/a2a/v1` 反代片段。
+  - `SendMessage` 默认阻塞语义按服务端 `OPC_A2A_WAIT_SEC`（默认 120 秒）保护；`returnImmediately` 统一位于 `params.configuration`，到期未完成返回当前任务供继续 `GetTask`。
+  - `ListTasks` 对齐 A2A 1.0：默认 `pageSize=50`、上限 100、游标分页、`status`、`statusTimestampAfter`、`historyLength`、`includeArtifacts`，响应含 `pageSize`、`totalSize`、`nextPageToken`。
+  - `SendMessage.result` 保持 `task` / `message` 二选一；`GetTask.result` 与 `CancelTask.result` 修正为直接返回 `Task`，包括重复取消的幂等分支。
+  - `ListTasks.status` 接受完整 A2A 1.0 TaskState 过滤枚举（含 `TASK_STATE_UNSPECIFIED`、`INPUT_REQUIRED`、`AUTH_REQUIRED`）；当前业务未产生的状态返回空结果而不是参数错误。
+  - `DataPart.data` 按规范接受任意 JSON 值；任务状态时间统一输出 UTC ISO 8601、毫秒精度并以 `Z` 结尾。
+  - 未声明的推送通知方法使用规范复数名 `ListTaskPushNotificationConfigs`，统一返回 `PushNotificationNotSupportedError`。
+  - JSON-RPC 错误 `data` 统一为带 `@type` 的对象数组（`google.rpc.BadRequest` / `google.rpc.ErrorInfo`）；Message/Part、Content-Type 和媒体类型做显式校验。
+  - `CancelTask` 对已取消任务幂等；公开状态与失败消息使用固定文案，不返回内部作业号、绝对路径或异常类型。
+  - 新 `requestId` 使用 24 位随机十六进制，`contextId` 使用 32 位随机十六进制；公开文档明确二者是匿名访问能力值，不建立用户身份。
+
+对照组：
+  - `python3 prototype/a2a_verify.py` 自动拉起隔离服务，使用临时 workspace，关闭 worker / 热度采集 / 盘点 / DB；30/30 PASS，rc=0。
+  - 正向：Agent Card、公开事实查询、立即返回任务、默认阻塞 1 秒测试上限、`GetTask` 直接返回 `Task`、Agent Card 文本示例路由、分页、完整状态枚举过滤、时间过滤、幂等取消、产物元数据均通过。
+  - 负向：缺少 `A2A-Version`、非法 Content-Type、缺 `messageId`、Part 多内容、低熵 `contextId`、`pageSize=101`、未知任务、streaming 未声明均返回规范错误结构。
+  - JSON-LD：落地页与 8 张证据页共 9 个 HTML 块全部可解析；sitemap 10 个 URL 且含 `/a2a-guide`；本体唯一服务实体为 `ex:Service_a2a`。
+  - 部署校验器：Agent Card 深度校验、16 个公网 GET 路径与不创建任务的 A2A `GetTask` POST 探测均已纳入。
+退出码：py_compile rc=0；A2A 隔离回归 rc=0；JSON-LD / XML / 本体一致性 rc=0；`git diff --check` rc=0。
+结论：
+  - A2A 1.0 的发现、直接 `Task` 响应、默认阻塞/立即返回、分页响应、错误详情与公开状态脱敏已形成可回归基线。
+  - 当前匿名模型不做账号 ownership；任务隔离依赖高熵 `requestId` / `contextId`。任何持有能力值的主体都可访问对应任务，文档不得宣称存在用户级鉴权。
+  - 历史 `B2A` 仅保留在方法论文档名与来源说明；当前公开业务名称、JSON-LD、本体、README 与 Agent Card 均以 A2A 为唯一主口径。
+遗留：本轮未执行生产发布；上线后需重启应用服务，并再跑 16 个 GET 与 A2A POST 探测。任务 `history` 当前仅为空数组；AXO 仍映射 `TASK_STATE_WORKING` 做人工交付；图像/视频真实生成仍沿用 R2 的单并发队列验收记录。

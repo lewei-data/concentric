@@ -60,7 +60,7 @@ export function Layout() {
             <WuxingLogo element={wx.element} size={42} className="brand-logo" />
             <span className="brand-text">
               <b>同心元</b>
-              <small>AI 知识库</small>
+              <small>A2A 服务体系</small>
             </span>
           </NavLink>
 

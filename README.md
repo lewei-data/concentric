@@ -179,9 +179,11 @@ chmod +x opc.sh
 
 - **发现**：`/.well-known/agent-card.json` 声明 Agent Card `1.0.0`、唯一 `JSONRPC` 接口与 `protocolVersion=1.0`，并提供 `/.well-known/agent.json`、`/agent-card.json` 两个兼容别名。
 - **协议**：`POST /a2a/v1` 使用 JSON-RPC 2.0，必须携带 `A2A-Version: 1.0`；支持 `SendMessage`、`GetTask`、`ListTasks`、`CancelTask`。
+- **响应形态**：`SendMessage.result` 按规范返回 `task` 或 `message`；`GetTask.result` 与 `CancelTask.result` 直接返回 `Task` 对象，不再二次包装。
+- **数据与时间**：`Part` 必须且只能包含 `text` / `raw` / `url` / `data` 之一，`data` 接受任意 JSON 值；所有任务时间戳统一输出 UTC ISO 8601（毫秒精度、`Z` 结尾）。
 - **技能**：`geo-fact-lookup` 同步返回公开事实；`image-generation`、`video-generation`、`axo-audit-request` 复用公开下单队列，返回任务 ID 供轮询。
 - **阻塞语义**：`SendMessage` 默认阻塞等待，服务端由 `OPC_A2A_WAIT_SEC` 限制为 120 秒；到期未完成时返回当前非终态任务，客户端继续调用 `GetTask`。需要立即返回时可传 `params.configuration.returnImmediately=true`。
-- **分页与历史**：`GetTask` 支持 `historyLength`；`ListTasks` 默认 50 条、最大 100 条，响应回传 `pageSize` 与 `nextPageToken`，并支持 `status`、`lastUpdatedAfter`、`includeArtifacts`。
+- **分页与历史**：`GetTask` 支持 `historyLength`；`ListTasks` 默认 50 条、最大 100 条，响应回传 `pageSize`、`totalSize` 与 `nextPageToken`，并支持 `status`、`statusTimestampAfter`、`includeArtifacts`。
 - **匿名能力边界**：端点公开免登录，不建立用户身份。高熵 `requestId` 与 `contextId` 是访问能力值，必须自行安全保存；`contextId` 只用于归组和隔离任务，不能当作账号凭据。
 - **与 MCP 分工**：A2A 只暴露公开事实与公开任务，MCP 才承载内部工具、知识库、文件和工作台写操作。
 
@@ -263,8 +265,9 @@ chmod +x opc.sh
 
 ## 验收基线
 
-`prototype/a2a_verify.py` 自动拉起隔离服务，覆盖 Agent Card、版本头、Message/Part 校验、事实查询、默认阻塞与立即返回、`GetTask` 历史上的
-`historyLength`、`ListTasks` 分页/过滤/隔离、幂等取消、产物元数据、错误结构和公开状态脱敏。
+`prototype/a2a_verify.py` 自动拉起隔离服务，覆盖 Agent Card、版本头、Content-Type 与 Message/Part 校验、事实查询、默认阻塞与立即返回、
+`GetTask` 直接返回 `Task` 与 `historyLength`、`ListTasks` 分页/过滤/隔离、幂等取消、Agent Card 文本示例路由、
+产物元数据、错误结构和公开状态脱敏。
 
 `prototype/verify.py` 覆盖：18 名 AI 员工编制（名册 19 条含老板）与三项目分布、SSE 实时事件、选题会与冲突投票、审核、
 审批门闭环、未审批不得发布、人设串味驳回、trace 可回放、知识归档、日报生成、审批耗时统计。`./opc.sh verify` 会先跑 A2A 隔离回归，通过后再跑业务端到端验收。

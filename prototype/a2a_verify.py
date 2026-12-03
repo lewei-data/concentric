@@ -3,6 +3,7 @@
 
 import json
 import os
+import re
 import secrets
 import socket
 import subprocess
@@ -11,6 +12,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from xml.etree import ElementTree as ET
 
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -57,8 +59,8 @@ def get_json(base, path):
         return json.loads(resp.read().decode())
 
 
-def rpc(base, payload, version="1.0"):
-    headers = {"Content-Type": "application/json"}
+def rpc(base, payload, version="1.0", content_type="application/json"):
+    headers = {"Content-Type": content_type}
     if version is not None:
         headers["A2A-Version"] = version
     request = urllib.request.Request(
@@ -93,6 +95,74 @@ def error_ok(result, code):
     )
 
 
+def static_checks():
+    """检查公开页面、JSON-LD、本体与 sitemap 的命名和协议一致性。"""
+    def read(rel):
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+            return f.read()
+
+    def jsonld(text):
+        blocks = re.findall(
+            r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+            text, re.S,
+        )
+        return [json.loads(block) for block in blocks]
+
+    landing = read("landing.html")
+    landing_graph = (jsonld(landing) or [{}])[0].get("@graph", [])
+    landing_ids = {item.get("@id") for item in landing_graph if isinstance(item, dict)}
+    record(
+        "落地页将 A2A 提升为结构化核心服务",
+        'id="a2a"' in landing
+        and "https://ai.boraydata.com/#service-a2a" in landing_ids
+        and "https://ai.boraydata.com/#a2a-api" in landing_ids
+        and "service-b2a" not in landing,
+    )
+
+    guide = read("evidence/a2a.html")
+    record(
+        "A2A 文档使用 A2A 实体与规范参数",
+        "service-a2a" in guide
+        and "service-b2a" not in guide
+        and '"configuration":{"returnImmediately":true}' in guide
+        and '"result":{"id":"Q..."' in guide
+        and "statusTimestampAfter" in guide
+        and "totalSize" in guide,
+    )
+
+    ontology = read("ontology.ttl")
+    record(
+        "本体唯一服务实体为 Service_a2a",
+        "ex:Service_a2a" in ontology
+        and "Service_b2a" not in ontology
+        and "schema:name \"A2A 服务体系\"@zh" in ontology,
+    )
+
+    html_files = ["landing.html"] + [
+        "evidence/" + name for name in sorted(os.listdir(os.path.join(ROOT, "evidence")))
+        if name.endswith(".html")
+    ]
+    parsed = {}
+    for rel in html_files:
+        try:
+            blocks = jsonld(read(rel))
+            parsed[rel] = bool(blocks)
+        except (OSError, ValueError, json.JSONDecodeError):
+            parsed[rel] = False
+
+    sitemap_root = ET.fromstring(read("sitemap.xml"))
+    namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    sitemap_urls = [node.text or "" for node in sitemap_root.iter(namespace + "loc")]
+    record(
+        "公开 HTML JSON-LD 与 sitemap 完整",
+        all(parsed.values())
+        and len(parsed) == 9
+        and len(sitemap_urls) == 10
+        and "https://ai.boraydata.com/a2a-guide" in sitemap_urls,
+        {"html": len(parsed), "sitemap": len(sitemap_urls)},
+    )
+
+
 def merge_status(workspace, rid, values):
     path = os.path.join(workspace, "quote-status.json")
     try:
@@ -123,6 +193,7 @@ def print_report():
 
 
 def main():
+    static_checks()
     with tempfile.TemporaryDirectory(prefix="opc-a2a-verify-") as tmp:
         workspace = os.path.join(tmp, "workspace")
         os.makedirs(workspace)
@@ -182,6 +253,16 @@ def main():
             }, version=None)
             record("缺少 A2A-Version 返回 -32009", error_ok(no_version, -32009), no_version)
 
+            bad_content_type = rpc(base, {
+                "jsonrpc": "2.0", "id": "ct", "method": "GetTask",
+                "params": {"id": "Q00000000000000-000000000000"},
+            }, content_type="text/plain")
+            record(
+                "非法 Content-Type 返回规范 InvalidRequest",
+                error_ok(bad_content_type, -32600),
+                bad_content_type,
+            )
+
             facts = rpc(base, {
                 "jsonrpc": "2.0", "id": 1, "method": "SendMessage",
                 "params": {"message": message("m-facts")},
@@ -210,7 +291,19 @@ def main():
                     "parts": [{"text": "x", "data": {"skill": "geo-fact-lookup"}}],
                 }},
             })
-            record("Part 必须恰好一种内容", error_ok(invalid_part, -32602), invalid_part)
+            scalar_data = rpc(base, {
+                "jsonrpc": "2.0", "id": "scalar-data", "method": "SendMessage",
+                "params": {"message": message(
+                    "m-scalar-data",
+                    parts=[{"text": "你们提供哪些商品？"}, {"data": ["a", 1, True]}],
+                )},
+            })
+            record(
+                "Part 恰好一种内容且 DataPart 接受任意 JSON",
+                error_ok(invalid_part, -32602)
+                and bool((scalar_data.get("result") or {}).get("message")),
+                {"invalid": invalid_part, "scalar": scalar_data},
+            )
 
             first = rpc(base, {
                 "jsonrpc": "2.0", "id": 4, "method": "SendMessage",
@@ -232,6 +325,23 @@ def main():
                 {"id": task1.get("id"), "contextId": context_id},
             )
 
+            started = time.time()
+            blocking = rpc(base, {
+                "jsonrpc": "2.0", "id": "blocking", "method": "SendMessage",
+                "params": {"message": message("m-blocking", parts=[{"data": {
+                    "skill": "image-generation", "prompt": "默认阻塞模式测试",
+                }}])},
+            })
+            blocking_task = (blocking.get("result") or {}).get("task") or {}
+            blocking_elapsed = time.time() - started
+            record(
+                "SendMessage 默认阻塞并受服务端等待上限保护",
+                bool(blocking_task.get("id"))
+                and blocking_task.get("status", {}).get("state") == "TASK_STATE_SUBMITTED"
+                and blocking_elapsed >= 0.8,
+                {"elapsed": round(blocking_elapsed, 2), "id": blocking_task.get("id", "")},
+            )
+
             if not task1.get("id") or not context_id:
                 raise RuntimeError("未创建可继续测试的任务")
 
@@ -239,8 +349,44 @@ def main():
                 "jsonrpc": "2.0", "id": 5, "method": "GetTask",
                 "params": {"id": task1["id"], "historyLength": 0},
             })
-            got1 = (get_no_history.get("result") or {}).get("task") or {}
-            record("GetTask historyLength=0 省略 history", "history" not in got1, got1)
+            got1 = get_no_history.get("result") or {}
+            record(
+                "GetTask 直接返回 Task、UTC 时间戳且 historyLength=0 省略 history",
+                got1.get("id") == task1["id"]
+                and "task" not in got1
+                and bool(re.fullmatch(
+                    r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z",
+                    str(got1.get("status", {}).get("timestamp") or ""),
+                ))
+                and "history" not in got1,
+                got1,
+            )
+
+            example_context = "ctx-" + secrets.token_hex(16)
+            example = rpc(base, {
+                "jsonrpc": "2.0", "id": 5.1, "method": "SendMessage",
+                "params": {
+                    "contextId": example_context,
+                    "configuration": {"returnImmediately": True},
+                    "message": message(
+                        "m-card-example",
+                        context_id=example_context,
+                        parts=[{"text": "生成一张深蓝色科技感的抽象背景图，16:9。"}],
+                    ),
+                },
+            })
+            example_task = (example.get("result") or {}).get("task") or {}
+            record(
+                "Agent Card 文本示例可路由到 image-generation",
+                bool(example_task.get("id"))
+                and example_task.get("contextId") == example_context,
+                example_task,
+            )
+            if example_task.get("id"):
+                rpc(base, {
+                    "jsonrpc": "2.0", "id": 5.2, "method": "CancelTask",
+                    "params": {"id": example_task["id"]},
+                })
 
             second = rpc(base, {
                 "jsonrpc": "2.0", "id": 6, "method": "SendMessage",
@@ -277,6 +423,7 @@ def main():
             record(
                 "ListTasks 默认排除 artifacts 且回传 pageSize",
                 listed1.get("pageSize") == 1
+                and listed1.get("totalSize") == 3
                 and len(listed1.get("tasks") or []) == 1
                 and "artifacts" not in listed1["tasks"][0]
                 and bool(token),
@@ -292,6 +439,7 @@ def main():
             record(
                 "ListTasks pageToken 游标翻页",
                 listed2.get("pageSize") == 1
+                and listed2.get("totalSize") == 3
                 and len(listed2.get("tasks") or []) == 1
                 and listed2["tasks"][0].get("id") != listed1["tasks"][0].get("id"),
                 listed2,
@@ -303,12 +451,84 @@ def main():
             })
             record("ListTasks pageSize 上限 100", error_ok(oversized, -32602), oversized)
 
+            filtered = rpc(base, {
+                "jsonrpc": "2.0", "id": 10.1, "method": "ListTasks",
+                "params": {
+                    "contextId": context_id,
+                    "status": "TASK_STATE_SUBMITTED",
+                    "pageSize": 100,
+                },
+            })
+            filtered_tasks = (filtered.get("result") or {}).get("tasks") or []
+            record(
+                "ListTasks status 过滤",
+                bool(filtered_tasks)
+                and all(item.get("status", {}).get("state") == "TASK_STATE_SUBMITTED"
+                        for item in filtered_tasks),
+                [item.get("id") for item in filtered_tasks],
+            )
+
+            alternate_state_filters = {}
+            for status in (
+                    "TASK_STATE_UNSPECIFIED", "TASK_STATE_WORKING",
+                    "TASK_STATE_COMPLETED", "TASK_STATE_FAILED",
+                    "TASK_STATE_CANCELED", "TASK_STATE_INPUT_REQUIRED",
+                    "TASK_STATE_REJECTED", "TASK_STATE_AUTH_REQUIRED"):
+                alternate_state_filters[status] = rpc(base, {
+                    "jsonrpc": "2.0", "id": "state-" + status.lower(),
+                    "method": "ListTasks",
+                    "params": {"contextId": context_id, "status": status},
+                })
+            record(
+                "ListTasks 接受完整 A2A TaskState 过滤枚举",
+                all(
+                    "error" not in response
+                    and (response.get("result") or {}).get("totalSize") == 0
+                    for response in alternate_state_filters.values()
+                ),
+                alternate_state_filters,
+            )
+
+            after_old = rpc(base, {
+                "jsonrpc": "2.0", "id": 10.2, "method": "ListTasks",
+                "params": {
+                    "contextId": context_id,
+                    "statusTimestampAfter": "2000-01-01T00:00:00Z",
+                },
+            })
+            after_future = rpc(base, {
+                "jsonrpc": "2.0", "id": 10.3, "method": "ListTasks",
+                "params": {
+                    "contextId": context_id,
+                    "statusTimestampAfter": "2099-01-01T00:00:00Z",
+                },
+            })
+            record(
+                "ListTasks statusTimestampAfter 过滤",
+                (after_old.get("result") or {}).get("totalSize") == 3
+                and (after_future.get("result") or {}).get("totalSize") == 0,
+                {
+                    "old": after_old.get("result"),
+                    "future": after_future.get("result"),
+                },
+            )
+
             isolated = rpc(base, {
                 "jsonrpc": "2.0", "id": 11, "method": "ListTasks",
                 "params": {"contextId": "ctx-" + secrets.token_hex(16)},
             })
             isolated_tasks = (isolated.get("result") or {}).get("tasks") or []
             record("ListTasks context 访问隔离", isolated_tasks == [], isolated)
+
+            weak_context = rpc(base, {
+                "jsonrpc": "2.0", "id": 11.1, "method": "ListTasks",
+                "params": {"contextId": "ctx-0123456789ab"},
+            })
+            record(
+                "低熵 contextId 被拒绝",
+                error_ok(weak_context, -32602),
+                weak_context,
+            )
 
             cancelled = rpc(base, {
                 "jsonrpc": "2.0", "id": 12, "method": "CancelTask",
@@ -318,10 +538,17 @@ def main():
                 "jsonrpc": "2.0", "id": 13, "method": "CancelTask",
                 "params": {"id": task1["id"]},
             })
-            state1 = ((cancelled.get("result") or {}).get("task") or {}).get("status", {}).get("state")
-            state2 = ((cancelled2.get("result") or {}).get("task") or {}).get("status", {}).get("state")
-            record("CancelTask 幂等", state1 == state2 == "TASK_STATE_CANCELED",
-                   {"first": state1, "second": state2})
+            cancel_task1 = cancelled.get("result") or {}
+            cancel_task2 = cancelled2.get("result") or {}
+            state1 = cancel_task1.get("status", {}).get("state")
+            state2 = cancel_task2.get("status", {}).get("state")
+            record(
+                "CancelTask 直接返回 Task 且幂等",
+                state1 == state2 == "TASK_STATE_CANCELED"
+                and "task" not in cancel_task1
+                and cancel_task1.get("id") == task1["id"],
+                {"first": state1, "second": state2},
+            )
 
             if task2.get("id"):
                 merge_status(workspace, task2["id"], {
@@ -333,7 +560,7 @@ def main():
                     "jsonrpc": "2.0", "id": 14, "method": "GetTask",
                     "params": {"id": task2["id"]},
                 })
-                failed_task = (failed.get("result") or {}).get("task") or {}
+                failed_task = failed.get("result") or {}
                 status_message = failed_task.get("status", {}).get("message") or {}
                 text = " ".join(
                     str(part.get("text") or "")
@@ -343,6 +570,7 @@ def main():
                 record(
                     "公开失败状态不泄露内部异常",
                     failed_task.get("status", {}).get("state") == "TASK_STATE_FAILED"
+                    and status_message.get("taskId") == task2["id"]
                     and "RuntimeError" not in text
                     and "secret-internal-path" not in text,
                     text,
@@ -367,8 +595,9 @@ def main():
                 item3 = next((item for item in items if item.get("id") == task3["id"]), {})
                 part = ((item3.get("artifacts") or [{}])[0].get("parts") or [{}])[0]
                 record(
-                    "Artifact 声明 mediaType 与 filename",
-                    part.get("mediaType") == "image/png"
+                    "Artifact 声明 mediaType 与 filename，空产物为数组",
+                    all(isinstance(item.get("artifacts"), list) for item in items)
+                    and part.get("mediaType") == "image/png"
                     and part.get("filename") == "image.png",
                     part,
                 )
@@ -383,7 +612,16 @@ def main():
                 "jsonrpc": "2.0", "id": 17, "method": "SendStreamingMessage",
                 "params": {},
             })
-            record("未声明 streaming 返回 -32004", error_ok(streaming, -32004), streaming)
+            push = rpc(base, {
+                "jsonrpc": "2.0", "id": 18,
+                "method": "ListTaskPushNotificationConfigs",
+                "params": {"taskId": "Q00000000000000-000000000000"},
+            })
+            record(
+                "未声明 streaming / pushNotifications 返回规范错误",
+                error_ok(streaming, -32004) and error_ok(push, -32003),
+                {"streaming": streaming, "push": push},
+            )
         finally:
             proc.terminate()
             try:

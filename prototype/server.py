@@ -947,7 +947,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, A2A-Version, Authorization")
+        self.send_header("Access-Control-Allow-Headers",
+                         "Content-Type, A2A-Version, A2A-Extensions, Authorization")
         self.send_header("Access-Control-Max-Age", "86400")
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -985,7 +986,7 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/.well-known/agent-card.json", "/.well-known/agent.json",
                     "/agent-card.json"):
             return self._static("agent-card.json", "application/json; charset=utf-8")
-        # 根路径下发「同心元 · AI 知识库」落地页（公开）；OPC_HOME_LEGACY=1 时
+        # 根路径下发「同心元 · A2A 服务体系」落地页（公开）；OPC_HOME_LEGACY=1 时
         # 放行走后面的旧版控制台分支，/app 新版工作台入口不受影响
         if path == "/" and not HOME_LEGACY:
             return self._static("landing.html", "text/html; charset=utf-8")
@@ -1756,7 +1757,21 @@ class Handler(BaseHTTPRequestHandler):
         "axo-audit-request": "axo", "axo": "axo",
     }
     A2A_TERMINAL = {"done", "failed", "rejected", "canceled"}
-    A2A_STATES = set(A2A_STATE.values())
+    A2A_INTERRUPTED = {"TASK_STATE_INPUT_REQUIRED", "TASK_STATE_AUTH_REQUIRED"}
+    # ListTasks.status accepts the complete A2A 1.0 TaskState filter enum. Some
+    # interrupted states are not emitted by this workflow yet, but valid filters
+    # must still return an empty result instead of InvalidParams.
+    A2A_STATES = {
+        "TASK_STATE_UNSPECIFIED",
+        "TASK_STATE_SUBMITTED",
+        "TASK_STATE_WORKING",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_FAILED",
+        "TASK_STATE_CANCELED",
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_REJECTED",
+        "TASK_STATE_AUTH_REQUIRED",
+    }
     A2A_ERROR_REASONS = {
         -32700: "PARSE_ERROR",
         -32600: "INVALID_REQUEST",
@@ -1787,6 +1802,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("A2A-Version", self.A2A_VERSION)
         self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Expose-Headers", "A2A-Version")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self._write_body(data)
@@ -1831,11 +1847,11 @@ class Handler(BaseHTTPRequestHandler):
 
     @staticmethod
     def _a2a_context_valid(value):
-        """匿名端点把 contextId 当访问能力，要求足够熵或兼容旧的 ctx-<12hex>。"""
+        """匿名端点把 contextId 当访问能力，要求足够长度且不是明显的重复串。"""
         value = str(value or "")
         return bool(
-            re.fullmatch(r"ctx-[0-9a-f]{12,64}", value)
-            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{23,127}", value)
+            re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{23,127}", value)
+            and len(set(value)) >= 8
         )
 
     def _a2a_contexts_read(self):
@@ -1888,6 +1904,11 @@ class Handler(BaseHTTPRequestHandler):
             return str(value or ("ctx-" + rid))
 
     @staticmethod
+    def _a2a_utc_timestamp(value):
+        return value.astimezone(timezone.utc).isoformat(
+            timespec="milliseconds").replace("+00:00", "Z")
+
+    @staticmethod
     def _a2a_timestamp(value):
         raw = str(value or "").strip()
         if raw:
@@ -1895,10 +1916,10 @@ class Handler(BaseHTTPRequestHandler):
                 dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
                 if dt.tzinfo is None:
                     dt = dt.replace(tzinfo=timezone.utc)
-                return dt.astimezone(timezone.utc).isoformat()
+                return Handler._a2a_utc_timestamp(dt)
             except ValueError:
                 pass
-        return datetime.now(timezone.utc).isoformat()
+        return Handler._a2a_utc_timestamp(datetime.now(timezone.utc))
 
     @staticmethod
     def _a2a_int_param(params, key, default=None, minimum=0, maximum=None):
@@ -1926,24 +1947,27 @@ class Handler(BaseHTTPRequestHandler):
                 "messageId": f"m-{rid}-{state.lower()}",
                 "role": "ROLE_AGENT",
                 "contextId": ctx,
+                "taskId": rid,
                 "parts": [{"text": note}],
             }
         task = {"id": rid, "contextId": ctx, "status": status}
         if history_length != 0:
             task["history"] = []
-        if include_artifacts and st.get("outputUrl"):
-            output_url = str(st["outputUrl"])
-            path = urlparse(output_url).path
-            media_type = mimetypes.guess_type(path)[0] or "application/octet-stream"
-            task["artifacts"] = [{
-                "artifactId": f"{rid}-output",
-                "name": str(st.get("productName") or "生成产物"),
-                "parts": [{
-                    "url": output_url,
-                    "mediaType": media_type,
-                    "filename": os.path.basename(path) or "output",
-                }],
-            }]
+        if include_artifacts:
+            task["artifacts"] = []
+            if st.get("outputUrl"):
+                output_url = str(st["outputUrl"])
+                path = urlparse(output_url).path
+                media_type = mimetypes.guess_type(path)[0] or "application/octet-stream"
+                task["artifacts"].append({
+                    "artifactId": f"{rid}-output",
+                    "name": str(st.get("productName") or "生成产物"),
+                    "parts": [{
+                        "url": output_url,
+                        "mediaType": media_type,
+                        "filename": os.path.basename(path) or "output",
+                    }],
+                })
         return task
 
     @staticmethod
@@ -2039,10 +2063,9 @@ class Handler(BaseHTTPRequestHandler):
                                            {"field": field + ".text", "detail": "必须是字符串"})
                 texts.append(part["text"])
             elif key == "data":
-                if not isinstance(part["data"], dict):
-                    return None, "", {}, (-32602, "Invalid parameters",
-                                           {"field": field + ".data", "detail": "必须是对象"})
-                data.update(part["data"])
+                # DataPart.data 可以是任意 JSON 值；仅对象形式可参与本服务的路由字段。
+                if isinstance(part["data"], dict):
+                    data.update(part["data"])
             elif key == "url":
                 url = part.get("url")
                 media_type = str(part.get("mediaType") or "").lower()
@@ -2123,9 +2146,43 @@ class Handler(BaseHTTPRequestHandler):
                 pass
         if not skill:
             low = text.lower()
-            if (any(k in text for k in ("价格", "商品", "服务", "事实", "报价", "材料", "本体", "证据"))
-                    or "price" in low or "offer" in low):
+            has_task_data = bool(
+                data.get("org_name") or data.get("website") or data.get("store_info")
+                or data.get("reference") or data.get("reference_image")
+                or data.get("prompt") or data.get("mode") or data.get("sec")
+            )
+            asks_facts = (
+                any(k in text for k in (
+                    "价格", "多少钱", "报价", "费用", "收费", "交期", "商品",
+                    "服务范围", "事实", "材料", "本体", "证据",
+                ))
+                or any(k in low for k in (
+                    "price", "pricing", "offer", "catalog", "fact", "evidence", "ontology",
+                ))
+            )
+            actionable = any(k in text for k in (
+                "生成", "制作", "画一", "画张", "改成", "转成",
+            ))
+            if has_task_data and (
+                    data.get("org_name") or data.get("website") or data.get("store_info")):
+                skill = "axo-audit-request"
+            elif has_task_data and (
+                    data.get("sec") or data.get("mode") in (
+                        "text2video", "t2v", "i2v", "image2video")):
+                skill = "video-generation"
+            elif has_task_data and (
+                    data.get("prompt") or data.get("reference")
+                    or data.get("reference_image")
+                    or data.get("mode") in ("text2img", "t2i", "i2i", "img2img")):
+                skill = "image-generation"
+            elif asks_facts and not actionable:
                 skill = "geo-fact-lookup"
+            elif "axo" in low or "审计" in text:
+                skill = "axo-audit-request"
+            elif "视频" in text or "video" in low:
+                skill = "video-generation"
+            elif any(k in text for k in ("图", "照片", "海报", "画")):
+                skill = "image-generation"
 
         if skill in ("geo-fact-lookup", "facts", "fact-lookup"):
             summary, facts = self._a2a_facts()
@@ -2174,7 +2231,9 @@ class Handler(BaseHTTPRequestHandler):
             deadline = time.time() + self.A2A_WAIT_SEC
             while time.time() < deadline:
                 cur = quote_worker.status_for(task_id) or {}
-                if cur.get("status") in self.A2A_TERMINAL:
+                current_state = self.A2A_STATE.get(cur.get("status"), "")
+                if (cur.get("status") in self.A2A_TERMINAL
+                        or current_state in self.A2A_INTERRUPTED):
                     break
                 time.sleep(min(1.0, max(0.05, self.A2A_WAIT_SEC)))
             task = self._a2a_task(task_id, history_length=history_length) or task
@@ -2192,7 +2251,7 @@ class Handler(BaseHTTPRequestHandler):
         task = self._a2a_task(task_id, history_length=history_length)
         if not task:
             return self._a2a_err(rid, -32001, "Task not found", metadata={"taskId": task_id})
-        return self._a2a_reply(rid, result={"task": task})
+        return self._a2a_reply(rid, result=task)
 
     def _a2a_cancel(self, rid, params):
         task_id = str(params.get("id") or params.get("taskId") or "").strip()
@@ -2203,7 +2262,7 @@ class Handler(BaseHTTPRequestHandler):
         if not task:
             return self._a2a_err(rid, -32001, "Task not found", metadata={"taskId": task_id})
         if task["status"]["state"] == "TASK_STATE_CANCELED":
-            return self._a2a_reply(rid, result={"task": task})
+            return self._a2a_reply(rid, result=task)
         if task["status"]["state"] in ("TASK_STATE_COMPLETED", "TASK_STATE_FAILED",
                                        "TASK_STATE_REJECTED"):
             return self._a2a_err(rid, -32002, "Task not cancelable",
@@ -2213,9 +2272,11 @@ class Handler(BaseHTTPRequestHandler):
         if status == "canceled":
             ok = True
         if not ok:
+            latest = self._a2a_task(task_id) or task
             return self._a2a_err(rid, -32002, "Task not cancelable",
-                                 metadata={"taskId": task_id, "state": status})
-        return self._a2a_reply(rid, result={"task": self._a2a_task(task_id)})
+                                 metadata={"taskId": task_id,
+                                           "state": latest["status"]["state"]})
+        return self._a2a_reply(rid, result=self._a2a_task(task_id))
 
     def _a2a_list(self, rid, params):
         ctx = str(params.get("contextId") or "").strip()
@@ -2248,17 +2309,21 @@ class Handler(BaseHTTPRequestHandler):
                                  {"field": "params.status",
                                   "detail": "不是受支持的 TASK_STATE_* 值"})
 
-        last_updated_after = None
-        if params.get("lastUpdatedAfter"):
+        status_timestamp_after = None
+        after_value = params.get("statusTimestampAfter")
+        if after_value is None:
+            # 兼容早期文档中的别名；新客户端应使用规范字段。
+            after_value = params.get("lastUpdatedAfter")
+        if after_value:
             try:
                 dt = datetime.fromisoformat(
-                    str(params["lastUpdatedAfter"]).replace("Z", "+00:00"))
+                    str(after_value).replace("Z", "+00:00"))
                 if dt.tzinfo is None:
                     dt = dt.replace(tzinfo=timezone.utc)
-                last_updated_after = dt.astimezone(timezone.utc).isoformat()
+                status_timestamp_after = self._a2a_utc_timestamp(dt)
             except ValueError:
                 return self._a2a_err(rid, -32602, "Invalid parameters",
-                                     {"field": "params.lastUpdatedAfter",
+                                     {"field": "params.statusTimestampAfter",
                                       "detail": "必须是 ISO 8601 时间"})
 
         tasks = []
@@ -2272,10 +2337,12 @@ class Handler(BaseHTTPRequestHandler):
                 continue
             if status_filter and task["status"]["state"] != status_filter:
                 continue
-            if last_updated_after and task["status"]["timestamp"] < last_updated_after:
+            if (status_timestamp_after
+                    and task["status"]["timestamp"] < status_timestamp_after):
                 continue
             tasks.append(task)
         tasks.sort(key=lambda item: (item["status"]["timestamp"], item["id"]), reverse=True)
+        total_size = len(tasks)
 
         page_token = str(params.get("pageToken") or "").strip()
         if page_token:
@@ -2299,13 +2366,15 @@ class Handler(BaseHTTPRequestHandler):
             "tasks": page,
             "nextPageToken": next_page_token,
             "pageSize": limit,
+            "totalSize": total_size,
         })
 
     def _a2a_post(self):
         content_type = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         if content_type not in ("application/json", "application/a2a+json"):
             return self._a2a_err(None, -32600, "Invalid Request",
-                                 {"detail": "Content-Type 必须是 application/json"})
+                                 {"detail": "Content-Type 必须是 application/json "
+                                            "或 application/a2a+json"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
         except ValueError:
@@ -2344,7 +2413,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._a2a_err(rid, -32004, "Unsupported operation",
                                  {"detail": "本项目不声明 streaming；请用 SendMessage + GetTask"})
         if method in ("CreateTaskPushNotificationConfig", "GetTaskPushNotificationConfig",
-                      "ListTaskPushNotificationConfig", "DeleteTaskPushNotificationConfig"):
+                      "ListTaskPushNotificationConfigs", "DeleteTaskPushNotificationConfig"):
             return self._a2a_err(rid, -32003, "Push notifications not supported")
         if method == "GetExtendedAgentCard":
             return self._a2a_err(rid, -32004, "Unsupported operation",
