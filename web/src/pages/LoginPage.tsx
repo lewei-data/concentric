@@ -152,7 +152,7 @@ export function LoginPage() {
               <div className="login-brand-tag">A2A 服务体系</div>
             </div>
           </div>
-          <p className="login-sub">登录以进入同心元</p>
+          <p className="login-sub">登录以进入同心元 A2A 服务体系</p>
           <div className="login-wx-note" title={wx.reading.reason}>
             <i aria-hidden="true" />
             {wx.manual ? "手选预览" : `今日${wx.reading.ganzhi}日`} · {WUXING[wx.element].fullName}{wx.manual ? "" : "宜用"} · {WUXING[wx.element].motto}

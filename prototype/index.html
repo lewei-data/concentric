@@ -250,7 +250,7 @@
     </div>
     <div class="cmdbar">
       <div class="cmd">
-        <input id="cmd" placeholder="点击员工即可 @他 下指令：@陆清安 今天哪个项目卡住了" />
+        <input id="cmd" placeholder="点击员工即可 @他 下指令：@范玛士 今天哪个项目卡住了" />
         <button id="sendBtn" onclick="sendCmd()">发送</button>
       </div>
       <div id="askHint" class="meta"></div>
@@ -302,7 +302,7 @@
   </div>
   <div class="tabbody" id="tabbody"></div>
 </div>
-<footer>原型：零依赖 Conring 内核 · 规则版 17 员工 · 数据源 DEMO/LIVE 同构（同一 envelope）</footer>
+<footer>原型：零依赖 Conring 内核 · <span id="staffCount">员工编制以名册为准</span> · 数据源 DEMO/LIVE 同构（同一 envelope）</footer>
 
 <div class="dl-mask" id="dlMask" onclick="if(event.target===this)closeDeliverable()">
   <div class="dl-modal">
@@ -329,13 +329,17 @@ const SEATS={
   scout:[132,452],reviewer:[332,452],release_ops:[532,452],kb_manager:[732,452]
 };
 const AGENTS=[
-  ['boss','蒿瑟莫','老板','all','#B45309'],['ceo','陆清安','CEO','all','#0EA5E9'],
-  ['cco','沈青禾','首席创意官','all','#DB2777'],['cto','扶频','CTO','all','#6366F1'],
-  ['pm_wenren','贺平生','产品经理','wenren'],['cw_wenren','陆川','文案编写','wenren'],['vd_wenren','陆离','视频制作','wenren'],
-  ['pm_gou','米珂','产品经理','gou'],['cw_gou','叶秋','文案编写','gou'],['vd_gou','萧执','视频制作','gou'],
-  ['pm_tongxinyuan','姜月初','产品经理','tongxinyuan'],['cw_tongxinyuan','江佑泽','文案编写','tongxinyuan'],['vd_tongxinyuan','崔聿棠','视频制作','tongxinyuan'],
-  ['scout','苏寒','热点采集','all','#0D9488'],['reviewer','顾凛川','审核','all','#DC2626'],
-  ['release_ops','顾景琛','发布与监控','all','#0D9488'],['kb_manager','祁南','知识库管理','all','#0D9488']
+  ['boss','蒿瑟莫','老板','all','#B45309'],
+  ['secretary','苏小满','小秘书','all','#0EA5E9'],
+  ['ceo','范玛士','CEO','all','#0EA5E9'],
+  ['cco','沈如意','首席创意官','all','#DB2777'],
+  ['cto','牛盒码','CTO','all','#6366F1'],
+  ['pm_wenren','贺平生','产品经理','wenren'],['cw_wenren','陆川','配音','wenren'],['vd_wenren','李白','视频制作','wenren'],
+  ['pm_gou','米珂','产品经理','gou'],['cw_gou','叶秋','配音','gou'],['vd_gou','萧执','视频制作','gou'],
+  ['pm_tongxinyuan','姜月初','产品经理','tongxinyuan'],['cw_tongxinyuan','江佑泽','配音','tongxinyuan'],['vd_tongxinyuan','崔聿棠','视频制作','tongxinyuan'],
+  ['scout','柳如烟','热点采集','all','#0D9488'],['reviewer','王大海','审核','all','#DC2626'],
+  ['release_ops','顾景琛','发布与监控','all','#0D9488'],['kb_manager','祁南','知识库管理','all','#0D9488'],
+  ['manual_scout','陈平安','人工采集','all','#0D9488']
 ].map(([id,name,role,pid,color])=>({id,name,role,projectId:pid,
   color:color||PROJECTS[pid].color,status:'idle',task:'',tools:[],tone:TONE[pid]||'跨项目中台'}));
 
@@ -812,7 +816,7 @@ function renderTab(){
       <div class="muted">${(r.evidence||[]).join(' · ')}</div>`).join(''):'<div class="empty">暂无风险单。历史风险单只保存在旧进程内存中，未落盘；新一轮起会自动保存。</div>';
   }else{
     const col=S.collection;
-    const colLine=col&&col.top?`<div class="muted" style="margin-top:4px">采集状态（苏寒）：${escHtml(col.date)} ${escHtml(col.time)} · ${col.count||0} 条 · 榜首 ${escHtml(col.top.repo)} +${escHtml(col.top.stars)}★</div>`:'';
+    const colLine=col&&col.top?`<div class="muted" style="margin-top:4px">采集状态（柳如烟）：${escHtml(col.date)} ${escHtml(col.time)} · ${col.count||0} 条 · 榜首 ${escHtml(col.top.repo)} +${escHtml(col.top.stars)}★</div>`:'';
     body.innerHTML=`<h5>热点</h5>${S.hotspots.slice(-5).map(h=>`<div class="kb-row" data-kind="hotspots" data-id="${escHtml(h.id||'')}" title="${escHtml(h.title)}">· <span class="kb-t">${escHtml(h.title)}</span> <span class="muted">热度 ${h.score}</span></div>`).join('')||'<div class="empty">暂无热点</div>'}${colLine}
       <h5 style="margin-top:8px">知识库（${S.knowledge.count||0} 条）</h5>
       ${(S.knowledge.latest||[]).map(k=>`<div class="kb-row" data-kind="knowledge" data-id="${escHtml(k.id||'')}" title="${escHtml(k.title)}">· <span class="kb-t">${escHtml(k.summary||k.title)}</span> <span class="muted">${escHtml(k.projectId||'')}</span></div>`).join('')||'<div class="empty">暂无归档</div>'}`;
@@ -911,7 +915,15 @@ function mergeHotspot(list,h){
   if(i>=0)list[i]=Object.assign({},list[i],h); else list.push(h);
   return list;
 }
-function renderAll(){renderMap();renderKPIs();renderPipeline();renderDeliverables();renderApproval();renderMeeting();renderTab();/*事件流单独*/}
+function renderStaffCount(){
+  const all=Object.values(S.agents||{});
+  const el=document.getElementById('staffCount');
+  if(!el) return;
+  if(!all.length){el.textContent='员工编制加载中…';return;}
+  const ai=all.filter(a=>a.id!=='boss').length;
+  el.textContent=`名册 ${all.length} 条（老板 1 + AI 员工 ${ai}）`;
+}
+function renderAll(){renderStaffCount();renderMap();renderKPIs();renderPipeline();renderDeliverables();renderApproval();renderMeeting();renderTab();/*事件流单独*/}
 
 /* config-reload：重新拉全量状态，整体替换员工/项目后重绘组织地图 */
 async function refreshState(){

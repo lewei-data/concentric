@@ -407,10 +407,10 @@ export function HomePage() {
   // 创作漏斗与工厂生命周期对齐：创意池 → CCO 审批进厂 → 生产中 → 已出厂
   // 每一段也可点，落到对应的素材/作品清单，避免只剩一个孤零零的数字
   const funnel = useMemo(() => [
-    { key: "idea", label: "创意池", value: ins?.counts?.total ?? 0, hint: "热点 / 视频 / 蒸馏", to: "/materials?tab=idea" },
-    { key: "entered", label: "审批进厂", value: facets?.total ?? 0, hint: "CCO 发流水号", to: "/works" },
-    { key: "doing", label: "生产中", value: metrics.doing, hint: "在制流水线", to: "/works?metric=doing" },
-    { key: "shipped", label: "已出厂", value: metrics.shipped, hint: "质检通过", to: "/works?metric=shipped&view=grid" },
+    { key: "idea", label: "需求池", value: ins?.counts?.total ?? 0, hint: "公开需求 / 素材", to: "/materials?tab=idea" },
+    { key: "entered", label: "受理审批", value: facets?.total ?? 0, hint: "受理并编号", to: "/works" },
+    { key: "doing", label: "处理中", value: metrics.doing, hint: "在制服务任务", to: "/works?metric=doing" },
+    { key: "shipped", label: "已交付", value: metrics.shipped, hint: "质检通过", to: "/works?metric=shipped&view=grid" },
   ], [ins, facets, metrics.doing, metrics.shipped]);
 
   const people = useMemo(() => {
@@ -489,20 +489,20 @@ export function HomePage() {
   // 每个数字都带下钻地址：口径由后端 metric 复用同一套判断，点进去看到的清单就是这里统计出的那批作品。
   // 成片类（总数/当天出厂/已出厂）默认走缩略图，其余默认列表，用户仍可在成品仓库页自由切换。
   const kpis = [
-    { key: "total", label: "作品总数", value: metrics.totalWorks, hint: `${facets?.withFinal ?? 0} 件已成片`, tone: "", to: "/works?view=grid" },
-    { key: "done", label: "当天出厂", value: metrics.doneToday, hint: "今天质检通过", tone: "ok", to: "/works?metric=today&view=grid" },
-    { key: "doing", label: "生产中", value: metrics.doing, hint: "在制流水线", tone: "", to: "/works?metric=doing" },
-    { key: "shipped", label: "已出厂", value: metrics.shipped, hint: "质检通过", tone: "ok", to: "/works?metric=shipped&view=grid" },
+    { key: "total", label: "服务产出", value: metrics.totalWorks, hint: `${facets?.withFinal ?? 0} 件已交付`, tone: "", to: "/works?view=grid" },
+    { key: "done", label: "当天交付", value: metrics.doneToday, hint: "今天质检通过", tone: "ok", to: "/works?metric=today&view=grid" },
+    { key: "doing", label: "处理中", value: metrics.doing, hint: "在制服务任务", tone: "", to: "/works?metric=doing" },
+    { key: "shipped", label: "已交付", value: metrics.shipped, hint: "质检通过", tone: "ok", to: "/works?metric=shipped&view=grid" },
     { key: "interrupted", label: "已中断", value: metrics.interrupted, hint: "待续跑/处理", tone: "warn", to: "/works?metric=interrupted" },
-    { key: "failing", label: "受阻 / 滞销", value: metrics.failing, hint: "中断/未过审/停滞", tone: "danger", to: "/works?metric=failing" },
+    { key: "failing", label: "受阻 / 积压", value: metrics.failing, hint: "中断/未过审/停滞", tone: "danger", to: "/works?metric=failing" },
   ];
 
   return (
     <section className="page ceo">
       <div className="page-head">
         <div>
-          <h1>总览</h1>
-          <p className="muted home-sub">CEO 视角 · 从作品运营到人员分工与系统运行的一屏概览</p>
+          <h1>服务总览</h1>
+          <p className="muted home-sub">A2A 服务视角 · 公开发现、服务能力、任务与运行状态一屏概览</p>
         </div>
         <span className="muted nowrap">
           {state?.serverTime ? `服务时间 ${state.serverTime.replace("T", " ").slice(0, 19)}` : "连接中…"}
@@ -550,7 +550,7 @@ export function HomePage() {
             key={k.key}
             to={k.to}
             className={`ceo-kpi ceo-kpi-link${k.tone ? ` ceo-kpi-${k.tone}` : ""}`}
-            title={`查看「${k.label}」的 ${k.value} 件作品明细`}
+            title={`查看「${k.label}」的 ${k.value} 件产出明细`}
           >
             <span className="ceo-kpi-label">{k.label}</span>
             <b className="ceo-kpi-value">{k.value}</b>
@@ -559,18 +559,18 @@ export function HomePage() {
         ))}
       </div>
 
-      {/* 2. 作品表现 */}
+      {/* 2. 服务产出表现 */}
       <div className="ceo-grid-2">
         <section className="card ceo-block">
           <div className="block-head">
             <div>
-              <h2>热门作品 · 上线表现</h2>
-              <p className="muted">已出厂作品按质检结论与出厂时间排序</p>
+              <h2>热门服务产出 · 交付表现</h2>
+              <p className="muted">已交付产出按质检结论与交付时间排序</p>
             </div>
             <Link to="/works" className="ceo-more">成品仓库 →</Link>
           </div>
           {hotWorks.length === 0 ? (
-            <p className="muted">暂无已出厂作品，流水线质检通过后转入这里。</p>
+            <p className="muted">暂无已交付产出，流水线质检通过后转入这里。</p>
           ) : (
             <div className="ceo-list">
               {hotWorks.map((w, i) => (
@@ -581,11 +581,11 @@ export function HomePage() {
                     <div className="ceo-row-sub">
                       <span className="ceo-dot" style={{ background: projColor(w.projectId) }} />
                       {w.projectName} · {w.workshopNo ? `${w.workshopNo}号车间 · ${w.craftName}` : w.stageName}
-                      {w.shippedAt ? ` · 出厂 ${shortTime(w.shippedAt)}` : ""}
+                      {w.shippedAt ? ` · 交付 ${shortTime(w.shippedAt)}` : ""}
                     </div>
                   </div>
                   <span className={`ceo-pill${w.reviewPass === true ? " is-ok" : ""}`}>
-                    {w.reviewPass === true ? "质检通过" : w.reviewPass === false ? "未通过" : "已出厂"}
+                    {w.reviewPass === true ? "质检通过" : w.reviewPass === false ? "未通过" : "已交付"}
                   </span>
                 </div>
               ))}
@@ -596,13 +596,13 @@ export function HomePage() {
         <section className="card ceo-block">
           <div className="block-head">
             <div>
-              <h2>滞销 / 受阻作品</h2>
-              <p className="muted">流水中断、质检未通过、或制作长期停滞</p>
+              <h2>受阻 / 积压产出</h2>
+              <p className="muted">流水中断、质检未通过、或处理长期停滞</p>
             </div>
             <Link to="/works" className="ceo-more">全部 →</Link>
           </div>
           {blockedWorks.length === 0 ? (
-            <p className="muted">当前没有受阻作品，产线通畅。</p>
+            <p className="muted">当前没有受阻产出，服务链路通畅。</p>
           ) : (
             <div className="ceo-list">
               {blockedWorks.map(({ w, reason }) => (
@@ -623,12 +623,12 @@ export function HomePage() {
         </section>
       </div>
 
-      {/* 3. 创作流水线 */}
+      {/* 3. 服务生产流水线 */}
       <section className="card ceo-block">
         <div className="block-head">
           <div>
-            <h2>创作流水线</h2>
-            <p className="muted">创意池 → CCO 审批进厂 → 生产中 → 已出厂 的当前分布（与加工厂一致）</p>
+            <h2>服务生产流水线</h2>
+            <p className="muted">需求池 → 受理审批 → 处理中 → 已交付 的当前分布（与加工厂一致）</p>
           </div>
           <span className="pill-count">共 {metrics.totalWorks} 件在管</span>
         </div>
@@ -665,7 +665,7 @@ export function HomePage() {
           <div>
             <h2>工位图 · 任务分配</h2>
             <p className="muted">
-              在岗 {floorAgents.length} 人 · 执行中 {statusSummary.working} · 会议中 {statusSummary.meeting} · 待命 {statusSummary.idle} · 已交付 {statusSummary.done}
+              名册 {agents.length} 人 · 在岗 {floorAgents.length} 人 · 执行中 {statusSummary.working} · 会议中 {statusSummary.meeting} · 待命 {statusSummary.idle} · 已交付 {statusSummary.done}
             </p>
           </div>
           <div className="floor-legend">
@@ -845,15 +845,15 @@ export function HomePage() {
       <section className="card ceo-block">
         <div className="block-head">
           <div>
-            <h2>出厂后流程</h2>
+            <h2>交付后流程</h2>
             <p className="muted">
               发布审批（需老板拍板）→ 发布 → 知识归档 → 汇报生成；卡住的环节在此可见
             </p>
           </div>
-          <span className="pill-count">{shippedProducts.length} 件已出厂</span>
+          <span className="pill-count">{shippedProducts.length} 件已交付</span>
         </div>
         {shippedProducts.length === 0 ? (
-          <p className="muted">暂无已出厂作品。流水线质检通过出厂后，后段流程在这里跟踪。</p>
+          <p className="muted">暂无已交付产出。流水线质检通过并交付后，后段流程在这里跟踪。</p>
         ) : (
           <div className="ceo-list">
             {shippedProducts.map((p) => {

@@ -7,10 +7,15 @@ import type { OpcUser } from "../types";
 import AssistantWidget from "./AssistantWidget";
 import { WuxingBadge, WuxingLogo } from "./WuxingLogo";
 
-// 主导航顺序：总览 → 热点 → 素材 → 加工厂 → 成品仓库 → 知识库 → 消息中心 → 运维监控
-// 消息中心与运维监控在末尾动态追加（前者仅老板可见）
+// A2A 服务主链：总览 → 服务能力 → 服务运维；内容生产模块保留但归入次级分组
 const PRIMARY_NAV = [
-  { to: "/", label: "总览", end: true },
+  { to: "/", label: "服务总览", end: true },
+  { to: "/toolbox", label: "服务能力" },
+  { to: "/ops", label: "服务运维" },
+];
+
+// 内容生产链路：与 A2A 对外服务解耦，避免占用主链导航
+const CONTENT_NAV = [
   { to: "/hotspots", label: "热点" },
   { to: "/materials", label: "素材" },
   { to: "/factory", label: "加工厂" },
@@ -49,8 +54,6 @@ export function Layout() {
   };
 
   const navItems = [...PRIMARY_NAV];
-  if (isOwner) navItems.push({ to: "/messages", label: "消息中心", end: false });
-  navItems.push({ to: "/ops", label: "运维监控", end: false });
 
   return (
     <div className="app">
@@ -70,12 +73,24 @@ export function Layout() {
                 {item.label}
               </NavLink>
             ))}
+            <span className="nav-divider" aria-hidden="true" />
+            <span className="nav-group-label">内容生产（非 A2A 主链）</span>
+            {CONTENT_NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} className="nav-sub">
+                {item.label}
+              </NavLink>
+            ))}
+            {isOwner && (
+              <NavLink to="/messages" className="nav-sub">
+                消息中心
+              </NavLink>
+            )}
           </nav>
 
           <nav className="nav nav-extra" aria-label="场景入口">
             <span className="nav-divider" aria-hidden="true" />
             {/* 办公室改为从会议室进入，此处让位给工具箱（单技能手工验证） */}
-            <NavLink to="/toolbox" className="nav-icon-btn" title="工具箱">
+            <NavLink to="/toolbox" className="nav-icon-btn" title="服务能力（工具）">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
               </svg>
@@ -96,7 +111,7 @@ export function Layout() {
             <button
               type="button"
               className="user-entry"
-              title="个人菜单（基本信息 / 组织配置 / GEO 配置 / 退出登录）"
+              title="个人菜单（基本信息 / 团队与组织 / A2A 与 GEO 配置 / 退出登录）"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
@@ -150,14 +165,14 @@ export function Layout() {
                       role="menuitem"
                       onClick={() => { setMenuOpen(false); navigate("/org"); }}
                     >
-                      组织配置
+                      团队与组织
                     </button>
                     <button
                       type="button"
                       role="menuitem"
                       onClick={() => { setMenuOpen(false); navigate("/geo"); }}
                     >
-                      GEO 配置
+                      A2A 与 GEO 配置
                     </button>
                   </>
                 )}

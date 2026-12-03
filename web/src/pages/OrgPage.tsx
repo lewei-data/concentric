@@ -40,7 +40,7 @@ type LlmProfile = {
 };
 
 const TABS = [
-  ["staff", "人员与岗位"],
+  ["staff", "团队与岗位"],
   ["channel", "模型通道"],
   ["policy", "制度"],
   ["soul", "性格与技能"],
@@ -259,7 +259,12 @@ export function OrgPage() {
   return (
     <section className="page">
       <div className="page-head">
-        <h1>组织配置</h1>
+        <div>
+          <h1>团队与组织</h1>
+          <p className="muted">
+            名册 {agents.length} 条 · 老板 1 人 · AI 员工 {agents.filter((a) => a.id !== "boss").length} 名
+          </p>
+        </div>
         <div className="tabbar">
           {TABS.map(([key, label]) => (
             <button

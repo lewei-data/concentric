@@ -181,6 +181,18 @@ def merge_status(workspace, rid, values):
     os.replace(tmp, path)
 
 
+def request_product(workspace, rid):
+    try:
+        with open(os.path.join(workspace, "quote-requests.jsonl"), encoding="utf-8") as f:
+            for line in f:
+                item = json.loads(line)
+                if isinstance(item, dict) and item.get("requestId") == rid:
+                    return str(item.get("product") or "")
+    except (FileNotFoundError, ValueError):
+        pass
+    return ""
+
+
 def print_report():
     ok = all(item[1] for item in RESULTS)
     print("\n" + "=" * 60)
@@ -362,31 +374,89 @@ def main():
                 got1,
             )
 
-            example_context = "ctx-" + secrets.token_hex(16)
-            example = rpc(base, {
-                "jsonrpc": "2.0", "id": 5.1, "method": "SendMessage",
-                "params": {
-                    "contextId": example_context,
-                    "configuration": {"returnImmediately": True},
-                    "message": message(
-                        "m-card-example",
-                        context_id=example_context,
-                        parts=[{"text": "生成一张深蓝色科技感的抽象背景图，16:9。"}],
-                    ),
-                },
-            })
-            example_task = (example.get("result") or {}).get("task") or {}
+            expected_products = {
+                "image-generation": "image",
+                "video-generation": "video",
+            }
+            example_results = {}
+            example_count = 0
+            examples_ok = True
+            for skill in card.get("skills", []):
+                if not isinstance(skill, dict):
+                    continue
+                skill_id = str(skill.get("id") or "")
+                for index, example_text in enumerate(skill.get("examples") or []):
+                    example_count += 1
+                    example_context = "ctx-" + secrets.token_hex(16)
+                    response = rpc(base, {
+                        "jsonrpc": "2.0",
+                        "id": f"card-{skill_id}-{index}",
+                        "method": "SendMessage",
+                        "params": {
+                            "contextId": example_context,
+                            "configuration": {"returnImmediately": True},
+                            "message": message(
+                                f"m-card-{skill_id}-{index}",
+                                context_id=example_context,
+                                parts=[{"text": str(example_text)}],
+                            ),
+                        },
+                    })
+                    result = response.get("result") or {}
+                    label = f"{skill_id}[{index}]"
+                    if skill_id in expected_products:
+                        task = result.get("task") or {}
+                        product = request_product(workspace, task.get("id", ""))
+                        item_ok = (
+                            bool(task.get("id"))
+                            and task.get("contextId") == example_context
+                            and product == expected_products[skill_id]
+                        )
+                        example_results[label] = product or "unrouted"
+                        if task.get("id"):
+                            rpc(base, {
+                                "jsonrpc": "2.0",
+                                "id": "cancel-" + task["id"],
+                                "method": "CancelTask",
+                                "params": {"id": task["id"]},
+                            })
+                    else:
+                        reply_message = result.get("message") or {}
+                        reply_text = " ".join(
+                            str(part.get("text") or "")
+                            for part in reply_message.get("parts", [])
+                            if isinstance(part, dict)
+                        )
+                        if skill_id == "axo-audit-request":
+                            missing = set()
+                            for part in reply_message.get("parts", []):
+                                payload = part.get("data") if isinstance(part, dict) else None
+                                if isinstance(payload, dict):
+                                    missing.update(
+                                        str(item) for item in payload.get("missing") or []
+                                    )
+                            item_ok = (
+                                bool(reply_message)
+                                and {"org_name", "website", "store_info"}.issubset(missing)
+                                and "未识别的 skill" not in reply_text
+                            )
+                            example_results[label] = sorted(missing) or "unrouted"
+                        else:
+                            item_ok = (
+                                bool(reply_message)
+                                and any("data" in part for part in reply_message.get("parts", [])
+                                        if isinstance(part, dict))
+                                and "未识别的 skill" not in reply_text
+                            )
+                            example_results[label] = "facts" if item_ok else "unrouted"
+                    examples_ok = examples_ok and item_ok
             record(
-                "Agent Card 文本示例可路由到 image-generation",
-                bool(example_task.get("id"))
-                and example_task.get("contextId") == example_context,
-                example_task,
+                "Agent Card 全部文本示例可路由到对应技能",
+                examples_ok
+                and example_count > 0
+                and len(example_results) == example_count,
+                example_results,
             )
-            if example_task.get("id"):
-                rpc(base, {
-                    "jsonrpc": "2.0", "id": 5.2, "method": "CancelTask",
-                    "params": {"id": example_task["id"]},
-                })
 
             second = rpc(base, {
                 "jsonrpc": "2.0", "id": 6, "method": "SendMessage",

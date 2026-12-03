@@ -2177,9 +2177,11 @@ class Handler(BaseHTTPRequestHandler):
                 skill = "image-generation"
             elif asks_facts and not actionable:
                 skill = "geo-fact-lookup"
-            elif "axo" in low or "审计" in text:
+            elif "axo" in low or any(k in text for k in ("审计", "复述")):
                 skill = "axo-audit-request"
-            elif "视频" in text or "video" in low:
+            elif any(k in text for k in (
+                    "视频", "影片", "动画", "镜头", "慢动作",
+            )) or "video" in low:
                 skill = "video-generation"
             elif any(k in text for k in ("图", "照片", "海报", "画")):
                 skill = "image-generation"
