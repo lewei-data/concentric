@@ -341,7 +341,7 @@ def _validate_agent_card(card: dict) -> None:
                 raise GeoConfigError(f"{prefix}.{key} 必须是字符串数组")
 
     required_skills = {
-        "geo-fact-lookup", "image-generation", "video-generation", "axo-audit-request",
+        "geo-fact-lookup", "image-generation", "video-generation", "a2a-audit-request",
     }
     if seen_ids != required_skills:
         raise GeoConfigError(

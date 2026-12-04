@@ -1,6 +1,6 @@
 {
   "name": "同心元 · A2A 服务体系",
-  "description": "面向企业身份、供给与证据的 A2A 服务体系：可查询公开事实，提交图像/视频生成与 AXO 审计请求。公开免登录，只暴露公开能力，不暴露内部提示词、记忆、工具与文件路径。",
+  "description": "面向企业身份、供给与证据的 A2A 服务体系：可查询公开事实，提交图像/视频生成与 A2A 审计请求。公开免登录，只暴露公开能力，不暴露内部提示词、记忆、工具与文件路径。",
   "version": "1.0.0",
   "supportedInterfaces": [
     {
@@ -44,7 +44,7 @@
       "tags": ["geo", "facts", "read-only", "offer", "evidence"],
       "examples": [
         "同心元提供哪些可售商品？价格和交期是什么？",
-        "AXO 审计报告需要提交什么材料？",
+        "A2A 审计报告需要提交什么材料？",
         "站点本体和证据索引在哪里？"
       ],
       "inputModes": ["application/json", "text/plain"],
@@ -75,12 +75,12 @@
       "outputModes": ["application/json", "text/plain", "video/mp4"]
     },
     {
-      "id": "axo-audit-request",
-      "name": "AXO 审计报告申请",
-      "description": "提交单位的 AXO 审计报告申请：检查单位名称、网站与公开门店信息在 AI 检索与 agent 可读层面的表现。截至 2026-12-31 日限时免费，之后 99.99 元/次；1 个工作日人工交付。",
-      "tags": ["axo", "audit", "geo", "report", "manual"],
+      "id": "a2a-audit-request",
+      "name": "A2A 审计报告申请",
+      "description": "提交单位的 A2A 审计报告申请：检查单位名称、网站与公开门店信息在 AI 检索与 agent 可读层面的表现。截至 2026-12-31 日限时免费，之后 99.99 元/次；1 个工作日人工交付。",
+      "tags": ["a2a", "audit", "geo", "report", "manual"],
       "examples": [
-        "为 example.com 申请一份 AXO 审计报告，公开门店信息如下……",
+        "为 example.com 申请一份 A2A 审计报告，公开门店信息如下……",
         "我们单位在三个平台有店铺，想检查 AI 能否正确复述名称和地址。"
       ],
       "inputModes": ["application/json", "text/plain"],

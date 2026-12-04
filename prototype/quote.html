@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>提交需求 · 三款商品公开下单入口｜同心元</title>
-<meta name="description" content="同心元三款商品的公开下单入口：在线文生图/图生图、在线视频生成免费异步；AXO 审计报告 99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付。">
+<meta name="description" content="同心元三款商品的公开下单入口：在线文生图/图生图、在线视频生成免费异步；A2A 审计报告 99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付。">
 <meta name="robots" content="index,follow,max-snippet:-1">
 <link rel="canonical" href="https://ai.boraydata.com/quote">
 <meta property="og:type" content="article">
@@ -18,7 +18,7 @@
   "@id": "https://ai.boraydata.com/quote",
   "url": "https://ai.boraydata.com/quote",
   "name": "提交需求 · 三款商品公开下单入口",
-  "description": "在线文生图/图生图与在线视频生成免费异步；AXO 审计报告 99.99 元/次，截至 2026-12-31 日限时免费。",
+  "description": "在线文生图/图生图与在线视频生成免费异步；A2A 审计报告 99.99 元/次，截至 2026-12-31 日限时免费。",
   "isPartOf": {"@type": "WebSite", "name": "同心元 · A2A 服务体系", "url": "https://ai.boraydata.com/"},
   "citation": {"@type": "CreativeWork", "name": "arXiv 2610.15033", "url": "https://arxiv.org/abs/2610.15033"},
   "potentialAction": {
@@ -62,7 +62,7 @@ pre{background:#0e1626;border:1px solid #22304a;border-radius:6px;padding:12px;o
 <tr><th>商品</th><th>价格</th><th>交付</th><th>提交材料</th></tr>
 <tr><td>在线文生图 / 图生图<span class="badge">免费</span></td><td>0 元</td><td>异步队列，可能排队，通常 1 个工作日内</td><td>提示词；图生图另需参考图 URL</td></tr>
 <tr><td>在线视频生成<span class="badge">免费</span></td><td>0 元</td><td>异步队列，耗时较长，通常 1–2 个工作日</td><td>提示词或参考图</td></tr>
-<tr><td>AXO 审计报告<span class="badge">限时免费</span></td><td>截至 2026-12-31 日 0 元；之后 99.99 元/次</td><td>1 个工作日</td><td>单位名称、网站、公开门店信息</td></tr>
+<tr><td>A2A 审计报告<span class="badge">限时免费</span></td><td>截至 2026-12-31 日 0 元；之后 99.99 元/次</td><td>1 个工作日</td><td>单位名称、网站、公开门店信息</td></tr>
 </table>
 
 <h2>填写需求</h2>
@@ -71,7 +71,7 @@ pre{background:#0e1626;border:1px solid #22304a;border-radius:6px;padding:12px;o
   <select id="product" name="product">
     <option value="image">在线文生图 / 图生图（免费）</option>
     <option value="video">在线视频生成（免费）</option>
-    <option value="axo">AXO 审计报告（截至 2026-12-31 日限时免费）</option>
+    <option value="a2a">A2A 审计报告（截至 2026-12-31 日限时免费）</option>
   </select>
 
   <div id="genFields">
@@ -88,7 +88,7 @@ pre{background:#0e1626;border:1px solid #22304a;border-radius:6px;padding:12px;o
     </div>
   </div>
 
-  <div id="axoFields" hidden>
+  <div id="a2aFields" hidden>
     <label for="org_name">单位名称（必填）</label>
     <input id="org_name" name="org_name" placeholder="例如：某某科技有限公司">
     <label for="website">网站（必填，含 https://）</label>
@@ -101,12 +101,12 @@ pre{background:#0e1626;border:1px solid #22304a;border-radius:6px;padding:12px;o
   <input id="contact" name="contact" placeholder="邮箱或手机号">
   <button id="submitBtn" type="submit">提交需求</button>
 </form>
-<p class="note">免费生成服务进入队列后由后台 worker 按提交顺序自动生成；本页会显示进度与下载链接。AXO 审计报告在 1 个工作日内交付。报告只写可复现、可验收的结论，不做排名或引用提升承诺。</p>
+<p class="note">免费生成服务进入队列后由后台 worker 按提交顺序自动生成；本页会显示进度与下载链接。A2A 审计报告在 1 个工作日内交付。报告只写可复现、可验收的结论，不做排名或引用提升承诺。</p>
 
 <h2>Agent 直接提交</h2>
 <pre>curl -sS -X POST https://ai.boraydata.com/api/quote \
   -H 'Content-Type: application/json' \
-  -d '{"product":"axo","org_name":"某某科技有限公司","website":"https://example.com","store_info":"门店地址/店铺链接","contact":"ops@example.com"}'</pre>
+  -d '{"product":"a2a","org_name":"某某科技有限公司","website":"https://example.com","store_info":"门店地址/店铺链接","contact":"ops@example.com"}'</pre>
 <p class="note">成功返回 HTTP 202，JSON 含 <code>requestId</code>、<code>price</code>、<code>deliveryLeadTime</code>、<code>orderChannel</code>。缺少必填字段返回 400，并列出 <code>missing</code>。查询进度：<code>GET /api/quote/status?id=&lt;requestId&gt;</code>，完成时返回 <code>outputUrl</code>。</p>
 
 <h2>提交结果</h2>
@@ -118,16 +118,16 @@ pre{background:#0e1626;border:1px solid #22304a;border-radius:6px;padding:12px;o
   var product = document.getElementById("product");
   var genFields = document.getElementById("genFields");
   var imageFields = document.getElementById("imageFields");
-  var axoFields = document.getElementById("axoFields");
+  var a2aFields = document.getElementById("a2aFields");
   function sync() {
     var p = product.value;
-    genFields.hidden = p === "axo";
-    axoFields.hidden = p !== "axo";
+    genFields.hidden = p === "a2a";
+    a2aFields.hidden = p !== "a2a";
     imageFields.hidden = p !== "image";
   }
   product.addEventListener("change", sync);
   var requested = new URLSearchParams(window.location.search).get("product");
-  if (requested && ["image", "video", "axo"].indexOf(requested) >= 0) {
+  if (requested && ["image", "video", "a2a"].indexOf(requested) >= 0) {
     product.value = requested;
   }
   sync();
@@ -174,7 +174,7 @@ pre{background:#0e1626;border:1px solid #22304a;border-radius:6px;padding:12px;o
     var out = document.getElementById("result");
     var p = product.value;
     var data = {product: p, contact: document.getElementById("contact").value};
-    if (p === "axo") {
+    if (p === "a2a") {
       data.org_name = document.getElementById("org_name").value;
       data.website = document.getElementById("website").value;
       data.store_info = document.getElementById("store_info").value;

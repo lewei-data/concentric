@@ -64,7 +64,7 @@ ex:Capability_a2a a ex:Capability ;
     ex:agentCard <https://ai.boraydata.com/.well-known/agent-card.json> ;
     ex:endpoint <https://ai.boraydata.com/a2a/v1> ;
     ex:protocolVersion "1.0" ;
-    ex:skill "geo-fact-lookup" , "image-generation" , "video-generation" , "axo-audit-request" ;
+    ex:skill "geo-fact-lookup" , "image-generation" , "video-generation" , "a2a-audit-request" ;
     ex:authentication "public"@en ;
     ex:note "不声明 streaming、pushNotifications 与 extendedAgentCard；按来源 IP 限流。"@zh .
 
@@ -86,12 +86,12 @@ ex:Service_video a schema:Service ;
     schema:provider ex:Org_tongxinyuan ;
     schema:offers ex:Offer_video .
 
-ex:Service_axo a schema:Service ;
-    schema:name "AXO 审计报告"@zh ;
+ex:Service_a2a_audit a schema:Service ;
+    schema:name "A2A 审计报告"@zh ;
     schema:serviceType "AI 可读性与检索审计"@zh ;
-    schema:description "面向单位的 AXO 审计报告：检查单位名称、网站与公开门店信息在 AI 检索与 agent 可读层面的表现。"@zh ;
+    schema:description "面向单位的 A2A 审计报告：检查单位名称、网站与公开门店信息在 AI 检索与 agent 可读层面的表现。"@zh ;
     schema:provider ex:Org_tongxinyuan ;
-    schema:offers ex:Offer_axo .
+    schema:offers ex:Offer_a2a_audit .
 
 ex:Offer_image a schema:Offer ;
     schema:name "在线文生图 / 图生图"@zh ;
@@ -149,13 +149,13 @@ ex:Offer_video a schema:Offer ;
     ex:acceptanceCriterion "视频为 MP4 且可被浏览器直接播放"@zh ;
     ex:transactionStatus ex:AgentOrderable .
 
-ex:Offer_axo a schema:Offer ;
-    schema:name "AXO 审计报告"@zh ;
+ex:Offer_a2a_audit a schema:Offer ;
+    schema:name "A2A 审计报告"@zh ;
     schema:description "截至 2026-12-31 日限时免费，之后 99.99 元/次；1 个工作日交付。"@zh ;
-    schema:url <https://ai.boraydata.com/offer.json#axo> ;
-    schema:sku "TXY-AXO-REPORT" ;
+    schema:url <https://ai.boraydata.com/offer.json#a2a-audit> ;
+    schema:sku "TXY-A2A-REPORT" ;
     schema:seller ex:Org_tongxinyuan ;
-    schema:itemOffered ex:Service_axo ;
+    schema:itemOffered ex:Service_a2a_audit ;
     schema:availability <https://schema.org/InStock> ;
     schema:priceSpecification [
         a schema:UnitPriceSpecification ;
@@ -179,7 +179,7 @@ ex:Offer_axo a schema:Offer ;
     ex:requiredInput "单位名称"@zh ;
     ex:requiredInput "网站"@zh ;
     ex:requiredInput "公开门店信息（地址/平台店铺链接等）"@zh ;
-    ex:deliverable "AXO 审计报告（评分表、缺陷清单、复现命令、验收判据）"@zh ;
+    ex:deliverable "A2A 审计报告（评分表、缺陷清单、复现命令、验收判据）"@zh ;
     ex:deliverable "问题清单与整改优先级（P0/P1/P2/P3）"@zh ;
     ex:deliverable "复测命令与公开证据索引"@zh ;
     ex:acceptanceCriterion "报告在 1 个工作日内交付"@zh ;
@@ -233,13 +233,13 @@ ex:EvidencePage_publicLanding a schema:WebPage ;
 ex:EvidencePage_service a schema:WebPage ;
     schema:url <https://ai.boraydata.com/service> ;
     schema:name "服务范围与可售商品"@zh ;
-    schema:about ex:Service_a2a , ex:Service_image , ex:Service_video , ex:Service_axo ;
+    schema:about ex:Service_a2a , ex:Service_image , ex:Service_video , ex:Service_a2a_audit ;
     schema:citation ex:Evidence_arxiv261015033 .
 
 ex:EvidencePage_pricing a schema:WebPage ;
     schema:url <https://ai.boraydata.com/pricing> ;
     schema:name "计价口径"@zh ;
-    schema:about ex:Offer_image , ex:Offer_video , ex:Offer_axo ;
+    schema:about ex:Offer_image , ex:Offer_video , ex:Offer_a2a_audit ;
     schema:citation ex:Evidence_arxiv261015033 .
 
 ex:EvidencePage_a2a a schema:WebPage ;

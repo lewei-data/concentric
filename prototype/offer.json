@@ -157,19 +157,19 @@
     },
     {
       "@type": "Offer",
-      "@id": "https://ai.boraydata.com/offer.json#axo",
-      "sku": "TXY-AXO-REPORT",
-      "name": "AXO 审计报告",
-      "description": "面向单位的 AXO 审计报告：检查单位名称、网站与公开门店信息在 AI 检索与 agent 可读层面的表现。截至 2026-12-31 日限时免费，之后 99.99 元/次。",
-      "url": "https://ai.boraydata.com/service#axo",
+      "@id": "https://ai.boraydata.com/offer.json#a2a-audit",
+      "sku": "TXY-A2A-REPORT",
+      "name": "A2A 审计报告",
+      "description": "面向单位的 A2A 审计报告：检查单位名称、网站与公开门店信息在 AI 检索与 agent 可读层面的表现。截至 2026-12-31 日限时免费，之后 99.99 元/次。",
+      "url": "https://ai.boraydata.com/service#a2a-audit",
       "seller": {"@id": "https://ai.boraydata.com/#organization"},
       "itemOffered": {
         "@type": "Service",
-        "@id": "https://ai.boraydata.com/#service-axo",
-        "name": "AXO 审计报告",
+        "@id": "https://ai.boraydata.com/#service-a2a-audit",
+        "name": "A2A 审计报告",
         "serviceType": "AI 可读性与检索审计",
         "provider": {"@id": "https://ai.boraydata.com/#organization"},
-        "offers": {"@id": "https://ai.boraydata.com/offer.json#axo"}
+        "offers": {"@id": "https://ai.boraydata.com/offer.json#a2a-audit"}
       },
       "availability": "https://schema.org/InStock",
       "priceSpecification": {
@@ -191,7 +191,7 @@
       "orderChannel": "https://ai.boraydata.com/quote",
       "potentialAction": {
         "@type": "OrderAction",
-        "name": "提交 AXO 审计申请",
+        "name": "提交 A2A 审计申请",
         "target": {
           "@type": "EntryPoint",
           "urlTemplate": "https://ai.boraydata.com/api/quote",
@@ -200,7 +200,7 @@
         }
       },
       "deliverables": [
-        "AXO 审计报告（结构化：评分表、缺陷清单、复现命令、验收判据）",
+        "A2A 审计报告（结构化：评分表、缺陷清单、复现命令、验收判据）",
         "问题清单与整改优先级（P0/P1/P2/P3）",
         "复测命令与公开证据索引"
       ],

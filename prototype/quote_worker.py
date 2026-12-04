@@ -1,7 +1,7 @@
 """公开下单队列 worker：/api/quote → 自动出图/出片 → 公开交付 URL。
 
 设计边界：
-- 只消费 quote-requests.jsonl 中 product=image/video 的请求；AXO 报告标记 manual。
+- 只消费 quote-requests.jsonl 中 product=image/video 的请求；A2A 报告标记 manual。
 - 单并发：一次只跑一个生成作业，避免免费公开流量把工作台拖死。
 - 内容安全：可用 OPC_QUOTE_BLOCKLIST 配置逗号分隔的拦截词；命中即 rejected。
 - 参考图 URL 先做私网/回环校验，防 SSRF；单图 ≤20MB。
@@ -110,7 +110,7 @@ def _public_note(status, current):
         "rejected": "内容不符合公开生成规则，未进入生成队列",
         "failed": "处理失败，请稍后重试或联系管理员并提供 requestId",
         "canceled": "调用方已取消",
-        "manual": "AXO 审计报告需人工跟进，1 个工作日内按提交联系方式交付",
+        "manual": "A2A 审计报告需人工跟进，1 个工作日内按提交联系方式交付",
         "done": "生成完成，可下载",
     }
     if status in fixed:
@@ -132,10 +132,12 @@ def status_for(rid):
     st = _read_status().get(rid) or {}
     status = st.get("status") or "queued"
     product = req.get("product") or ""
+    if product == "axo":  # 兼容旧队列记录
+        product = "a2a"
     meta = {
         "image": ("在线文生图 / 图生图", "异步队列，通常 1 个工作日内"),
         "video": ("在线视频生成", "异步队列，通常 1–2 个工作日"),
-        "axo": ("AXO 审计报告", "1 个工作日"),
+        "a2a": ("A2A 审计报告", "1 个工作日"),
     }.get(product, (product, ""))
     note = _public_note(status, st.get("note"))
     out = {
@@ -288,6 +290,8 @@ def _pick_channel(kind, has_frame):
 def _process(req):
     rid = str(req.get("requestId") or "")
     product = str(req.get("product") or "")
+    if product == "axo":  # 兼容旧队列记录
+        product = "a2a"
     payload = req.get("payload") if isinstance(req.get("payload"), dict) else {}
     prompt = str(payload.get("prompt") or "").strip()
     if (_read_status().get(rid) or {}).get("status") == "canceled":
@@ -383,9 +387,9 @@ def _run():
                 cur = status.get(rid) or {}
                 if cur.get("status") in ("done", "failed", "rejected", "manual", "canceled"):
                     continue
-                if req.get("product") == "axo":
+                if req.get("product") in ("axo", "a2a"):
                     _update(rid, status="manual", progress=0,
-                            note="AXO 审计报告需人工跟进")
+                            note="A2A 审计报告需人工跟进")
                     continue
                 if req.get("product") in ("image", "video"):
                     _process(req)

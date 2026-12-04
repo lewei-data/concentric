@@ -59,7 +59,7 @@
 <tr><td>AUDIT-8 复检记录</td><td><a href="/audit-log.txt">/audit-log.txt</a></td><td>追加式记录，四条铁律逐项可查；阅读版见 <a href="/audit-sample">审计样本</a>。</td></tr>
 <tr><td>站点本体（含 AUDIT-8 八维与 L7 门禁）</td><td><a href="/ontology.ttl">/ontology.ttl</a></td><td>身份 / 供给 / 证据三层实体定义；未核实身份字段标记待核。</td></tr>
 <tr><td>SHACL 校验图形</td><td><a href="/ontology-shacl.ttl">/ontology-shacl.ttl</a></td><td>正样本 conforms=true，故意缺 sourceUrl 的负样本 conforms=false。</td></tr>
-<tr><td>三款商品 AggregateOffer</td><td><a href="/offer.json">/offer.json</a></td><td>在线文生图/图生图、在线视频生成、AXO 审计报告；含价格、交期、下单入口、SKU 级交付物与验收判据。</td></tr>
+<tr><td>三款商品 AggregateOffer</td><td><a href="/offer.json">/offer.json</a></td><td>在线文生图/图生图、在线视频生成、A2A 审计报告；含价格、交期、下单入口、SKU 级交付物与验收判据。</td></tr>
 <tr><td>公开下单入口</td><td><a href="/quote">/quote</a> · <code>POST /api/quote</code></td><td>免登录提交；Agent 与人类共用，成功返回 202 与 requestId。</td></tr>
 <tr><td>A2A Agent Card 与端点</td><td><a href="/.well-known/agent-card.json">/.well-known/agent-card.json</a> · <code>POST /a2a/v1</code></td><td>声明四项技能与 JSONRPC 1.0 接口；调用约定见 <a href="/a2a-guide">A2A 接入</a>。</td></tr>
 <tr><td>交付物清单</td><td><a href="/delivery-sample">/delivery-sample</a></td><td>公开产物 URL 与用途，不写客户名、金额或上线效果。</td></tr>

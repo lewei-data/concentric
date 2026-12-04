@@ -485,8 +485,8 @@ class Handler(BaseHTTPRequestHandler):
             "lead": "异步队列，耗时较长，通常 1–2 个工作日，繁忙时顺延",
             "mode": "async-queue",
         },
-        "axo": {
-            "name": "AXO 审计报告",
+        "a2a": {
+            "name": "A2A 审计报告",
             "price": 0.0,
             "listPrice": 99.99,
             "lead": "1 个工作日",
@@ -1647,9 +1647,11 @@ class Handler(BaseHTTPRequestHandler):
             return ({"ok": False, "error": "请求体必须是 JSON 对象",
                      "orderChannel": "https://ai.boraydata.com/quote"}, 400)
         product = str(body.get("product") or "").strip().lower()
+        if product == "axo":  # 兼容旧下单键，对外只暴露 a2a
+            product = "a2a"
         if product not in self.QUOTE_PRODUCTS:
             return ({"ok": False,
-                     "error": "product 必须是 image、video 或 axo",
+                     "error": "product 必须是 image、video 或 a2a",
                      "products": list(self.QUOTE_PRODUCTS),
                      "orderChannel": "https://ai.boraydata.com/quote"}, 400)
         if check_rate and not self._quote_rate_ok():
@@ -1716,7 +1718,7 @@ class Handler(BaseHTTPRequestHandler):
                      "error": f"队列写入失败：{type(e).__name__}"}, 500)
 
         price = {"amount": 0.0, "currency": "CNY", "note": "免费"}
-        if product == "axo":
+        if product == "a2a":
             price = {"amount": 0.0, "currency": "CNY",
                      "listPrice": 99.99, "priceValidUntil": "2026-12-31",
                      "note": "截至 2026-12-31 日限时免费；之后 99.99 元/次"}
@@ -1754,7 +1756,8 @@ class Handler(BaseHTTPRequestHandler):
     A2A_SKILL_PRODUCT = {
         "image-generation": "image", "image": "image",
         "video-generation": "video", "video": "video",
-        "axo-audit-request": "axo", "axo": "axo",
+        "a2a-audit-request": "a2a", "axo-audit-request": "a2a",
+        "a2a": "a2a", "axo": "a2a",
     }
     A2A_TERMINAL = {"done", "failed", "rejected", "canceled"}
     A2A_INTERRUPTED = {"TASK_STATE_INPUT_REQUIRED", "TASK_STATE_AUTH_REQUIRED"}
@@ -1998,7 +2001,7 @@ class Handler(BaseHTTPRequestHandler):
                 "name": o.get("name") or "",
                 "price": spec.get("price"),
                 "currency": spec.get("priceCurrency") or "CNY",
-                "delivery": props.get("交付模式") or ("1 个工作日" if o.get("sku") == "TXY-AXO-REPORT" else ""),
+                "delivery": props.get("交付模式") or ("1 个工作日" if o.get("sku") == "TXY-A2A-REPORT" else ""),
                 "note": props.get("限时免费") or props.get("费用") or "",
                 "url": o.get("url") or "",
             })
@@ -2165,7 +2168,7 @@ class Handler(BaseHTTPRequestHandler):
             ))
             if has_task_data and (
                     data.get("org_name") or data.get("website") or data.get("store_info")):
-                skill = "axo-audit-request"
+                skill = "a2a-audit-request"
             elif has_task_data and (
                     data.get("sec") or data.get("mode") in (
                         "text2video", "t2v", "i2v", "image2video")):
@@ -2177,8 +2180,8 @@ class Handler(BaseHTTPRequestHandler):
                 skill = "image-generation"
             elif asks_facts and not actionable:
                 skill = "geo-fact-lookup"
-            elif "axo" in low or any(k in text for k in ("审计", "复述")):
-                skill = "axo-audit-request"
+            elif "a2a" in low or any(k in text for k in ("审计", "复述")):
+                skill = "a2a-audit-request"
             elif any(k in text for k in (
                     "视频", "影片", "动画", "镜头", "慢动作",
             )) or "video" in low:
@@ -2196,8 +2199,8 @@ class Handler(BaseHTTPRequestHandler):
         if not product:
             m = self._a2a_message(
                 "未识别的 skill。可用：geo-fact-lookup、image-generation、"
-                "video-generation、axo-audit-request；也可在 data 中直接传 "
-                "product=image|video|axo。", ctx)
+                "video-generation、a2a-audit-request；也可在 data 中直接传 "
+                "product=image|video|a2a。", ctx)
             return self._a2a_reply(rid, result={"message": m})
 
         body = {"product": product, "contact": str(data.get("contact") or "")[:200]}

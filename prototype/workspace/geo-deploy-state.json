@@ -1,27 +1,27 @@
 {
-  "at": "2026-12-04T03:33:28+08:00",
-  "actor": "站点更名：AI 知识库 → A2A 服务体系",
+  "at": "2026-12-04T14:44:30+08:00",
+  "actor": "A2A 口径统一：移除旧称遗漏",
   "host": "boray@192.168.21.208",
   "dir": "/var/www/tongxinyuan",
   "ok": true,
   "nginxTest": "ok",
   "files": {
-    "robots.txt": "11d75e580fed",
-    "llms.txt": "d2bbe326ead5",
+    "robots.txt": "f4792d480571",
+    "llms.txt": "aae3b360e4d3",
     "sitemap.xml": "e7b9ff43b659",
-    "ontology.ttl": "37d5dfa9f0a5",
+    "ontology.ttl": "f59dfe15c24b",
     "ontology-shacl.ttl": "094e199ddb4e",
-    "audit-log.txt": "bdf003df22e4",
-    "offer.json": "dcc5e26fd4d6",
-    "agent-card.json": "afe5b28ce00d",
-    "evidence/evidence.html": "666d498b0e56",
-    "evidence/method.html": "0d0986eceb3b",
-    "evidence/faq.html": "c1caed90693a",
+    "audit-log.txt": "99e5641ff4e4",
+    "offer.json": "2ed0ab812c02",
+    "agent-card.json": "c77aad23263f",
+    "evidence/evidence.html": "0b66d7f426a1",
+    "evidence/method.html": "b76d3557775a",
+    "evidence/faq.html": "1ee814c9a04f",
     "evidence/audit-sample.html": "8eefbe0cf2e9",
     "evidence/delivery-sample.html": "bdfc2a6ab3bd",
-    "evidence/service.html": "e9b66eed5244",
-    "evidence/pricing.html": "000a19885c76",
-    "evidence/a2a.html": "7212a790bf6c"
+    "evidence/service.html": "1edb8f68a913",
+    "evidence/pricing.html": "65f7e9187ccd",
+    "evidence/a2a.html": "33f55139dc51"
   },
   "http": {
     "/robots.txt": 200,
@@ -32,11 +32,20 @@
     "/audit-log.txt": 200,
     "/offer.json": 200,
     "/.well-known/agent-card.json": 200,
-    "/a2a-guide": 200,
     "/evidence": 200,
     "/method": 200,
+    "/faq": 200,
+    "/audit-sample": 200,
+    "/delivery-sample": 200,
     "/service": 200,
     "/pricing": 200,
-    "/audit-sample": 200
+    "/a2a-guide": 200
+  },
+  "a2a": {
+    "ok": true,
+    "http": 200,
+    "code": -32001,
+    "reason": "TASK_NOT_FOUND",
+    "error": ""
   }
 }

@@ -254,7 +254,7 @@ def main():
                 "Agent Card 四项技能与能力开关",
                 {item.get("id") for item in card.get("skills", [])}
                 == {"geo-fact-lookup", "image-generation", "video-generation",
-                    "axo-audit-request"}
+                    "a2a-audit-request"}
                 and all(card.get("capabilities", {}).get(key) is False
                         for key in ("streaming", "pushNotifications", "extendedAgentCard")),
             )
@@ -427,7 +427,7 @@ def main():
                             for part in reply_message.get("parts", [])
                             if isinstance(part, dict)
                         )
-                        if skill_id == "axo-audit-request":
+                        if skill_id == "a2a-audit-request":
                             missing = set()
                             for part in reply_message.get("parts", []):
                                 payload = part.get("data") if isinstance(part, dict) else None

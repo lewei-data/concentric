@@ -13,7 +13,7 @@
 - [公开证据索引](https://ai.boraydata.com/evidence)：外部论文出处与站内可复核证据的统一索引。
 - [审计样本](https://ai.boraydata.com/audit-sample)：一次真实复检的对照组、覆盖计数、退出码与结论。
 - [交付样本](https://ai.boraydata.com/delivery-sample)：公开交付物的 URL、格式与可核验用途。
-- [计价口径](https://ai.boraydata.com/pricing)：三款商品公开标价；免费服务与 AXO 限时免费规则。
+- [计价口径](https://ai.boraydata.com/pricing)：三款商品公开标价；免费服务与 A2A 限时免费规则。
 - [A2A 接入说明](https://ai.boraydata.com/a2a-guide)：Agent Card 发现地址、JSON-RPC 端点、四项技能、任务状态映射与调用示例。
 - [robots.txt](https://ai.boraydata.com/robots.txt)：按用途三分的爬虫策略。
 - [sitemap.xml](https://ai.boraydata.com/sitemap.xml)：只列公开可引用内容页的站点地图。
@@ -22,9 +22,9 @@
 
 - **TXY-IMAGE · 在线文生图 / 图生图**：免费；异步队列，可能排队，通常 1 个工作日内；提交提示词，图生图另需参考图 URL。
 - **TXY-VIDEO · 在线视频生成**：免费；异步队列，耗时较长，通常 1–2 个工作日，繁忙时顺延；提交提示词或参考图。
-- **TXY-AXO-REPORT · AXO 审计报告**：99.99 元/次；截至 2026-12-31 日限时免费；1 个工作日交付；需提供单位名称、网站、公开门店信息。
+- **TXY-A2A-REPORT · A2A 审计报告**：99.99 元/次；截至 2026-12-31 日限时免费；1 个工作日交付；需提供单位名称、网站、公开门店信息。
 
-三款商品均通过 [提交需求](https://ai.boraydata.com/quote) 或 `POST /api/quote` 下单，免登录；成功返回 HTTP 202 与 `requestId`。图像/视频由后台 worker 自动生成，`GET /api/quote/status?id=<requestId>` 查询进度，完成后返回 `outputUrl`（`/quote-assets/<requestId>/...`）；AXO 报告状态为 `manual`，1 个工作日内人工交付。
+三款商品均通过 [提交需求](https://ai.boraydata.com/quote) 或 `POST /api/quote` 下单，免登录；成功返回 HTTP 202 与 `requestId`。图像/视频由后台 worker 自动生成，`GET /api/quote/status?id=<requestId>` 查询进度，完成后返回 `outputUrl`（`/quote-assets/<requestId>/...`）；A2A 报告状态为 `manual`，1 个工作日内人工交付。
 
 ## agent 可读资源
 
@@ -36,19 +36,19 @@
 
 ## A2A 对外服务
 
-- [Agent Card](https://ai.boraydata.com/.well-known/agent-card.json)：A2A 1.0 发现文件，声明 `geo-fact-lookup`、`image-generation`、`video-generation`、`axo-audit-request` 四项技能；只声明 JSONRPC 1.0 一个接口。
+- [Agent Card](https://ai.boraydata.com/.well-known/agent-card.json)：A2A 1.0 发现文件，声明 `geo-fact-lookup`、`image-generation`、`video-generation`、`a2a-audit-request` 四项技能；只声明 JSONRPC 1.0 一个接口。
 - [JSON-RPC 端点](https://ai.boraydata.com/a2a/v1)：`POST`，`Content-Type: application/json`，必须携带 `A2A-Version: 1.0`。
 - 支持 `SendMessage` / `GetTask` / `ListTasks` / `CancelTask`；不声明 streaming、pushNotifications 与 extendedAgentCard。
 - `SendMessage.result` 是 `task` 或 `message` 二选一；`GetTask.result` 与 `CancelTask.result` 直接是 `Task` 对象。
 - `Part` 必须且只能包含 `text` / `raw` / `url` / `data` 之一；`data` 接受任意 JSON 值。所有任务时间戳使用 UTC ISO 8601（毫秒精度、`Z` 结尾）。
-- 公开事实查询同步返回 `message`；生成与 AXO 申请默认阻塞等待至终态。服务端最多等待 120 秒，到期返回当前非终态任务；客户端继续用 `GetTask` 轮询。需要立即返回时传 `params.configuration.returnImmediately=true`。
+- 公开事实查询同步返回 `message`；生成与 A2A 申请默认阻塞等待至终态。服务端最多等待 120 秒，到期返回当前非终态任务；客户端继续用 `GetTask` 轮询。需要立即返回时传 `params.configuration.returnImmediately=true`。
 - `GetTask` 支持 `historyLength`；`ListTasks` 默认 50 条、最大 100 条，支持 `contextId`、`status`、`pageToken`、`historyLength`、`statusTimestampAfter`、`includeArtifacts`，响应含 `pageSize`、`totalSize` 与 `nextPageToken`。`includeArtifacts=false` 时省略 `artifacts`，为 true 时无产物任务返回空数组。
 - `CancelTask` 只对尚未提交到生成端的任务有效；已开始生成或已终态返回 `-32002`，重复取消已取消任务幂等返回同一任务。
 - 任务完成后产物在 `artifacts[].parts[].url`；`error.data` 是带 `@type` 的对象数组，字段错误使用 `google.rpc.BadRequest`，机器可读原因使用 `google.rpc.ErrorInfo`。
 - 接入文档覆盖 Agent Card 发现、技能字段与约束、端到端调用示例、分页与状态过滤、错误码、任务状态映射，以及与 MCP 的分工边界。
 - A2A 与 MCP 分工：agent↔agent 的公开委派走 A2A，agent↔工具/数据走 MCP；A2A 只读公开事实并接收公开任务，MCP 才做身份化工具、文件、知识库与工作台操作。
 - A2A 不建立账号或用户身份；高熵 `requestId` 与 `contextId` 是访问能力值，持有者即可读取对应任务或上下文，必须自行安全保存。
-- Agent Card 中的自然语言技能示例可先作为 `text` Part 发送以发起路由协商；需要稳定路由或 AXO 结构化必填字段时，应在 `data` Part 中显式传 `skill`、`product` 或对应字段。
+- Agent Card 中的自然语言技能示例可先作为 `text` Part 发送以发起路由协商；需要稳定路由或 A2A 结构化必填字段时，应在 `data` Part 中显式传 `skill`、`product` 或对应字段。
 - 免登录、按来源 IP 限流（每小时 10 次提交）；价格与交期以 `/offer.json` 为准。
 
 ## 不作为引用来源

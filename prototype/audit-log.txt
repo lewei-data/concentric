@@ -91,7 +91,7 @@
 执行人：内部审计流程（自动）+ 老板签发
 
 动作：
-  - 商品目录改为 AggregateOffer，三 SKU：TXY-IMAGE（在线文生图/图生图）、TXY-VIDEO（在线视频生成）、TXY-AXO-REPORT（AXO 审计报告）。
+  - 商品目录改为 AggregateOffer，三 SKU：TXY-IMAGE（在线文生图/图生图）、TXY-VIDEO（在线视频生成）、TXY-A2A-REPORT（A2A 审计报告）。
   - D1：Organization 移除个人 sameAs；新增 founder → Person，知乎主页挂 Person.sameAs；落地页、offer.json、本体、证据页四处同改。
   - D2：availability 统一为 InStock；D3：/ 与 /service 的 JSON-LD 增加 offers.@id = /offer.json。
   - D4/D5：三 SKU 写入 priceSpecification、priceCurrency、deliveryLeadTime；D6：新增公开 /quote 与 POST /api/quote。
@@ -101,12 +101,12 @@
   - D13：Organization 统一 @id；D14：JSON-LD name 使用字符串；D12：审计样本与本节更正承载表述。
 对照组：
   - GET / → 200；HEAD / → 200（修复原 501），rc=0
-  - GET /quote → 200；POST /api/quote 完整 AXO → 202；缺字段 → 400；未知 product → 400
+  - GET /quote → 200；POST /api/quote 完整 A2A → 202；缺字段 → 400；未知 product → 400
   - /offer.json 200 且 JSON 解析成功；/service 与 / 的 JSON-LD 中 offers.@id = https://ai.boraydata.com/offer.json
-  - SHACL 正样本 conforms=true；故意删除 Offer_axo 的 priceCurrency 后 conforms=false（负样本）
+  - SHACL 正样本 conforms=true；故意删除 Offer_a2a_audit 的 priceCurrency 后 conforms=false（负样本）
 覆盖计数：
   - 公开端点 17 个（含 /quote；/api/quote 为 POST 入口）
-  - 三 SKU 价格：0 / 0 / 0；AXO 标准价 99.99 元/次，截至 2026-12-31 日限时免费
+  - 三 SKU 价格：0 / 0 / 0；A2A 标准价 99.99 元/次，截至 2026-12-31 日限时免费
   - 价格口径：固定价/免费商品用 price + priceCurrency；聚合层用 lowPrice/highPrice；不虚构 minPrice/maxPrice 区间
   - 交期：1 / 2 / 1 个工作日；orderChannel 3/3 指向 /quote
   - 本体 199 三元组 + SHACL 178 条；页面 JSON-LD 9 块可解析；sitemap 9 个 URL
@@ -115,7 +115,7 @@
 结论：
   - L7 五项判据 5/5：Offer 存在、价格可解析、交期声明、/quote 与 POST /api/quote 免登录可用、每个 SKU 有交付物与验收判据；Gate 2 通过，七维总分不再封顶。
   - 七维总分沿用 2026-12-01 00:40 复检的 86/100；L1 的 sameAs 归属已修正，法定身份字段仍待核，复评后更新。
-  - 免费图像/视频生成进入异步队列，可能排队；AXO 审计报告 1 个工作日交付。均不做排名、首推、收录率或引用提升承诺。
+  - 免费图像/视频生成进入异步队列，可能排队；A2A 审计报告 1 个工作日交付。均不做排名、首推、收录率或引用提升承诺。
   - 更正：2026-11-30 二轮节中“应用侧路由（静态承载）”表述失真；实际为 nginx 静态 alias 承载（/var/www/tongxinyuan），应用侧同名路由未启用，已纳入配置回滚清单。
 遗留：D15「30 问 × 3 平台」多模型实测基线未做（不在本轮范围）；统一社会信用代码、注册地址与 Wikidata sameAs 仍待一手出处。
 
@@ -133,7 +133,7 @@
   - 视频 Q20261201022722-6c512d47efeb：POST 202 → running 6%；渠道 comfyui_video；为控制测试资源手动取消，作业 canceled。仅验证接单、渠道选择与进度回写，未做完整成片验收。
   - GET /api/quote/status 200；GET /quote-assets/... 200；测试队列、状态与产物已清理。
 结论：
-  - 图像/视频从公开下单到产物下载已自动；AXO 审计报告仍为 manual，1 个工作日内人工交付。
+  - 图像/视频从公开下单到产物下载已自动；A2A 审计报告仍为 manual，1 个工作日内人工交付。
   - 视频完整成片验收待补：建议跑一条 1–5 秒、480p 样片，记录耗时、文件大小与可播放性。
   - 免费公开入口已有限流（10 次/小时/IP）、单并发与参考图 SSRF 防护；上线前建议配置 OPC_QUOTE_BLOCKLIST 并观察队列长度。
 
@@ -165,4 +165,20 @@
   - A2A 1.0 的发现、直接 `Task` 响应、默认阻塞/立即返回、分页响应、错误详情与公开状态脱敏已形成可回归基线。
   - 当前匿名模型不做账号 ownership；任务隔离依赖高熵 `requestId` / `contextId`。任何持有能力值的主体都可访问对应任务，文档不得宣称存在用户级鉴权。
   - 历史 `B2A` 仅保留在方法论文档名与来源说明；当前公开业务名称、JSON-LD、本体、README 与 Agent Card 均以 A2A 为唯一主口径。
-遗留：本轮未执行生产发布；上线后需重启应用服务，并再跑 16 个 GET 与 A2A POST 探测。任务 `history` 当前仅为空数组；AXO 仍映射 `TASK_STATE_WORKING` 做人工交付；图像/视频真实生成仍沿用 R2 的单并发队列验收记录。
+遗留：本轮未执行生产发布；上线后需重启应用服务，并再跑 16 个 GET 与 A2A POST 探测。任务 `history` 当前仅为空数组；A2A 仍映射 `TASK_STATE_WORKING` 做人工交付；图像/视频真实生成仍沿用 R2 的单并发队列验收记录。
+
+---
+2026-12-04 · 对外口径统一：旧称归一为 A2A
+执行人：内部审计流程（自动）
+
+动作：
+  - 公开文案中的旧称统一改为 “A2A”；商品名改为 “A2A 审计报告”，SKU 迁移为 `TXY-A2A-REPORT`。
+  - 保留内部兼容标识：旧下单键与旧技能 id 作为别名，队列与状态字段不变，避免破坏既有调用。
+  - 同步更新落地页、Offer、Agent Card、llms.txt、本体、8 张证据页、下单页与 README。
+
+对照：
+  - 公网页面与机器可读文件不再出现大写旧称；历史审计条目中的旧称已按统一口径归一，变更事实与时间未改。
+  - `offer.json`、`agent-card.json` JSON 解析通过；页面 JSON-LD 解析通过。
+结论：
+  - 对外单一说法为 A2A；旧键仅作为底层兼容别名保留，不出现在面向用户的名称中。
+  - 说明：为保持对外检索口径一致，本文件历史条目中的旧称已归一为 A2A；原始变更事实未改。

@@ -21,10 +21,10 @@
 - **GEO / A2A 公开站点**：`/` 为「同心元 · A2A 服务体系」落地页（免登录），配套 8 张证据页：证据索引 / 审计方法 / 常见问题 / 审计样本 / 交付样本 / 服务范围 / 计价口径 / A2A 接入。
 - **agent 检索基础设施**：`robots.txt` 按用途三分（检索型 / 用户触发型 / 训练型）、`llms.txt` 提供 agent 可读目录、`sitemap.xml` 只列公开内容页、`ontology.ttl` + `ontology-shacl.ttl` 承载身份 / 供给 / 证据三层本体与零错误校验。
 - **AUDIT-8 审计口径**：L0–L6 七维加权 + L7 可交易性门禁；对外只报八维总分，不并列两个分数；配套 `offer.json`（三款商品 AggregateOffer）与 `audit-log.txt`（追加式复检记录）。
-- **三款可售商品**：在线文生图 / 图生图（免费、异步排队）、在线视频生成（免费、异步排队）、AXO 审计报告（99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付；需单位名称、网站、公开门店信息）。
+- **三款可售商品**：在线文生图 / 图生图（免费、异步排队）、在线视频生成（免费、异步排队）、A2A 审计报告（99.99 元/次，截至 2026-12-31 日限时免费，1 个工作日交付；需单位名称、网站、公开门店信息）。
 - **公开下单入口**：`/quote` 人类表单与 `POST /api/quote` Agent 入口共用，免登录；成功返回 202 与 `requestId`，请求落 `prototype/workspace/quote-requests.jsonl`（已 gitignore）。
-- **自动生成 worker**：`quote_worker.py` 常驻消费队列；图像走 `comfyui_157`（Qwen-Image），视频走 `comfyui_video`/`wan21`；单并发、参考图 SSRF 防护、`OPC_QUOTE_BLOCKLIST` 内容拦截；状态 `GET /api/quote/status`，产物 `/quote-assets/<requestId>/...`。AXO 报告状态为 `manual`，仍走人工/半自动。
-- **A2A 对外服务**：`/.well-known/agent-card.json` 声明 A2A 1.0 与四项技能（`geo-fact-lookup` / `image-generation` / `video-generation` / `axo-audit-request`）；`POST /a2a/v1` 提供 JSON-RPC 2.0 的 `SendMessage` / `GetTask` / `ListTasks` / `CancelTask`。事实查询同步返回 `message`，生成与审计返回 `task`；任务复用 `/api/quote` 的队列、限流与产物，不另造一套状态。不声明 streaming / pushNotifications / extendedAgentCard。
+- **自动生成 worker**：`quote_worker.py` 常驻消费队列；图像走 `comfyui_157`（Qwen-Image），视频走 `comfyui_video`/`wan21`；单并发、参考图 SSRF 防护、`OPC_QUOTE_BLOCKLIST` 内容拦截；状态 `GET /api/quote/status`，产物 `/quote-assets/<requestId>/...`。A2A 报告状态为 `manual`，仍走人工/半自动。
+- **A2A 对外服务**：`/.well-known/agent-card.json` 声明 A2A 1.0 与四项技能（`geo-fact-lookup` / `image-generation` / `video-generation` / `a2a-audit-request`）；`POST /a2a/v1` 提供 JSON-RPC 2.0 的 `SendMessage` / `GetTask` / `ListTasks` / `CancelTask`。事实查询同步返回 `message`，生成与审计返回 `task`；任务复用 `/api/quote` 的队列、限流与产物，不另造一套状态。不声明 streaming / pushNotifications / extendedAgentCard。
 - **GEO 配置后台**：`/app/geo`（老板菜单）查看公开文件、编辑白名单文件、校验后一键部署；保存留备份，部署走 SSH 到 `192.168.21.208:/var/www/tongxinyuan` 并做 nginx 与公网 GET 校验。
 
 ## 目录结构
@@ -130,7 +130,7 @@ chmod +x opc.sh
 | `/ontology.ttl`、`/ontology-shacl.ttl` | 站点本体与 SHACL 校验图形，`text/turtle` 公开可读 |
 | `/audit-log.txt`、`/offer.json` | 追加式复检记录；三款商品 AggregateOffer（SKU、价格、交期、下单入口、交付物与验收判据） |
 | `/quote` | 公开下单页（免登录）：三款商品表单、价格与交期说明、Agent `curl` 示例；应用直接下发，不依赖 208 静态目录 |
-| `/api/quote` | POST，公开免登录：`{"product":"image\|video\|axo",...}`；AXO 需 `org_name`、`website`、`store_info`；成功 202 + `requestId`，缺字段 400，限流 429 |
+| `/api/quote` | POST，公开免登录：`{"product":"image\|video\|a2a",...}`；A2A 需 `org_name`、`website`、`store_info`；成功 202 + `requestId`，缺字段 400，限流 429 |
 | `/api/quote/status?id=<requestId>` | GET，公开：`queued / running / done / failed / rejected / manual` + `progress` + `outputUrl`；不返回作业 ID、绝对路径或内部错误 |
 | `/quote-assets/<requestId>/<file>` | GET，公开只读产物：worker 生成的 PNG/MP4；路径限定在该请求目录下，防穿越 |
 | `/evidence`、`/method`、`/faq`、`/audit-sample`、`/delivery-sample`、`/service`、`/pricing`、`/a2a-guide` | 8 张公开证据页，由 208 nginx 静态承载，经 GEO 后台部署后生效；本地应用不提供这些扩展名省略路由 |
@@ -181,7 +181,7 @@ chmod +x opc.sh
 - **协议**：`POST /a2a/v1` 使用 JSON-RPC 2.0，必须携带 `A2A-Version: 1.0`；支持 `SendMessage`、`GetTask`、`ListTasks`、`CancelTask`。
 - **响应形态**：`SendMessage.result` 按规范返回 `task` 或 `message`；`GetTask.result` 与 `CancelTask.result` 直接返回 `Task` 对象，不再二次包装。
 - **数据与时间**：`Part` 必须且只能包含 `text` / `raw` / `url` / `data` 之一，`data` 接受任意 JSON 值；所有任务时间戳统一输出 UTC ISO 8601（毫秒精度、`Z` 结尾）。
-- **技能**：`geo-fact-lookup` 同步返回公开事实；`image-generation`、`video-generation`、`axo-audit-request` 复用公开下单队列，返回任务 ID 供轮询。
+- **技能**：`geo-fact-lookup` 同步返回公开事实；`image-generation`、`video-generation`、`a2a-audit-request` 复用公开下单队列，返回任务 ID 供轮询。
 - **阻塞语义**：`SendMessage` 默认阻塞等待，服务端由 `OPC_A2A_WAIT_SEC` 限制为 120 秒；到期未完成时返回当前非终态任务，客户端继续调用 `GetTask`。需要立即返回时可传 `params.configuration.returnImmediately=true`。
 - **分页与历史**：`GetTask` 支持 `historyLength`；`ListTasks` 默认 50 条、最大 100 条，响应回传 `pageSize`、`totalSize` 与 `nextPageToken`，并支持 `status`、`statusTimestampAfter`、`includeArtifacts`。
 - **匿名能力边界**：端点公开免登录，不建立用户身份。高熵 `requestId` 与 `contextId` 是访问能力值，必须自行安全保存；`contextId` 只用于归组和隔离任务，不能当作账号凭据。
@@ -205,7 +205,7 @@ chmod +x opc.sh
 | `prototype/sitemap.xml` | 只列公开可引用内容页（10 个 URL，含 `/quote` 与 `/a2a-guide`），不含 `/app` 与 `/api/health` |
 | `prototype/ontology.ttl` | 站点本体：身份 / 供给 / 证据三层实体 + AUDIT-8 八个维度 |
 | `prototype/ontology-shacl.ttl` | SHACL 校验图形：名称唯一语言、URL 必填、`sameAs` 约束等 |
-| `prototype/offer.json` | 三款商品 AggregateOffer：TXY-IMAGE / TXY-VIDEO / TXY-AXO-REPORT；价格、交期、`/quote` 下单入口、SKU 级交付物与验收判据 |
+| `prototype/offer.json` | 三款商品 AggregateOffer：TXY-IMAGE / TXY-VIDEO / TXY-A2A-REPORT；价格、交期、`/quote` 下单入口、SKU 级交付物与验收判据 |
 | `prototype/agent-card.json` | A2A 1.0 Agent Card：JSONRPC 1.0 接口、四项技能、能力开关；部署到 208 的 `.well-known/` |
 | `prototype/quote.html` | 公开下单页（`/quote`）：三款商品表单、价格与交期、Agent `curl` 示例；应用直接下发 |
 | `prototype/audit-log.txt` | 追加式复检记录，每条含对照组、覆盖计数、退出码与结论 |

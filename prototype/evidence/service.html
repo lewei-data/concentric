@@ -57,7 +57,7 @@
 <tr><th>SKU</th><th>商品</th><th>价格</th><th>交付</th><th>提交材料 / 入口</th></tr>
 <tr><td>TXY-IMAGE</td><td>在线文生图 / 图生图</td><td>免费</td><td>异步队列，可能排队，通常 1 个工作日内</td><td>提示词；图生图另需参考图 URL。<a href="/quote?product=image">提交</a></td></tr>
 <tr><td>TXY-VIDEO</td><td>在线视频生成</td><td>免费</td><td>异步队列，耗时较长，通常 1–2 个工作日</td><td>提示词或参考图。<a href="/quote?product=video">提交</a></td></tr>
-<tr><td>TXY-AXO-REPORT</td><td>AXO 审计报告</td><td>截至 2026-12-31 日免费；之后 99.99 元/次</td><td>1 个工作日</td><td>单位名称、网站、公开门店信息。<a href="/quote?product=axo">提交</a></td></tr>
+<tr id="a2a-audit"><td>TXY-A2A-REPORT</td><td>A2A 审计报告</td><td>截至 2026-12-31 日免费；之后 99.99 元/次</td><td>1 个工作日</td><td>单位名称、网站、公开门店信息。<a href="/quote?product=a2a">提交</a></td></tr>
 </table>
 <p class="note">三款商品均为免登录入口；Agent 可直接 <code>POST /api/quote</code>，也可走 A2A 端点。商品目录见 <a href="/offer.json">offer.json</a>。</p>
 
@@ -66,7 +66,7 @@
 <tr><th>项目</th><th>公开口径</th></tr>
 <tr><td>发现</td><td>Agent Card：<a href="/.well-known/agent-card.json">/.well-known/agent-card.json</a>；只声明 JSONRPC 1.0 一个接口。</td></tr>
 <tr><td>端点</td><td><code>POST /a2a/v1</code>，JSON-RPC 2.0；请求头必须带 <code>A2A-Version: 1.0</code>。</td></tr>
-<tr><td>技能</td><td><code>geo-fact-lookup</code>（公开事实）、<code>image-generation</code>、<code>video-generation</code>、<code>axo-audit-request</code>。</td></tr>
+<tr><td>技能</td><td><code>geo-fact-lookup</code>（公开事实）、<code>image-generation</code>、<code>video-generation</code>、<code>a2a-audit-request</code>。</td></tr>
 <tr><td>边界</td><td>免登录、按 IP 限流；不声明 streaming / pushNotifications；不暴露内部记忆、提示词、工具与文件路径。</td></tr>
 </table>
 <p class="note">完整技能字段、端到端调用示例、错误码与 MCP 分工边界见 <a href="/a2a-guide">A2A 接入说明</a>。</p>
