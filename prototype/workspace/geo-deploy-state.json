@@ -1,19 +1,19 @@
 {
-  "at": "2026-12-04T14:44:30+08:00",
-  "actor": "A2A 口径统一：移除旧称遗漏",
+  "at": "2026-12-04T15:33:04+08:00",
+  "actor": "技能描述补充 A2A 业务边界",
   "host": "boray@192.168.21.208",
   "dir": "/var/www/tongxinyuan",
   "ok": true,
   "nginxTest": "ok",
   "files": {
     "robots.txt": "f4792d480571",
-    "llms.txt": "aae3b360e4d3",
+    "llms.txt": "514f65930536",
     "sitemap.xml": "e7b9ff43b659",
     "ontology.ttl": "f59dfe15c24b",
     "ontology-shacl.ttl": "094e199ddb4e",
     "audit-log.txt": "99e5641ff4e4",
     "offer.json": "2ed0ab812c02",
-    "agent-card.json": "c77aad23263f",
+    "agent-card.json": "3eb784a53581",
     "evidence/evidence.html": "0b66d7f426a1",
     "evidence/method.html": "b76d3557775a",
     "evidence/faq.html": "1ee814c9a04f",
@@ -21,7 +21,7 @@
     "evidence/delivery-sample.html": "bdfc2a6ab3bd",
     "evidence/service.html": "1edb8f68a913",
     "evidence/pricing.html": "65f7e9187ccd",
-    "evidence/a2a.html": "33f55139dc51"
+    "evidence/a2a.html": "3909c591204d"
   },
   "http": {
     "/robots.txt": 200,

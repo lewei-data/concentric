@@ -182,6 +182,7 @@ chmod +x opc.sh
 - **响应形态**：`SendMessage.result` 按规范返回 `task` 或 `message`；`GetTask.result` 与 `CancelTask.result` 直接返回 `Task` 对象，不再二次包装。
 - **数据与时间**：`Part` 必须且只能包含 `text` / `raw` / `url` / `data` 之一，`data` 接受任意 JSON 值；所有任务时间戳统一输出 UTC ISO 8601（毫秒精度、`Z` 结尾）。
 - **技能**：`geo-fact-lookup` 同步返回公开事实；`image-generation`、`video-generation`、`a2a-audit-request` 复用公开下单队列，返回任务 ID 供轮询。
+- **技能边界**：事实查询只读公开事实；图像/视频只做单件生成；A2A 申请只基于公开信息，不接内部系统、不读取私有数据、不承诺排名/流量/转化。
 - **阻塞语义**：`SendMessage` 默认阻塞等待，服务端由 `OPC_A2A_WAIT_SEC` 限制为 120 秒；到期未完成时返回当前非终态任务，客户端继续调用 `GetTask`。需要立即返回时可传 `params.configuration.returnImmediately=true`。
 - **分页与历史**：`GetTask` 支持 `historyLength`；`ListTasks` 默认 50 条、最大 100 条，响应回传 `pageSize`、`totalSize` 与 `nextPageToken`，并支持 `status`、`statusTimestampAfter`、`includeArtifacts`。
 - **匿名能力边界**：端点公开免登录，不建立用户身份。高熵 `requestId` 与 `contextId` 是访问能力值，必须自行安全保存；`contextId` 只用于归组和隔离任务，不能当作账号凭据。

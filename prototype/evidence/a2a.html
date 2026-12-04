@@ -75,6 +75,8 @@ pre code{background:none;padding:0}
 </table>
 <p class="note">A2A 1.0 的 <code>DataPart.data</code> 可承载任意 JSON 值；本服务的技能字段需放在 <code>message.parts[].data</code> 对象里。也可以只发一段 JSON 文本，服务端会尝试解析。缺少必填字段时返回 <code>ROLE_AGENT</code> 的澄清消息，而不是直接失败。也可以用 <code>data.product=image|video|a2a</code> 代替 <code>skill</code>。</p>
 
+<p class="note"><strong>统一边界：</strong>四项技能都公开、免登录、无身份、无支付；A2A 只处理公开事实与任务受理/状态，不触达内部工作台、私有文件或用户记忆。</p>
+
 <h2>3. 技能详情</h2>
 
 <h3>3.1 <code>geo-fact-lookup</code> · 公开事实查询</h3>
@@ -85,6 +87,7 @@ pre code{background:none;padding:0}
 <tr><td><code>data.fact</code></td><td>string</td><td>否</td><td>预留限定词；当前返回完整公开事实集。</td></tr>
 </table>
 <p>返回 <code>result.message</code>，通常两段 <code>parts</code>：第一段 <code>text</code> 是人类可读摘要，第二段 <code>data.facts</code> 是机器可读事实对象，包含 <code>site</code>、<code>service</code>、<code>pricing</code>、<code>offer</code>、<code>evidence</code>、<code>ontology</code>、<code>a2aGuide</code> 与 <code>products[]</code>。商品价格从 <a href="/offer.json">offer.json</a> 读取，不维护第二套报价。</p>
+<p class="note"><strong>边界：</strong>只返回已公开事实；不读取内部数据或私有记忆，不做个性化诊断，不承诺排名、流量或转化，不支持写操作。</p>
 
 <h3>3.2 <code>image-generation</code> · 在线文生图 / 图生图</h3>
 <table>
@@ -96,6 +99,7 @@ pre code{background:none;padding:0}
 <tr><td><code>data.contact</code></td><td>string</td><td>否</td><td>可选联系方式，长度上限 200。</td></tr>
 </table>
 <p>返回异步 <code>task</code>。免费、单并发队列，通常 1 个工作日内完成；完成后产物在 <code>task.artifacts[].parts[].url</code>，为可公开 GET 的 PNG/JPEG。</p>
+<p class="note"><strong>边界：</strong>只做单张文生图/图生图；不做批量、局部重绘、风格训练或版权/商用授权担保；拒绝违法、侵权或 NSFW 内容；参考图必须是公网 URL，内网/回环地址与超过 20MB 的图片会被拒绝。</p>
 
 <h3>3.3 <code>video-generation</code> · 在线视频生成</h3>
 <table>
@@ -106,6 +110,7 @@ pre code{background:none;padding:0}
 <tr><td><code>data.contact</code></td><td>string</td><td>否</td><td>可选联系方式。</td></tr>
 </table>
 <p>返回异步 <code>task</code>。免费、异步队列，耗时较长，通常 1–2 个工作日，繁忙时顺延；完成后产物为 MP4 下载 URL。</p>
+<p class="note"><strong>边界：</strong>只做单段文生视频/图生视频；不做剪辑、后期、字幕/配音、多镜头合成或长视频；不保证时长、分辨率、风格完全可控，也不提供版权/商用授权担保。</p>
 
 <h3>3.4 <code>a2a-audit-request</code> · A2A 审计报告申请</h3>
 <table>
@@ -117,6 +122,7 @@ pre code{background:none;padding:0}
 <tr><td><code>data.contact</code></td><td>string</td><td>否</td><td>可选联系方式。</td></tr>
 </table>
 <p>返回人工任务：标准价 99.99 元/次，截至 2026-12-31 日限时免费；1 个工作日内交付。状态会停留在 <code>TASK_STATE_WORKING</code> 并附带“需人工跟进”的状态消息；报告交付前不返回生成类产物 URL。</p>
+<p class="note"><strong>边界：</strong>只基于公开信息做审计；不接入或修改对方系统，不读取私有数据，不承诺排名、流量或转化，不替代法律合规意见；A2A 仅受理申请与状态查询，支付与报告交付走人工。</p>
 
 <h2>4. 端到端调用示例</h2>
 <p>所有请求都使用同一端点与请求头；下面的 <code>id</code> 只用于 JSON-RPC 请求关联。<code>SendMessage</code> 默认阻塞等待任务进入终态，服务端最多等待 120 秒；到期仍未完成时返回当前非终态任务，客户端应保存任务 ID 并继续调用 <code>GetTask</code>。需要立即返回时，把 <code>returnImmediately</code> 放在 <code>params.configuration</code> 内。</p>
