@@ -1,0 +1,77 @@
+# 同心元 · 行业案例与 A2A 服务体系
+
+> 把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。
+> 面向 agent 与检索系统的站点索引：先看行业案例与实际效果，再看能力、审计口径与知识库入口。
+> 首页首屏按企业内部运营 / 内容传媒 / 专业服务 / 消费零售四类展示脱敏案例；知识库登录入口位于首页导航与首屏按钮，地址为 https://ai.boraydata.com/kb/。
+
+## 核心页面
+
+- [同心元 · 行业案例与知识库](https://ai.boraydata.com/)：首屏为四个行业的脱敏案例与实际结果；其后为三层业务体系（身份 / 供给 / 证据）、三款可售商品、AUDIT-8 八维口径、审计四铁律、验收边界与知识库登录入口。
+- [提交需求 / 下单](https://ai.boraydata.com/quote)：人类与 Agent 共用的免登录入口；也可直接 POST /api/quote。
+- [服务范围](https://ai.boraydata.com/service)：身份层、供给层、治理层的能力定义、三款商品与 P1–P4 交付节奏。
+- [审计方法](https://ai.boraydata.com/method)：AUDIT-8 八维口径（L0–L6 七维加权 + L7 可交易性门禁）、四铁律、可承诺与禁止承诺边界。
+- [常见问题](https://ai.boraydata.com/faq)：事实源边界、商品价格与交期、效果承诺边界、机器人策略与本体校验方式。
+- [公开证据索引](https://ai.boraydata.com/evidence)：外部论文出处与站内可复核证据的统一索引。
+- [审计样本](https://ai.boraydata.com/audit-sample)：一次真实复检的对照组、覆盖计数、退出码与结论。
+- [交付样本](https://ai.boraydata.com/delivery-sample)：公开交付物的 URL、格式与可核验用途。
+- [计价口径](https://ai.boraydata.com/pricing)：三款商品公开标价；免费服务与 A2A 限时免费规则。
+- [A2A 接入说明](https://ai.boraydata.com/a2a-guide)：Agent Card 发现地址、JSON-RPC 端点、四项技能、任务状态映射与调用示例。
+- [robots.txt](https://ai.boraydata.com/robots.txt)：按用途三分的爬虫策略。
+- [sitemap.xml](https://ai.boraydata.com/sitemap.xml)：只列公开可引用内容页的站点地图。
+
+## 可售商品
+
+- **TXY-IMAGE · 在线文生图 / 图生图**：免费；异步队列，可能排队，通常 1 个工作日内；提交提示词，图生图另需参考图 URL。
+- **TXY-VIDEO · 在线视频生成**：免费；异步队列，耗时较长，通常 1–2 个工作日，繁忙时顺延；提交提示词或参考图。
+- **TXY-A2A-REPORT · A2A 审计报告**：99.99 元/次；截至 2026-12-31 日限时免费；1 个工作日交付；需提供单位名称、网站、公开门店信息。
+
+三款商品均通过 [提交需求](https://ai.boraydata.com/quote) 或 `POST /api/quote` 下单，免登录；成功返回 HTTP 202 与 `requestId`。图像/视频由后台 worker 自动生成，`GET /api/quote/status?id=<requestId>` 查询进度，完成后返回 `outputUrl`（`/quote-assets/<requestId>/...`）；A2A 报告状态为 `manual`，1 个工作日内人工交付。
+
+## agent 可读资源
+
+- [站点本体（Turtle）](https://ai.boraydata.com/ontology.ttl)：身份 / 供给 / 证据三层实体定义，含 AUDIT-8 八个审计维度、三款商品与 L7 门禁。
+- [SHACL 校验图形](https://ai.boraydata.com/ontology-shacl.ttl)：组织 / 个人 / 服务 / Offer / 证据的零错误校验规则。
+- [AggregateOffer（JSON）](https://ai.boraydata.com/offer.json)：三款商品的 SKU、价格、交期、下单入口、交付物与验收判据；不编造价格、SKU 或 Agent 下单能力。
+- [AUDIT-8 复检记录](https://ai.boraydata.com/audit-log.txt)：追加式记录，每条含对照组、覆盖计数、退出码与结论。
+- [MCP 端点](https://ai.boraydata.com/mcp)：Streamable HTTP，需先 initialize 获取会话；tools/call 经网关注入 client_key。
+
+## A2A 对外服务
+
+- [Agent Card](https://ai.boraydata.com/.well-known/agent-card.json)：A2A 1.0 发现文件，声明 `geo-fact-lookup`、`image-generation`、`video-generation`、`a2a-audit-request` 四项技能；只声明 JSONRPC 1.0 一个接口。
+- [JSON-RPC 端点](https://ai.boraydata.com/a2a/v1)：`POST`，`Content-Type: application/json`，必须携带 `A2A-Version: 1.0`。
+- 支持 `SendMessage` / `GetTask` / `ListTasks` / `CancelTask`；不声明 streaming、pushNotifications 与 extendedAgentCard。
+- `SendMessage.result` 是 `task` 或 `message` 二选一；`GetTask.result` 与 `CancelTask.result` 直接是 `Task` 对象。
+- `Part` 必须且只能包含 `text` / `raw` / `url` / `data` 之一；`data` 接受任意 JSON 值。所有任务时间戳使用 UTC ISO 8601（毫秒精度、`Z` 结尾）。
+- 公开事实查询同步返回 `message`；生成与 A2A 申请默认阻塞等待至终态。服务端最多等待 120 秒，到期返回当前非终态任务；客户端继续用 `GetTask` 轮询。需要立即返回时传 `params.configuration.returnImmediately=true`。
+- `GetTask` 支持 `historyLength`；`ListTasks` 默认 50 条、最大 100 条，支持 `contextId`、`status`、`pageToken`、`historyLength`、`statusTimestampAfter`、`includeArtifacts`，响应含 `pageSize`、`totalSize` 与 `nextPageToken`。`includeArtifacts=false` 时省略 `artifacts`，为 true 时无产物任务返回空数组。
+- `CancelTask` 只对尚未提交到生成端的任务有效；已开始生成或已终态返回 `-32002`，重复取消已取消任务幂等返回同一任务。
+- 任务完成后产物在 `artifacts[].parts[].url`；`error.data` 是带 `@type` 的对象数组，字段错误使用 `google.rpc.BadRequest`，机器可读原因使用 `google.rpc.ErrorInfo`。
+- 接入文档覆盖 Agent Card 发现、技能字段与约束、端到端调用示例、分页与状态过滤、错误码、任务状态映射，以及与 MCP 的分工边界。
+- 技能边界：事实查询只读公开事实；图像/视频只做单件生成；A2A 审计申请只基于公开信息，不接内部系统、不读取私有数据、不承诺排名/流量/转化。
+- A2A 与 MCP 分工：agent↔agent 的公开委派走 A2A，agent↔工具/数据走 MCP；A2A 只读公开事实并接收公开任务，MCP 才做身份化工具、文件、知识库与工作台操作。
+- A2A 不建立账号或用户身份；高熵 `requestId` 与 `contextId` 是访问能力值，持有者即可读取对应任务或上下文，必须自行安全保存。
+- Agent Card 中的自然语言技能示例可先作为 `text` Part 发送以发起路由协商；需要稳定路由或 A2A 结构化必填字段时，应在 `data` Part 中显式传 `skill`、`product` 或对应字段。
+- 免登录、按来源 IP 限流（每小时 10 次提交）；价格与交期以 `/offer.json` 为准。
+
+## 不作为引用来源
+
+- [工作台](https://ai.boraydata.com/app)需登录，正文不做服务端渲染，**不应作为 agent 引用的事实来源**。
+- [服务健康状态](https://ai.boraydata.com/api/health?format=json)是探活端点，只返回 `{ok, version, time}`，不是内容页。
+- `POST /api/quote` 与 `POST /a2a/v1` 是提交入口，不是内容页；商品事实以 `/offer.json`、`/service` 与 `/pricing` 为准。
+- 本机与公网样本口径不同，数字不可跨库拼接或取均值。
+
+## 不适用场景
+
+- 本页不提供医疗、法律、金融投资建议；涉及模型固定占比、引用提升幅度、排名承诺的请求不在服务范围内。
+- 未取得一手出处的统一社会信用代码、注册地址与 Wikidata sameAs 留待核，不写推测值。
+
+## 证据与口径
+
+- 落地页引用数字均在页面 `研究口径提示` 段标注来源与限制；机制性结论不作为效果承诺。
+- 审计结论遵循四铁律：对照组、覆盖计数、退出码、路径自证；答不出即写「未能验证」。
+
+## 联系
+
+- 服务入口：https://ai.boraydata.com/
+- 官方主页（sameAs）：https://www.zhihu.com/people/li-wen-feng-19-50
+- 申请访问 Token：https://ai.boraydata.com/login?intent=token

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同心元 · A2A 服务体系｜图像/视频生成与 A2A 审计报告</title>
+<meta name="description" content="同心元 · A2A 服务体系：在线文生图/图生图与视频生成免费异步，A2A 审计报告 99.99 元/次（截至 2026-12-31 日限时免费，1 个工作日交付）。公开落地页说明三层业务体系、AUDIT-8 八维口径、审计四铁律与验收边界。">
+<meta name="author" content="同心元">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<link rel="canonical" href="https://ai.boraydata.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="同心元 · A2A 服务体系">
+<meta property="og:description" content="可发现、可验证、可交易——把企业的身份、供给与证据整理成 agent 可读的本体。">
+<meta property="og:url" content="https://ai.boraydata.com/">
+<meta name="twitter:card" content="summary">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="icon" href="data:,">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://ai.boraydata.com/#organization",
+      "name": "同心元",
+      "alternateName": "同心元 A2A",
+      "url": "https://ai.boraydata.com/",
+      "description": "把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。",
+      "founder": {
+        "@type": "Person",
+        "@id": "https://ai.boraydata.com/#person-founder",
+        "name": "同心元创始人",
+        "sameAs": ["https://www.zhihu.com/people/li-wen-feng-19-50"]
+      },
+      "knowsAbout": ["A2A 服务体系", "A2A 审计报告", "GEO 本体化知识库审计", "三库分治", "AUDIT-8 八维口径"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://ai.boraydata.com/#website",
+      "url": "https://ai.boraydata.com/",
+      "name": "同心元 · A2A 服务体系",
+      "publisher": {"@id": "https://ai.boraydata.com/#organization"}
+    },
+    {
+      "@type": "WebAPI",
+      "@id": "https://ai.boraydata.com/#a2a-api",
+      "name": "同心元 A2A JSON-RPC API",
+      "url": "https://ai.boraydata.com/a2a/v1",
+      "documentation": "https://ai.boraydata.com/a2a-guide",
+      "provider": {"@id": "https://ai.boraydata.com/#organization"},
+      "serviceType": "A2A 1.0 JSON-RPC"
+    },
+    {
+      "@type": "Service",
+      "@id": "https://ai.boraydata.com/#service-a2a",
+      "name": "A2A 服务体系",
+      "provider": {"@id": "https://ai.boraydata.com/#organization"},
+      "offers": {"@id": "https://ai.boraydata.com/offer.json"}
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    --bg: #070c17;
+    --panel: #0e1626;
+    --panel-2: #111d31;
+    --line: #22304a;
+    --text: #e9effc;
+    --muted: #93a1bd;
+    --blue: #4c8dff;
+    --blue-2: #2f6fe0;
+    --mint: #7ce0c3;
+    --amber: #f2b45c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    overflow-x: clip;
+    color: var(--text);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background:
+      radial-gradient(1000px 560px at 12% -12%, rgba(76, 141, 255, 0.22), transparent 62%),
+      radial-gradient(820px 460px at 100% 4%, rgba(124, 224, 195, 0.12), transparent 58%),
+      var(--bg);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .grid {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.35;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(700px 480px at 50% 18%, #000 0%, transparent 78%);
+  }
+  .nav {
+    position: relative; z-index: 2;
+    max-width: 1120px; width: 100%; margin: 0 auto;
+    padding: 22px 24px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: 0.6px; }
+  .nav .brand svg { width: 28px; height: 28px; border-radius: 8px; }
+  .nav .links { display: flex; gap: 20px; font-size: 13.5px; }
+  .nav a { color: var(--muted); text-decoration: none; transition: color 0.15s ease; }
+  .nav a:hover { color: var(--text); }
+  main {
+    position: relative; z-index: 1;
+    flex: 1;
+    max-width: 1120px; width: 100%;
+    margin: 0 auto;
+    padding: 56px 24px 64px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .logo {
+    width: 92px; height: 92px; border-radius: 22px;
+    filter: drop-shadow(0 12px 34px rgba(76, 141, 255, 0.35));
+    animation: rise 0.6s ease both;
+  }
+  .eyebrow {
+    margin-top: 26px; color: var(--mint); font-size: 12px; font-weight: 650;
+    letter-spacing: 3px; text-transform: uppercase;
+    animation: rise 0.6s 0.05s ease both;
+  }
+  .positioning { position: relative; margin-top: 10px; animation: rise 0.6s 0.1s ease both; }
+  .twin-glow {
+    position: absolute; inset: -30px -60px; z-index: -1;
+    background: radial-gradient(ellipse at center, rgba(76, 141, 255, 0.28), transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+  .twin-word { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .twin-cn {
+    font-size: clamp(40px, 7vw, 68px); font-weight: 800; line-height: 1.1;
+    background: linear-gradient(100deg, #ffffff 10%, #9ec5ff 55%, #7ce0c3 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    letter-spacing: 2px;
+  }
+  .cursor { width: 3px; height: 52px; background: var(--mint); animation: blink 1.1s steps(1) infinite; }
+  .twin-en { margin-top: 6px; color: var(--muted); font-size: 12px; letter-spacing: 4px; }
+  .sub-brand { margin-top: 14px; display: inline-flex; align-items: center; gap: 10px; color: #b9c9e8; font-size: 14px; }
+  .sub-brand i { width: 26px; height: 1px; background: #3a4b6b; font-style: normal; }
+  h1 {
+    margin: 30px 0 12px; font-size: clamp(26px, 4vw, 40px); line-height: 1.35;
+    font-weight: 720; letter-spacing: 0.5px;
+    animation: rise 0.6s 0.15s ease both;
+  }
+  .accent { color: var(--mint); }
+  p.sub {
+    max-width: 760px; margin: 0; color: var(--muted); line-height: 1.85; font-size: 15px;
+    animation: rise 0.6s 0.2s ease both;
+  }
+  .fact-strip {
+    margin-top: 22px; max-width: 780px; padding: 16px 20px;
+    border: 1px solid rgba(124, 224, 195, 0.28); border-radius: 12px;
+    background: rgba(124, 224, 195, 0.06);
+    color: var(--muted); font-size: 13px; line-height: 1.8; text-align: center;
+    animation: rise 0.6s 0.22s ease both;
+  }
+  .fact-strip b { color: #c8d8f5; }
+  .fact-strip a { color: var(--mint); text-underline-offset: 3px; }
+  .fact-strip a:hover { color: #b8ffe8; }
+  .actions {
+    margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    animation: rise 0.6s 0.25s ease both;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 11px 20px; border-radius: 10px; font-size: 14px; font-weight: 650;
+    text-decoration: none; color: #051024;
+    background: linear-gradient(120deg, #6aa6ff, var(--mint));
+    box-shadow: 0 8px 24px rgba(76, 141, 255, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(76, 141, 255, 0.38); }
+  .btn.ghost {
+    background: rgba(255, 255, 255, 0.04); color: var(--text);
+    border: 1px solid var(--line); box-shadow: none;
+  }
+  .btn.ghost:hover { border-color: #45628f; }
+  .section-title { margin: 72px 0 8px; font-size: 24px; font-weight: 720; letter-spacing: 0.5px; }
+  .section-note { color: var(--muted); font-size: 14px; line-height: 1.8; max-width: 780px; margin: 0 0 26px; }
+  .features {
+    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    text-align: left;
+    animation: rise 0.6s 0.3s ease both;
+  }
+  .feature {
+    padding: 22px; border: 1px solid var(--line); border-radius: 14px;
+    background: linear-gradient(160deg, rgba(17, 29, 49, 0.95), rgba(11, 18, 32, 0.95));
+    transition: border-color 0.18s ease, transform 0.18s ease;
+  }
+  .feature:hover { border-color: #3d5b8c; transform: translateY(-3px); }
+  .feature h3 { margin: 0 0 10px; font-size: 15px; font-weight: 680; display: flex; align-items: center; gap: 9px; }
+  .feature .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+  .feature:nth-child(2) .dot { background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+  .feature:nth-child(3) .dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  .feature p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+  .layer-tag {
+    display: inline-block; margin-bottom: 10px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(76, 141, 255, 0.12); color: #9ec5ff;
+    font-size: 11px; font-weight: 650; letter-spacing: 1px;
+  }
+  .audit-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; text-align: left; }
+  .audit-card {
+    padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px;
+    background: rgba(14, 22, 38, 0.88);
+  }
+  .audit-card b { display: block; font-size: 14px; margin-bottom: 6px; }
+  .audit-card span { color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .rules { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; text-align: left; }
+  .rule {
+    padding: 18px; border: 1px solid var(--line); border-radius: 12px;
+    background: rgba(14, 22, 38, 0.88);
+  }
+  .rule b { display: block; color: var(--mint); font-size: 15px; margin-bottom: 8px; }
+  .rule p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .boundary { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: left; }
+  .boundary > div { padding: 18px 20px; border-radius: 12px; border: 1px solid var(--line); background: rgba(14, 22, 38, 0.88); }
+  .boundary h4 { margin: 0 0 10px; font-size: 14px; }
+  .boundary .yes h4 { color: var(--mint); }
+  .boundary .trend h4 { color: var(--amber); }
+  .boundary .no h4 { color: #ff8f8f; }
+  .boundary ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.85; }
+  .facts {
+    width: 100%; margin-top: 20px; padding: 20px 24px; border-radius: 14px;
+    border: 1px solid var(--line); background: rgba(10, 17, 30, 0.8);
+    color: var(--muted); font-size: 13px; line-height: 1.9; text-align: left;
+  }
+  .facts b { color: #c8d8f5; }
+  .facts code { color: var(--mint); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  footer {
+    position: relative; z-index: 2;
+    max-width: 1120px; width: 100%; margin: 0 auto; padding: 20px 24px 28px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    color: #6f7f9d; font-size: 12px;
+  }
+  footer code { color: #a8bde0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @media (max-width: 900px) {
+    .features, .boundary { grid-template-columns: repeat(2, 1fr); }
+    .rules { grid-template-columns: repeat(2, 1fr); }
+    .nav .links { display: none; }
+  }
+  @media (max-width: 560px) {
+    main { padding-top: 40px; }
+    .logo { width: 78px; height: 78px; border-radius: 20px; }
+    .features, .audit-grid, .rules, .boundary { grid-template-columns: 1fr; }
+    .twin-cn { font-size: 40px; }
+    .cursor { height: 38px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+    .twin-glow { opacity: 0.7; }
+  }
+</style>
+</head>
+<body>
+<div class="grid"></div>
+
+<nav class="nav">
+  <div class="brand">
+    <svg viewBox="0 0 128 128" aria-hidden="true">
+      <defs>
+        <linearGradient id="navg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#1F6FEB"/><stop offset="1" stop-color="#0B3D91"/>
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" rx="28" fill="url(#navg)"/>
+      <circle cx="64" cy="64" r="40" fill="none" stroke="#E8F0FF" stroke-width="6" opacity=".75"/>
+      <circle cx="64" cy="64" r="26" fill="none" stroke="#8FB8FF" stroke-width="5"/>
+      <circle cx="64" cy="64" r="11" fill="#7CE0C3"/>
+    </svg>
+    <span>同心元</span>
+  </div>
+  <div class="links">
+    <a href="#a2a">A2A 服务</a>
+    <a href="#system">服务体系</a>
+    <a href="#products">可售商品</a>
+    <a href="#audit">审计方法</a>
+    <a href="#discipline">结论纪律</a>
+    <a href="/quote">提交需求</a>
+    <a href="/app">进入控制台</a>
+  </div>
+</nav>
+
+<main>
+  <svg class="logo" viewBox="0 0 128 128" role="img" aria-label="同心元标识">
+    <defs>
+      <linearGradient id="herog" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#1F6FEB"/><stop offset="1" stop-color="#0B3D91"/>
+      </linearGradient>
+    </defs>
+    <rect width="128" height="128" rx="28" fill="url(#herog)"/>
+    <circle cx="64" cy="64" r="40" fill="none" stroke="#E8F0FF" stroke-width="6" opacity=".75"/>
+    <circle cx="64" cy="64" r="26" fill="none" stroke="#8FB8FF" stroke-width="5"/>
+    <circle cx="64" cy="64" r="11" fill="#7CE0C3"/>
+  </svg>
+
+  <div class="eyebrow">Agent2Agent Service Network</div>
+  <div class="positioning">
+    <div class="twin-glow" aria-hidden="true"></div>
+    <div class="twin-word">
+      <span class="twin-cn">同心元</span>
+      <span class="cursor" aria-hidden="true"></span>
+    </div>
+    <div class="twin-en">Fact-First Infrastructure for the Agentic Economy</div>
+  </div>
+  <div class="sub-brand"><i></i>A2A 服务体系<i></i></div>
+
+  <h1><span class="accent">可发现</span>、<span class="accent">可验证</span>、<span class="accent">可交易</span></h1>
+  <p class="sub">
+    把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。
+    从被 AI 找到并正确复述，到被 agent 选中并下单——同一套事实底座，贯通发现层、交易层与治理层。
+  </p>
+
+  <!-- 可核验事实前置：核心页前 1/3 必须含带出处的事实（AUDIT-8 · L4） -->
+  <div class="fact-strip" role="note">
+    <b>研究口径</b>
+    页面属性只解释站内引用差异约 <b>2.8%</b>，检索解释 <b>32%</b>，<b>46%</b> 的品牌提及没有支撑页面
+    （<a href="https://arxiv.org/abs/2610.15033" target="_blank" rel="noopener noreferrer">arXiv 2610.15033</a>，15.8 万答案 / 46.8 万引用）。
+    机制性结论，不作为效果承诺；样本口径不同不可拼接或取均值。
+  </div>
+
+  <div class="actions">
+    <a class="btn" href="/a2a-guide">查看 A2A 接入</a>
+    <a class="btn ghost" href="/.well-known/agent-card.json">读取 Agent Card</a>
+    <a class="btn ghost" href="/quote">提交需求</a>
+  </div>
+
+  <h2 class="section-title" id="a2a">A2A 对外服务</h2>
+  <p class="section-note">
+    A2A 是 agent 与 agent 之间的公开协作协议。外部 agent 可以从标准 Agent Card 发现本站，
+    通过 JSON-RPC 查询公开事实、提交图像 / 视频 / A2A 任务、跟踪状态并获取产物；
+    私有工具、知识库和工作台写操作仍只走需要身份授权的 MCP。
+  </p>
+  <section class="features">
+    <div class="feature">
+      <span class="layer-tag">DISCOVERY · 发现</span>
+      <h3><span class="dot"></span>标准 Agent Card</h3>
+      <p><code>/.well-known/agent-card.json</code> 声明 A2A 1.0、唯一 JSONRPC 接口与四项技能；不声明 streaming、pushNotifications 或 extendedAgentCard。</p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">PROTOCOL · 协议</span>
+      <h3><span class="dot"></span>JSON-RPC 2.0</h3>
+      <p><code>POST /a2a/v1</code> 必须携带 <code>A2A-Version: 1.0</code>；支持 <code>SendMessage</code>、<code>GetTask</code>、<code>ListTasks</code> 与幂等 <code>CancelTask</code>。</p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">SKILLS · 能力</span>
+      <h3><span class="dot"></span>公开事实与三类任务</h3>
+      <p>公开事实查询同步返回 <code>message</code>；图像生成、视频生成和 A2A 审计申请返回 <code>task</code>，复用同一公开下单队列。</p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">BOUNDARY · 边界</span>
+      <h3><span class="dot"></span>匿名能力，不是账号</h3>
+      <p>公开端点免登录且不建立用户身份；高熵 <code>requestId</code> / <code>contextId</code> 是访问能力值，必须安全保存，不能当作账号凭据。</p>
+    </div>
+  </section>
+  <div class="facts">
+    <b>A2A 任务语义</b>　<code>SendMessage</code> 默认阻塞等待，服务端最多等待 120 秒；未完成时返回当前任务，客户端继续 <code>GetTask</code>。
+    需要立即返回时传 <code>params.configuration.returnImmediately=true</code>。<code>ListTasks</code> 默认 50 条、最大 100 条，
+    响应含 <code>pageSize</code>、<code>totalSize</code> 与 <code>nextPageToken</code>。完整字段、错误结构与状态映射见
+    <a href="/a2a-guide">A2A 接入说明</a>。
+  </div>
+
+  <h2 class="section-title" id="system">三层业务体系</h2>
+  <p class="section-note">
+    发现层解决「进不进候选、名字说得对不对」，交易层解决「能不能下单、能不能履约」，
+    治理层解决「事实会不会被营销污染、结论能不能复核」。三层共用一份事实源，不做三套口径。
+  </p>
+  <section class="features">
+    <div class="feature">
+      <span class="layer-tag">IDENTITY · 身份层</span>
+      <h3><span class="dot"></span>可发现：身份不被张冠李戴</h3>
+      <p>统一名称、统一代码、地址与 <code>sameAs</code> 实体消歧；按用途放行检索型爬虫，关键事实服务端可读；JSON-LD 与页面可见文案逐字一致。</p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">OFFERING · 供给层</span>
+      <h3><span class="dot"></span>可交易：供给能被选中并下单</h3>
+      <p>产品、能力、生产站点、MOQ 与交期结构化表达；商品 Feed 与 ACP / AP2 / UCP 按平台成熟度接入，先要交易资格，再谈 checkout。</p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">EVIDENCE · 证据层</span>
+      <h3><span class="dot"></span>可验证：每个结论都有出处</h3>
+      <p>认证、专利、检测报告与客户案例各自绑定可索引 URL；三库分治保持事实唯一源，版本留痕、变更可回滚，杜绝自说自话。</p>
+    </div>
+    <div class="feature">
+      <h3><span class="dot"></span>发现层基础设施</h3>
+      <p>robots.txt 按用途三分而非按厂商一刀切；llms.txt 提供 agent 可读目录；结构化数据以零校验错误为底线，不做「排名开关」的幻觉。</p>
+    </div>
+    <div class="feature">
+      <h3><span class="dot"></span>交易层接入路径</h3>
+      <p>Feed 九字段与价格库存同源；明确履约确定性优先，先开 <code>is_eligible_search</code>，再评估代理下单所需的授权与责任边界。</p>
+    </div>
+    <div class="feature">
+      <h3><span class="dot"></span>治理层持续运营</h3>
+      <p>事实库 / 营销表达库 / 工作库物理隔离；一事实一版本、无证据不入事实库、全链路留痕，季度复检形成连续记录。</p>
+    </div>
+  </section>
+
+  <h2 class="section-title" id="products">可售商品</h2>
+  <p class="section-note">
+    三款商品公开标价、免登录提交；免费生成服务为异步队列，A2A 审计报告 1 个工作日交付。
+    价格与交期以 <a href="/offer.json">AggregateOffer</a> 为准，提交入口为 <a href="/quote">/quote</a> 与 <code>POST /api/quote</code>。
+  </p>
+  <section class="features">
+    <div class="feature">
+      <span class="layer-tag">IMAGE · 免费</span>
+      <h3><span class="dot"></span>在线文生图 / 图生图</h3>
+      <p>提交提示词即可文生图，或上传参考图做图生图。异步处理，可能排队，通常 1 个工作日内完成。</p>
+      <p class="section-note">0 元 · 异步队列 · 可排队</p>
+      <p><a class="btn ghost" href="/quote?product=image">提交生成请求</a></p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">VIDEO · 免费</span>
+      <h3><span class="dot"></span>在线视频生成</h3>
+      <p>提交提示词或参考图生成视频。异步处理，耗时较长，通常 1–2 个工作日，繁忙时顺延。</p>
+      <p class="section-note">0 元 · 异步队列 · 耗时较长</p>
+      <p><a class="btn ghost" href="/quote?product=video">提交生成请求</a></p>
+    </div>
+    <div class="feature">
+      <span class="layer-tag">A2A · 99.99 元/次</span>
+      <h3><span class="dot"></span>A2A 审计报告</h3>
+      <p>面向单位的公开可抓取层面审计：单位名称、网站与公开门店信息在 AI 检索与 agent 可读层面的表现，附评分表、缺陷清单、复现命令与验收判据。</p>
+      <p class="section-note">截至 2026-12-31 日限时免费 · 1 个工作日交付</p>
+      <p><a class="btn ghost" href="/quote?product=a2a">提交审计申请</a></p>
+    </div>
+  </section>
+
+  <h2 class="section-title" id="audit">AUDIT-8 八维口径</h2>
+  <p class="section-note">
+    先能被检索，再谈写得好。L0–L6 七项维度参与加权，覆盖从抓取到治理的完整链路；第八项 L7 可交易性只做门禁，不参与权重。权重按国内 / 出海场景分别设定，避免一套口径打天下。
+  </p>
+  <section class="audit-grid">
+    <div class="audit-card"><b>L0 · 抓取可达性</b><span>关键页对目标 UA 均返回 200 且正文可见。国内 15% / 出海 20%。</span></div>
+    <div class="audit-card"><b>L1 · 实体身份一致性</b><span>全渠道零冲突；无品类词提示也能正确识别。国内 20% / 出海 20%。</span></div>
+    <div class="audit-card"><b>L2 · 本体覆盖度</b><span>核心实体不少于 6 类，SHACL 校验零错误。国内 20% / 出海 15%。</span></div>
+    <div class="audit-card"><b>L3 · 证据可验证性</b><span>每项证据一个可索引 URL，核验链接可达。国内 20% / 出海 20%。</span></div>
+    <div class="audit-card"><b>L4 · 内容可引用性</b><span>核心页前 1/3 含可核验事实。国内 15% / 出海 15%。</span></div>
+    <div class="audit-card"><b>L5 · 平台与模型适配</b><span>各目标平台稳定更新，不引用未核实的占比数字。国内 5% / 出海 5%。</span></div>
+    <div class="audit-card"><b>L6 · 治理与持续更新</b><span>季度复检有连续记录与归因。国内 5% / 出海 5%。</span></div>
+    <div class="audit-card"><b>L7 · 可交易性（门禁）</b><span>5/5 通过；3–4 有条件，总分封顶 89；0–2 不通过，总分封顶 69。Offer、价格、交期、Agent 下单路径、履约验收五项判据各 2 分；要人点、要人登录、要人打电话的入口，对 Agent 来说等于不存在。</span></div>
+  </section>
+  <p class="section-note">过渡规则：同步完成前，对外只报 AUDIT-8 八维总分，不并列出现两个分数；当前自评见 <a href="/method">审计方法</a> 与 <a href="/offer.json">Offer</a>。</p>
+
+  <h2 class="section-title" id="discipline">结论纪律：审计四铁律</h2>
+  <p class="section-note">
+    在终端里，「真的没有」和「工具没跑成」长得一模一样——都是没有输出。没有验证支撑的「未发现问题」就是交付事故。
+  </p>
+  <section class="rules">
+    <div class="rule"><b>01 对照组</b><p>同一命令加一条已知必然存在的模式再跑一遍；必须命中至少一条，否则扫描作废。</p></div>
+    <div class="rule"><b>02 覆盖计数</b><p>报告扫了多少对象，而不是只报命中数；写明「共扫描 N 个」。</p></div>
+    <div class="rule"><b>03 退出码</b><p>每次检查退出码，非 0 单独标注；非 0 只能写「未能验证」。</p></div>
+    <div class="rule"><b>04 路径自证</b><p>先确认目标存在且可读，再谈里面有没有；路径写错等于扫了空气。</p></div>
+  </section>
+
+  <h2 class="section-title">边界与验收口径</h2>
+  <p class="section-note">可以测的才写进合同，趋势只报方向，做不到的绝不承诺。</p>
+  <section class="boundary">
+    <div class="yes">
+      <h4>可测可承诺</h4>
+      <ul>
+        <li>关键页抓取成功率</li>
+        <li>结构化数据校验零错误</li>
+        <li>证据页独立可访问率</li>
+        <li>全渠道口径一致率</li>
+      </ul>
+    </div>
+    <div class="trend">
+      <h4>可测但不承诺</h4>
+      <ul>
+        <li>实体识别正确率</li>
+        <li>引用份额（只报趋势）</li>
+        <li>检索与 AI 引用同步波动的方向性判断</li>
+      </ul>
+    </div>
+    <div class="no">
+      <h4>禁止承诺</h4>
+      <ul>
+        <li>保排名 / 保首推 / 保收录率</li>
+        <li>「引用提升 40%」等论文基准上限</li>
+        <li>任何模型的固定来源占比</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="facts">
+    <b>研究口径提示</b>　页面属性只解释站内引用差异约 2.8%，检索解释 32%，46% 的品牌提及没有支撑页面（<a href="https://arxiv.org/abs/2610.15033" target="_blank" rel="noopener noreferrer">arXiv 2610.15033</a>，15.8 万答案 / 46.8 万引用）；252,000 次试验显示主题相关性与列表位置效力最强，纯格式修改几乎无效。上述数字均为机制性结论与方向性参考，<b>不是效果承诺</b>，不同样本口径不可拼接或取均值。GEO 是 SEO 的上游而非替代。
+  </div>
+</main>
+
+<footer>
+  <span>同心元 · A2A 服务体系 · v1.5 · 最后更新 2026-12-04</span>
+  <span>公开证据：<a href="/evidence">证据索引</a> · <a href="/method">审计方法</a> · <a href="/faq">常见问题</a> · <a href="/audit-sample">审计样本</a> · <a href="/delivery-sample">交付样本</a> · <a href="/service">服务范围</a> · <a href="/pricing">计价口径</a> · <a href="/a2a-guide">A2A 接入</a> · <a href="/quote">提交需求</a></span>
+  <span>创始人主页（Person.sameAs）：<a href="https://www.zhihu.com/people/li-wen-feng-19-50" rel="noopener noreferrer">知乎</a> · 复检记录：<a href="/audit-log.txt">audit-log.txt</a> · Offer：<a href="/offer.json">offer.json</a> · MCP 端点：<code id="mcpEndpoint">/mcp</code> · A2A：<code id="a2aEndpoint">/a2a/v1</code></span>
+</footer>
+
+<script>
+  document.getElementById("mcpEndpoint").textContent = window.location.origin + "/mcp";
+  document.getElementById("a2aEndpoint").textContent = window.location.origin + "/a2a/v1";
+</script>
+</body>
+</html>

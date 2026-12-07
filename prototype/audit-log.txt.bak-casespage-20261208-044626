@@ -1,0 +1,224 @@
+同心元 · A2A 服务体系 —— AUDIT-8 与 A2A 复检记录（含 2026-11-30 历史口径节）
+============================================================
+格式：每条复检追加一节，保留日期、执行人、对照组结果、覆盖计数、退出码、结论。
+纪律：答不出「扫几组 / 对照命中几 / 退出码几 / 结论敢不敢下」只能写「未能验证」。
+
+---
+2026-11-30 · 0 号客户首轮整改后复检
+执行人：内部审计流程（自动）
+
+对照组：
+  - GET /               → 200，rc=0
+  - GET /api/health     → 200，rc=0
+  - JSON-LD 人工阳性样本 3 类标记命中 3/3，检测器有效
+  - SHACL 故意缺证据 URL 的负样本 conforms=false，校验器有效
+覆盖计数：
+  - 检索端点 5 个（robots / llms / sitemap / ontology / ontology-shacl）+ audit-log = 6
+  - 目标 UA 8 个
+  - 结构化标记 11 类
+  - 本体三元组 68 条 + SHACL 65 条
+退出码：全部检查 rc=0，结构化检查通过
+结论：
+  - L0 落地页 8/8 UA 200 且正文服务端可见；/app 仍为 SPA 空壳（不作为事实源，已在 llms.txt 明示）
+  - L1 品牌名四处一致；外部 sameAs / 统一代码未取得一手出处 → 标记待核，不写推测值
+  - L2 本体 68 三元组 + SHACL 零错误（conforms=true）
+  - L3 arXiv 编号已改为可点击出处链接；每个 Evidence 带 sourceUrl + 分级 + 口径
+  - L4 可核验事实已上移至可见正文前 1/3
+  - L5 robots.txt 按检索/用户触发/训练三分；公网入口首轮未验证
+  - L6 本记录建立，页面标注版本 v1.1 与最后更新时间
+  遗留：首轮公网端点未生效，应用侧路由尚未启用；因此 L0/L5 的「端点生效」判定为「未生效·待启用」，不写「已通过」。
+
+---
+2026-11-30 · 二轮整改后公网补验（应用侧路由（静态承载））
+执行人：内部审计流程（自动）
+
+对照组：
+  - GET /robots.txt、/llms.txt、/.well-known/llms.txt、/sitemap.xml → 200，rc=0
+  - GET /ontology.ttl、/ontology-shacl.ttl、/audit-log.txt → 200，rc=0
+  - GET /method、/faq、/audit-sample、/delivery-sample、/service、/pricing、/evidence → 200，rc=0
+  - GET / → 200 text/html; charset=utf-8；页脚含七个公开证据页链接
+  - GET /__no_such_geo_page__ → 302 /login?next=...（负对照：catch-all 仍生效，未误放行）
+
+覆盖计数：
+  - 公开端点 15 个（4 基础设施 + 3 本体/复检记录 + 7 证据页 + 首页）
+  - 公开证据页 7 个；sitemap URL 8 个（已移除 /app 与 /api/health）
+  - llms.txt 内部链接 15 个；7 页 JSON-LD 全部可解析；本体 68 三元组 + SHACL 65 三元组
+退出码：全部检查 rc=0；配置校验通过；XML 与 JSON 解析 rc=0
+结论：
+  - L0 关键端点全部 200 且无 302，首页检索 UA 200
+  - L2 本体与 SHACL 公网可达，MIME=text/turtle
+  - L3 七个证据页独立可访问；落地页页脚与 llms.txt 均可发现
+  - L5 sitemap 只列公开内容页，/app 与 /api/health 只在「不作为引用来源」段说明
+  - L6 本补验节追加，版本与最后更新时间保持不变
+
+遗留：统一社会信用代码、注册地址与 Wikidata sameAs 仍无一手出处，标记待核，继续不写推测值。
+      应用侧路由（静态承载）为当前对外承载方式，需纳入配置回滚清单。
+
+---
+2026-11-30 · 外部身份 sameAs 补入
+执行人：内部审计流程（自动）
+
+动作：
+  - Organization.sameAs 增加知乎官方主页（由主体方提供）。
+  - SHACL 增加 sameAs 约束；本体 69 三元组、SHACL 75 三元组，conforms=true。
+  - 落地页 JSON-LD、公开证据索引、llms.txt 与页脚同步。
+口径：
+  - 知乎对抓取工具返回访问控制页，不据此判定链接失效；sameAs 作为实体消歧入口。
+  - 统一社会信用代码、注册地址、Wikidata sameAs 仍待一手出处。
+结论：L1 外部消歧入口已建立；不把平台反爬误写为「未能验证」。
+
+---
+2026-12-01 · AUDIT-8 口径同步复检
+执行人：内部审计流程（自动）
+
+对照组：
+  - 本体 Turtle 解析成功；SHACL 正样本 conforms=true
+  - Offer JSON 解析成功；按公开 SHACL 校验 conforms=true
+  - 落地页与 7 张证据页 JSON-LD 共 8 块全部可解析；sitemap XML 可解析
+覆盖计数：
+  - 同步文件：ontology.ttl、/method、/pricing、llms.txt、audit-log.txt、offer.json、landing.html 与证据页索引
+  - 本体三元组 88 条 + SHACL 97 条
+  - AUDIT-8 审计维度 8 个（L0-L6 加权 + L7 门禁）
+退出码：本地校验全部 rc=0；公开正文敏感串零命中
+结论：
+  - L0-L6 加权维度与 L7 门禁已写入本体、llms.txt、落地页、方法页、计价页与复检记录。
+  - L7 判据五项各 2 分；0 号客户当前 1/5，仅 Offer 存在；价格不可解析、交期未声明、Agent 下单路径不可用、履约与验收缺 SKU 级可引用凭证。
+  - Gate 2 未通过，按 AUDIT-8 口径八维总分封顶 69；对外只报八维总分，不并列出现两个分数。
+遗留：不编造价格、SKU、统一社会信用代码、注册地址与 Wikidata sameAs；Agent 下单路径待补。
+
+---
+2026-12-01 · R1 整改后复检（三款商品 · /quote 下单）
+执行人：内部审计流程（自动）+ 老板签发
+
+动作：
+  - 商品目录改为 AggregateOffer，三 SKU：TXY-IMAGE（在线文生图/图生图）、TXY-VIDEO（在线视频生成）、TXY-A2A-REPORT（A2A 审计报告）。
+  - D1：Organization 移除个人 sameAs；新增 founder → Person，知乎主页挂 Person.sameAs；落地页、offer.json、本体、证据页四处同改。
+  - D2：availability 统一为 InStock；D3：/ 与 /service 的 JSON-LD 增加 offers.@id = /offer.json。
+  - D4/D5：三 SKU 写入 priceSpecification、priceCurrency、deliveryLeadTime；D6：新增公开 /quote 与 POST /api/quote。
+  - D7：本体补 schema:priceSpecification、ex:deliveryDays、ex:orderChannel；SHACL 增价格/交期/下单/交付/验收约束。
+  - D8/D9：Offer 覆盖三 SKU，每个 SKU 带 deliverables 与 acceptance 数组。
+  - D10：/pricing 移除“L7 价格可解析当前未满足”内部缺陷表述；D11：应用层支持 HEAD。
+  - D13：Organization 统一 @id；D14：JSON-LD name 使用字符串；D12：审计样本与本节更正承载表述。
+对照组：
+  - GET / → 200；HEAD / → 200（修复原 501），rc=0
+  - GET /quote → 200；POST /api/quote 完整 A2A → 202；缺字段 → 400；未知 product → 400
+  - /offer.json 200 且 JSON 解析成功；/service 与 / 的 JSON-LD 中 offers.@id = https://ai.boraydata.com/offer.json
+  - SHACL 正样本 conforms=true；故意删除 Offer_a2a_audit 的 priceCurrency 后 conforms=false（负样本）
+覆盖计数：
+  - 公开端点 17 个（含 /quote；/api/quote 为 POST 入口）
+  - 三 SKU 价格：0 / 0 / 0；A2A 标准价 99.99 元/次，截至 2026-12-31 日限时免费
+  - 价格口径：固定价/免费商品用 price + priceCurrency；聚合层用 lowPrice/highPrice；不虚构 minPrice/maxPrice 区间
+  - 交期：1 / 2 / 1 个工作日；orderChannel 3/3 指向 /quote
+  - 本体 199 三元组 + SHACL 178 条；页面 JSON-LD 9 块可解析；sitemap 9 个 URL
+  - llms.txt 含 /quote 与三 SKU；/pricing 含 99.99 且已移除内部缺陷表述
+退出码：py_compile rc=0；pyshacl rc=0；部署 nginx -t ok；部署内置 GET 12/12 回 200
+结论：
+  - L7 五项判据 5/5：Offer 存在、价格可解析、交期声明、/quote 与 POST /api/quote 免登录可用、每个 SKU 有交付物与验收判据；Gate 2 通过，七维总分不再封顶。
+  - 七维总分沿用 2026-12-01 00:40 复检的 86/100；L1 的 sameAs 归属已修正，法定身份字段仍待核，复评后更新。
+  - 免费图像/视频生成进入异步队列，可能排队；A2A 审计报告 1 个工作日交付。均不做排名、首推、收录率或引用提升承诺。
+  - 更正：2026-11-30 二轮节中“应用侧路由（静态承载）”表述失真；实际为 nginx 静态 alias 承载（/var/www/tongxinyuan），应用侧同名路由未启用，已纳入配置回滚清单。
+遗留：D15「30 问 × 3 平台」多模型实测基线未做（不在本轮范围）；统一社会信用代码、注册地址与 Wikidata sameAs 仍待一手出处。
+
+---
+2026-12-01 · R2 公开下单自动生成接入
+执行人：内部审计流程（自动）+ 老板签发
+
+动作：
+  - 新增 quote_worker.py：常驻消费 quote-requests.jsonl，图像走 comfyui_157（Qwen-Image），视频走 comfyui_video/wan21；单并发。
+  - 新增 GET /api/quote/status?id= 与 GET /quote-assets/<requestId>/<file>；状态不返回作业 ID、绝对路径或内部错误。
+  - 参考图 URL 做回环/私网/链路本地校验（防 SSRF），单图 ≤20MB；支持 OPC_QUOTE_BLOCKLIST 内容拦截。
+  - 修复 media_jobs 看门狗竞态：本进程仍在跟踪的 running 作业，不再因 remote_id 尚未落库被误判为“重启遗留”而失败。
+对照与实测：
+  - 图像 Q20261201021420-a53141f57006：POST 202 → running 21% → done 100%；产物 PNG 1,150,727 字节；公开 GET 200 image/png；渠道 comfyui_157；耗时约 9 分 30 秒。
+  - 视频 Q20261201022722-6c512d47efeb：POST 202 → running 6%；渠道 comfyui_video；为控制测试资源手动取消，作业 canceled。仅验证接单、渠道选择与进度回写，未做完整成片验收。
+  - GET /api/quote/status 200；GET /quote-assets/... 200；测试队列、状态与产物已清理。
+结论：
+  - 图像/视频从公开下单到产物下载已自动；A2A 审计报告仍为 manual，1 个工作日内人工交付。
+  - 视频完整成片验收待补：建议跑一条 1–5 秒、480p 样片，记录耗时、文件大小与可播放性。
+  - 免费公开入口已有限流（10 次/小时/IP）、单并发与参考图 SSRF 防护；上线前建议配置 OPC_QUOTE_BLOCKLIST 并观察队列长度。
+
+---
+2026-12-04 · A2A 1.0 服务化整改与协议复检
+执行人：内部审计流程（自动）
+
+动作：
+  - 对外主命名统一为「同心元 · A2A 服务体系」，规范服务实体统一为 `#service-a2a`；落地页新增 A2A 发现、协议、技能和匿名能力边界章节。
+  - Agent Card 固定声明 JSONRPC 1.0、四项技能，并显式关闭 streaming、pushNotifications、extendedAgentCard；新增 nginx Agent Card alias 与 `/a2a/v1` 反代片段。
+  - `SendMessage` 默认阻塞语义按服务端 `OPC_A2A_WAIT_SEC`（默认 120 秒）保护；`returnImmediately` 统一位于 `params.configuration`，到期未完成返回当前任务供继续 `GetTask`。
+  - `ListTasks` 对齐 A2A 1.0：默认 `pageSize=50`、上限 100、游标分页、`status`、`statusTimestampAfter`、`historyLength`、`includeArtifacts`，响应含 `pageSize`、`totalSize`、`nextPageToken`。
+  - `SendMessage.result` 保持 `task` / `message` 二选一；`GetTask.result` 与 `CancelTask.result` 修正为直接返回 `Task`，包括重复取消的幂等分支。
+  - `ListTasks.status` 接受完整 A2A 1.0 TaskState 过滤枚举（含 `TASK_STATE_UNSPECIFIED`、`INPUT_REQUIRED`、`AUTH_REQUIRED`）；当前业务未产生的状态返回空结果而不是参数错误。
+  - `DataPart.data` 按规范接受任意 JSON 值；任务状态时间统一输出 UTC ISO 8601、毫秒精度并以 `Z` 结尾。
+  - 未声明的推送通知方法使用规范复数名 `ListTaskPushNotificationConfigs`，统一返回 `PushNotificationNotSupportedError`。
+  - JSON-RPC 错误 `data` 统一为带 `@type` 的对象数组（`google.rpc.BadRequest` / `google.rpc.ErrorInfo`）；Message/Part、Content-Type 和媒体类型做显式校验。
+  - `CancelTask` 对已取消任务幂等；公开状态与失败消息使用固定文案，不返回内部作业号、绝对路径或异常类型。
+  - 新 `requestId` 使用 24 位随机十六进制，`contextId` 使用 32 位随机十六进制；公开文档明确二者是匿名访问能力值，不建立用户身份。
+
+对照组：
+  - `python3 prototype/a2a_verify.py` 自动拉起隔离服务，使用临时 workspace，关闭 worker / 热度采集 / 盘点 / DB；30/30 PASS，rc=0。
+  - 正向：Agent Card、公开事实查询、立即返回任务、默认阻塞 1 秒测试上限、`GetTask` 直接返回 `Task`、Agent Card 文本示例路由、分页、完整状态枚举过滤、时间过滤、幂等取消、产物元数据均通过。
+  - 负向：缺少 `A2A-Version`、非法 Content-Type、缺 `messageId`、Part 多内容、低熵 `contextId`、`pageSize=101`、未知任务、streaming 未声明均返回规范错误结构。
+  - JSON-LD：落地页与 8 张证据页共 9 个 HTML 块全部可解析；sitemap 10 个 URL 且含 `/a2a-guide`；本体唯一服务实体为 `ex:Service_a2a`。
+  - 部署校验器：Agent Card 深度校验、16 个公网 GET 路径与不创建任务的 A2A `GetTask` POST 探测均已纳入。
+退出码：py_compile rc=0；A2A 隔离回归 rc=0；JSON-LD / XML / 本体一致性 rc=0；`git diff --check` rc=0。
+结论：
+  - A2A 1.0 的发现、直接 `Task` 响应、默认阻塞/立即返回、分页响应、错误详情与公开状态脱敏已形成可回归基线。
+  - 当前匿名模型不做账号 ownership；任务隔离依赖高熵 `requestId` / `contextId`。任何持有能力值的主体都可访问对应任务，文档不得宣称存在用户级鉴权。
+  - 历史 `B2A` 仅保留在方法论文档名与来源说明；当前公开业务名称、JSON-LD、本体、README 与 Agent Card 均以 A2A 为唯一主口径。
+遗留：本轮未执行生产发布；上线后需重启应用服务，并再跑 16 个 GET 与 A2A POST 探测。任务 `history` 当前仅为空数组；A2A 仍映射 `TASK_STATE_WORKING` 做人工交付；图像/视频真实生成仍沿用 R2 的单并发队列验收记录。
+
+---
+2026-12-04 · 对外口径统一：旧称归一为 A2A
+执行人：内部审计流程（自动）
+
+动作：
+  - 公开文案中的旧称统一改为 “A2A”；商品名改为 “A2A 审计报告”，SKU 迁移为 `TXY-A2A-REPORT`。
+  - 保留内部兼容标识：旧下单键与旧技能 id 作为别名，队列与状态字段不变，避免破坏既有调用。
+  - 同步更新落地页、Offer、Agent Card、llms.txt、本体、8 张证据页、下单页与 README。
+
+对照：
+  - 公网页面与机器可读文件不再出现大写旧称；历史审计条目中的旧称已按统一口径归一，变更事实与时间未改。
+  - `offer.json`、`agent-card.json` JSON 解析通过；页面 JSON-LD 解析通过。
+结论：
+  - 对外单一说法为 A2A；旧键仅作为底层兼容别名保留，不出现在面向用户的名称中。
+  - 说明：为保持对外检索口径一致，本文件历史条目中的旧称已归一为 A2A；原始变更事实未改。
+
+---
+2026-12-08 · 首页改为行业案例首屏并增加知识库入口
+执行人：内部审计流程（自动）
+
+对照组：
+  - GET /                  → 200，rc=0，title 命中「行业案例与知识库」
+  - GET /llms.txt          → 200，rc=0，首行命中「行业案例与 A2A 服务体系」
+  - GET /sitemap.xml       → 200，rc=0，根页 lastmod=2026-12-08
+  - JSON-LD 人工阳性样本：Organization / WebSite / WebAPI / Service / ItemList 五类标记命中 5/5，检测器有效
+覆盖计数：
+  - 行业分类 4 组（企业内部运营 / 内容传媒与影视 / 专业服务与审计 / 消费零售与供应链）
+  - 案例卡片 12 张，每组 3 张；切换后仅当前分组可见
+  - 公开 HTML JSON-LD 页面 9 个，sitemap URL 10 条；A2A 验证 30 项
+退出码：上述请求与解析全部 rc=0；a2a_verify 30/30 PASS
+结论：
+  - L0 公网首页 200，案例正文服务端可见；旧 A2A / 能力说明整体后移至「同心元能力说明」章节，不再占据首屏。
+  - L1 品牌名在 title / og / 可见正文 / llms.txt / 复检记录中一致，均为「同心元」。
+  - L4 可核验结果（组织知识 24 条画像、成片 147.6 秒、AUDIT-8 门禁判据等）进入可见正文首屏；研究口径提示仍保留并明确「不是效果承诺」。
+  - L6 首页新增知识库登录入口；当前指向内网地址 http://192.168.31.206:18080/，公网不可达属已知限制，未对外承诺公网可用。
+  - 遗留：若后续开放公网知识库入口，需同步替换 landing.html 中 KB_LOGIN_URL、llms.txt 说明与本条记录。
+
+---
+2026-12-08 · 知识库公网入口 /kb/ 上线（修正上一条 L6 遗留）
+执行人：内部审计流程（自动）
+
+对照组：
+  - GET /kb/                              → 200，rc=0，title 命中「同心元 · 内部知识库与 GEO」
+  - GET /kb/config.js                     → 200，rc=0，MAX_FILE_SIZE_MB=100 / DEFAULT_LOCALE=zh-CN
+  - GET /kb/api/v1/auth/config            → 200，rc=0，API 反代正常
+  - GET /kb/docs/08-internal/01-overview  → 200，rc=0，内部文档随 /kb/ 子路径发布
+覆盖计数：
+  - 208 nginx 新增 /kb/ 反代与 WebSocket 映射各 1 处；nginx -t 退出码 0，reload 成功
+  - 206 前端容器新增 /kb/ 静态与 /kb/api/、/kb/mcp/、/kb/files、/kb/r/ 代理共 5 处
+  - 公网端点 7 个，全部返回预期状态码
+退出码：上述请求与 nginx -t 全部 rc=0
+结论：
+  - 上一条记录中「知识库入口为内网地址、公网不可达」已过时；现以 https://ai.boraydata.com/kb/ 为首页知识库入口。
+  - 知识库前端按 VITE_BASE_PATH=/kb/ 构建，内部文档按 VITE_DOCS_BASE=/kb/docs/ 构建；206:18080 原根路径入口不受影响。
+  - 208 反代上游使用 192.168.31.206:18080（21 网段 18080 不可达），此地址选择属于已验证事实；若容器改为 0.0.0.0 绑定，需复核。

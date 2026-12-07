@@ -138,7 +138,7 @@ def static_checks():
         and "schema:name \"A2A 服务体系\"@zh" in ontology,
     )
 
-    html_files = ["landing.html"] + [
+    html_files = ["landing.html", "cases.html"] + [
         "evidence/" + name for name in sorted(os.listdir(os.path.join(ROOT, "evidence")))
         if name.endswith(".html")
     ]
@@ -156,8 +156,8 @@ def static_checks():
     record(
         "公开 HTML JSON-LD 与 sitemap 完整",
         all(parsed.values())
-        and len(parsed) == 9
-        and len(sitemap_urls) == 10
+        and len(parsed) == 10
+        and len(sitemap_urls) == 11
         and "https://ai.boraydata.com/a2a-guide" in sitemap_urls,
         {"html": len(parsed), "sitemap": len(sitemap_urls)},
     )

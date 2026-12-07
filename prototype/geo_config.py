@@ -26,6 +26,7 @@ STATE_PATH = WORKSPACE / "geo-deploy-state.json"
 # key -> (相对 prototype 的路径, 页面显示名, 是否部署到 208 静态目录)
 FILES = {
     "landing.html": ("landing.html", "公开落地页（本地应用侧）", False),
+    "cases.html": ("cases.html", "行业案例独立页", True),
     "robots.txt": ("robots.txt", "robots 爬虫策略", True),
     "llms.txt": ("llms.txt", "llms.txt agent 可读目录", True),
     "sitemap.xml": ("sitemap.xml", "sitemap 公开页索引", True),
@@ -53,6 +54,7 @@ SSH_KEY = os.environ.get(
 )
 
 PUBLIC_GET_PATHS = [
+    "/cases",
     "/robots.txt",
     "/llms.txt",
     "/sitemap.xml",

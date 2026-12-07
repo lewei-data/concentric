@@ -990,6 +990,9 @@ class Handler(BaseHTTPRequestHandler):
         # 放行走后面的旧版控制台分支，/app 新版工作台入口不受影响
         if path == "/" and not HOME_LEGACY:
             return self._static("landing.html", "text/html; charset=utf-8")
+        # 行业案例独立页（公开）；与首页同一套视觉，首页只保留摘要与入口
+        if path in ("/cases", "/cases/"):
+            return self._static("cases.html", "text/html; charset=utf-8")
         # agent 检索基础设施：公开、只读、纯文本/XML；放在登录拦截之前。
         # 口径见 robots.txt / llms.txt 文件内注释与终端画像与GEO 调研系列。
         _agent_files = {

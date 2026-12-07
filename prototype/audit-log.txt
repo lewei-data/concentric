@@ -182,3 +182,64 @@
 结论：
   - 对外单一说法为 A2A；旧键仅作为底层兼容别名保留，不出现在面向用户的名称中。
   - 说明：为保持对外检索口径一致，本文件历史条目中的旧称已归一为 A2A；原始变更事实未改。
+
+---
+2026-12-08 · 首页改为行业案例首屏并增加知识库入口
+执行人：内部审计流程（自动）
+
+对照组：
+  - GET /                  → 200，rc=0，title 命中「行业案例与知识库」
+  - GET /llms.txt          → 200，rc=0，首行命中「行业案例与 A2A 服务体系」
+  - GET /sitemap.xml       → 200，rc=0，根页 lastmod=2026-12-08
+  - JSON-LD 人工阳性样本：Organization / WebSite / WebAPI / Service / ItemList 五类标记命中 5/5，检测器有效
+覆盖计数：
+  - 行业分类 4 组（企业内部运营 / 内容传媒与影视 / 专业服务与审计 / 消费零售与供应链）
+  - 案例卡片 12 张，每组 3 张；切换后仅当前分组可见
+  - 公开 HTML JSON-LD 页面 9 个，sitemap URL 10 条；A2A 验证 30 项
+退出码：上述请求与解析全部 rc=0；a2a_verify 30/30 PASS
+结论：
+  - L0 公网首页 200，案例正文服务端可见；旧 A2A / 能力说明整体后移至「同心元能力说明」章节，不再占据首屏。
+  - L1 品牌名在 title / og / 可见正文 / llms.txt / 复检记录中一致，均为「同心元」。
+  - L4 可核验结果（组织知识 24 条画像、成片 147.6 秒、AUDIT-8 门禁判据等）进入可见正文首屏；研究口径提示仍保留并明确「不是效果承诺」。
+  - L6 首页新增知识库登录入口；当前指向内网地址 http://192.168.31.206:18080/，公网不可达属已知限制，未对外承诺公网可用。
+  - 遗留：若后续开放公网知识库入口，需同步替换 landing.html 中 KB_LOGIN_URL、llms.txt 说明与本条记录。
+
+---
+2026-12-08 · 知识库公网入口 /kb/ 上线（修正上一条 L6 遗留）
+执行人：内部审计流程（自动）
+
+对照组：
+  - GET /kb/                              → 200，rc=0，title 命中「同心元 · 内部知识库与 GEO」
+  - GET /kb/config.js                     → 200，rc=0，MAX_FILE_SIZE_MB=100 / DEFAULT_LOCALE=zh-CN
+  - GET /kb/api/v1/auth/config            → 200，rc=0，API 反代正常
+  - GET /kb/docs/08-internal/01-overview  → 200，rc=0，内部文档随 /kb/ 子路径发布
+覆盖计数：
+  - 208 nginx 新增 /kb/ 反代与 WebSocket 映射各 1 处；nginx -t 退出码 0，reload 成功
+  - 206 前端容器新增 /kb/ 静态与 /kb/api/、/kb/mcp/、/kb/files、/kb/r/ 代理共 5 处
+  - 公网端点 7 个，全部返回预期状态码
+退出码：上述请求与 nginx -t 全部 rc=0
+结论：
+  - 上一条记录中「知识库入口为内网地址、公网不可达」已过时；现以 https://ai.boraydata.com/kb/ 为首页知识库入口。
+  - 知识库前端按 VITE_BASE_PATH=/kb/ 构建，内部文档按 VITE_DOCS_BASE=/kb/docs/ 构建；206:18080 原根路径入口不受影响。
+  - 208 反代上游使用 192.168.31.206:18080（21 网段 18080 不可达），此地址选择属于已验证事实；若容器改为 0.0.0.0 绑定，需复核。
+
+---
+2026-12-08 · 行业案例拆分为独立页 /cases
+执行人：内部审计流程（自动）
+
+对照组：
+  - GET /cases                           → 200，rc=0，title 命中「行业案例与实际效果」
+  - GET /cases#retail 首次加载           → 200，rc=0，active=retail，仅 retail 分组可见
+  - GET / 首页                           → 200，rc=0，正文含「查看全部 12 个行业案例」，且不再内嵌完整 12 张案例卡
+  - GET /sitemap.xml                     → 200，rc=0，loc=11，含 https://ai.boraydata.com/cases
+  - GET /llms.txt                        → 200，rc=0，首屏说明指向 /cases
+覆盖计数：
+  - 独立页案例卡片 12 张（4 类 × 3），首页摘要卡 4 张
+  - 公开 HTML JSON-LD 页面 10 个，sitemap URL 11 条；A2A 验证 30 项
+  - 208 新增 /cases 静态别名 1 处；nginx -t 退出码 0，reload 成功
+退出码：上述请求与解析全部 rc=0；a2a_verify 30/30 PASS
+结论：
+  - 行业案例已从首页能力说明中拆出，独立为 /cases；首页保留四类摘要与入口，能力说明从「同心元能力说明」开始。
+  - /cases 同时由应用路由与 208 静态别名提供服务；应用重启期间页面仍可访问。
+  - 深链 /cases#ops|media|service|retail 在首次加载与 hashchange 时均能激活对应分组；浏览器 console 0 错误。
+  - JSON-LD、sitemap、llms.txt 已同步更新；新增页面后 a2a_verify 的页面/URL 计数断言同步改为 10/11，其余判据未改。

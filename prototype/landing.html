@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>同心元 · A2A 服务体系｜图像/视频生成与 A2A 审计报告</title>
-<meta name="description" content="同心元 · A2A 服务体系：在线文生图/图生图与视频生成免费异步，A2A 审计报告 99.99 元/次（截至 2026-12-31 日限时免费，1 个工作日交付）。公开落地页说明三层业务体系、AUDIT-8 八维口径、审计四铁律与验收边界。">
+<title>同心元 · 行业案例与知识库｜AI 可发现、可验证、可交易</title>
+<meta name="description" content="同心元 · 行业案例与知识库：按企业内部运营、内容传媒、专业服务、消费零售展示脱敏落地案例与可核验结果；同时提供知识库登录入口、A2A 服务体系、AUDIT-8 审计口径与可售商品说明。">
 <meta name="author" content="同心元">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
 <link rel="canonical" href="https://ai.boraydata.com/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="同心元 · A2A 服务体系">
-<meta property="og:description" content="可发现、可验证、可交易——把企业的身份、供给与证据整理成 agent 可读的本体。">
+<meta property="og:title" content="同心元 · 行业案例与知识库">
+<meta property="og:description" content="按行业查看同心元落地案例与可核验结果，并从首页直接进入知识库。">
 <meta property="og:url" content="https://ai.boraydata.com/">
 <meta name="twitter:card" content="summary">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
@@ -56,6 +56,17 @@
       "name": "A2A 服务体系",
       "provider": {"@id": "https://ai.boraydata.com/#organization"},
       "offers": {"@id": "https://ai.boraydata.com/offer.json"}
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://ai.boraydata.com/#industry-cases",
+      "name": "行业案例",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "企业内部运营"},
+        {"@type": "ListItem", "position": 2, "name": "内容传媒与影视制作"},
+        {"@type": "ListItem", "position": 3, "name": "专业服务与审计"},
+        {"@type": "ListItem", "position": 4, "name": "消费零售与供应链"}
+      ]
     }
   ]
 }
@@ -240,18 +251,65 @@
     color: #6f7f9d; font-size: 12px;
   }
   footer code { color: #a8bde0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  /* ---- 行业案例首屏 ---- */
+  .cases { width: 100%; text-align: left; margin-top: 44px; }
+  .cases .section-title { margin: 0 0 8px; }
+  .industry-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 16px; }
+  .industry-tab {
+    cursor: pointer; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 650;
+    color: var(--muted); background: rgba(255,255,255,.04); border: 1px solid var(--line);
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .industry-tab:hover { color: var(--text); border-color: #45628f; }
+  .industry-tab.active {
+    color: #051024; border-color: transparent;
+    background: linear-gradient(120deg, #6aa6ff, var(--mint));
+  }
+  .case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .case-grid[hidden] { display: none; }
+  .case-card {
+    padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px;
+    background: linear-gradient(160deg, rgba(17,29,49,.95), rgba(11,18,32,.95));
+    transition: border-color .18s ease, transform .18s ease;
+  }
+  .case-card:hover { border-color: #3d5b8c; transform: translateY(-3px); }
+  .case-tag {
+    display: inline-block; margin-bottom: 8px; padding: 2px 9px; border-radius: 999px;
+    background: rgba(124,224,195,.10); color: var(--mint); font-size: 11px; font-weight: 650; letter-spacing: .8px;
+  }
+  .case-card h3 { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+  .case-line { margin: 7px 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+  .case-line b { color: #c8d8f5; font-weight: 650; }
+  .case-line.result { color: #b8e8d7; }
+  .case-line.result b { color: var(--mint); }
+  .case-note { margin-top: 14px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+  /* ---- 首页案例摘要（完整案例在 /cases） ---- */
+  .case-briefs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .case-brief {
+    display: flex; flex-direction: column; gap: 6px; padding: 16px 18px;
+    border: 1px solid var(--line); border-radius: 14px; text-decoration: none;
+    background: linear-gradient(160deg, rgba(17,29,49,.95), rgba(11,18,32,.95));
+    transition: border-color .18s ease, transform .18s ease;
+  }
+  .case-brief:hover { border-color: #3d5b8c; transform: translateY(-3px); }
+  .case-brief .case-tag { margin-bottom: 2px; align-self: flex-start; }
+  .case-brief b { font-size: 14.5px; color: var(--text); }
+  .case-brief span:last-child { color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+  .case-more { margin-top: 16px; display: flex; justify-content: center; }
+  #capabilities { margin-top: 84px; }
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
   @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
   @media (max-width: 900px) {
-    .features, .boundary { grid-template-columns: repeat(2, 1fr); }
+    .features, .boundary, .case-grid { grid-template-columns: repeat(2, 1fr); }
+    .case-briefs { grid-template-columns: repeat(2, 1fr); }
     .rules { grid-template-columns: repeat(2, 1fr); }
     .nav .links { display: none; }
   }
   @media (max-width: 560px) {
     main { padding-top: 40px; }
     .logo { width: 78px; height: 78px; border-radius: 20px; }
-    .features, .audit-grid, .rules, .boundary { grid-template-columns: 1fr; }
+    .features, .audit-grid, .rules, .boundary, .case-grid, .case-briefs { grid-template-columns: 1fr; }
     .twin-cn { font-size: 40px; }
     .cursor { height: 38px; }
   }
@@ -280,12 +338,12 @@
     <span>同心元</span>
   </div>
   <div class="links">
+    <a href="/cases">行业案例</a>
+    <a href="#capabilities">同心元能力</a>
     <a href="#a2a">A2A 服务</a>
-    <a href="#system">服务体系</a>
     <a href="#products">可售商品</a>
-    <a href="#audit">审计方法</a>
-    <a href="#discipline">结论纪律</a>
     <a href="/quote">提交需求</a>
+    <a data-kb-login href="#" target="_blank" rel="noopener">知识库登录</a>
     <a href="/app">进入控制台</a>
   </div>
 </nav>
@@ -303,7 +361,7 @@
     <circle cx="64" cy="64" r="11" fill="#7CE0C3"/>
   </svg>
 
-  <div class="eyebrow">Agent2Agent Service Network</div>
+  <div class="eyebrow">Industry Practices · 行业落地</div>
   <div class="positioning">
     <div class="twin-glow" aria-hidden="true"></div>
     <div class="twin-word">
@@ -312,26 +370,59 @@
     </div>
     <div class="twin-en">Fact-First Infrastructure for the Agentic Economy</div>
   </div>
-  <div class="sub-brand"><i></i>A2A 服务体系<i></i></div>
+  <div class="sub-brand"><i></i>行业案例 · 实际效果<i></i></div>
 
-  <h1><span class="accent">可发现</span>、<span class="accent">可验证</span>、<span class="accent">可交易</span></h1>
+  <h1>让 AI <span class="accent">找到你</span>、<span class="accent">读懂你</span>、<span class="accent">选择你</span></h1>
   <p class="sub">
-    把企业的身份、供给与证据整理成 agent 可读的本体，让每一项审计结论都能自证。
-    从被 AI 找到并正确复述，到被 agent 选中并下单——同一套事实底座，贯通发现层、交易层与治理层。
+    从内部知识库到 Agent 可交易服务，按行业整理的落地场景与实际结果已独立成页；
+    首页保留四类行业摘要与入口。客户名称已脱敏，口径以可复现证据为准，不做排名或固定占比承诺。
   </p>
 
-  <!-- 可核验事实前置：核心页前 1/3 必须含带出处的事实（AUDIT-8 · L4） -->
+  <div class="actions">
+    <a class="btn" data-kb-login href="#" target="_blank" rel="noopener">登录知识库</a>
+    <a class="btn ghost" href="/cases">查看行业案例</a>
+    <a class="btn ghost" href="/quote">提交需求</a>
+  </div>
+
+  <section class="cases" id="cases">
+    <h2 class="section-title">行业案例与实际效果</h2>
+    <p class="section-note">四个行业方向、12 个脱敏案例，每项写明痛点、做法与可验证结果。完整案例已整理为独立页面。</p>
+
+    <div class="case-briefs">
+      <a class="case-brief" href="/cases#ops">
+        <span class="case-tag">企业内部运营</span>
+        <b>组织知识统一</b>
+        <span>8 处姓名统一、24 条画像重建，检索新名唯一命中。</span>
+      </a>
+      <a class="case-brief" href="/cases#media">
+        <span class="case-tag">内容传媒与影视</span>
+        <b>竖屏宣传片自动成片</b>
+        <span>3 镜 18 秒 / 720×1280 实测渲染 147.6 秒。</span>
+      </a>
+      <a class="case-brief" href="/cases#service">
+        <span class="case-tag">专业服务与审计</span>
+        <b>A2A 审计报告</b>
+        <span>交付评分表、缺陷清单与证据 URL，只报可测项。</span>
+      </a>
+      <a class="case-brief" href="/cases#retail">
+        <span class="case-tag">消费零售与供应链</span>
+        <b>商品 Feed 同源</b>
+        <span>SKU、价格、交期与下单入口一致，校验零错误。</span>
+      </a>
+    </div>
+    <div class="case-more"><a class="btn ghost" href="/cases">查看全部 12 个行业案例</a></div>
+    <p class="case-note">口径说明：以上为客户场景脱敏后的实施摘要，结果项均为可复现的工程验收或审计判据，不构成排名、收录率或固定引用占比承诺。</p>
+  </section>
+
+  <h2 class="section-title" id="capabilities">同心元能力说明</h2>
+  <p class="section-note">案例与能力说明由同一套事实底座支撑：发现层、交易层与治理层共用一份事实源，不做三套口径。完整行业案例见 <a href="/cases">/cases</a>。</p>
+
+  <!-- 可核验事实前置：能力章节前 1/3 必须含带出处的事实（AUDIT-8 · L4） -->
   <div class="fact-strip" role="note">
     <b>研究口径</b>
     页面属性只解释站内引用差异约 <b>2.8%</b>，检索解释 <b>32%</b>，<b>46%</b> 的品牌提及没有支撑页面
     （<a href="https://arxiv.org/abs/2610.15033" target="_blank" rel="noopener noreferrer">arXiv 2610.15033</a>，15.8 万答案 / 46.8 万引用）。
     机制性结论，不作为效果承诺；样本口径不同不可拼接或取均值。
-  </div>
-
-  <div class="actions">
-    <a class="btn" href="/a2a-guide">查看 A2A 接入</a>
-    <a class="btn ghost" href="/.well-known/agent-card.json">读取 Agent Card</a>
-    <a class="btn ghost" href="/quote">提交需求</a>
   </div>
 
   <h2 class="section-title" id="a2a">A2A 对外服务</h2>
@@ -496,12 +587,16 @@
 </main>
 
 <footer>
-  <span>同心元 · A2A 服务体系 · v1.5 · 最后更新 2026-12-04</span>
-  <span>公开证据：<a href="/evidence">证据索引</a> · <a href="/method">审计方法</a> · <a href="/faq">常见问题</a> · <a href="/audit-sample">审计样本</a> · <a href="/delivery-sample">交付样本</a> · <a href="/service">服务范围</a> · <a href="/pricing">计价口径</a> · <a href="/a2a-guide">A2A 接入</a> · <a href="/quote">提交需求</a></span>
+  <span>同心元 · 行业案例与知识库 · v1.7 · 最后更新 2026-12-08</span>
+  <span>公开证据：<a href="/cases">行业案例</a> · <a href="/evidence">证据索引</a> · <a href="/method">审计方法</a> · <a href="/faq">常见问题</a> · <a href="/audit-sample">审计样本</a> · <a href="/delivery-sample">交付样本</a> · <a href="/service">服务范围</a> · <a href="/pricing">计价口径</a> · <a href="/a2a-guide">A2A 接入</a> · <a href="/quote">提交需求</a></span>
   <span>创始人主页（Person.sameAs）：<a href="https://www.zhihu.com/people/li-wen-feng-19-50" rel="noopener noreferrer">知乎</a> · 复检记录：<a href="/audit-log.txt">audit-log.txt</a> · Offer：<a href="/offer.json">offer.json</a> · MCP 端点：<code id="mcpEndpoint">/mcp</code> · A2A：<code id="a2aEndpoint">/a2a/v1</code></span>
 </footer>
 
 <script>
+  // 知识库登录入口：如需改公开地址，只改这里。
+  const KB_LOGIN_URL = "https://ai.boraydata.com/kb/";
+  document.querySelectorAll("[data-kb-login]").forEach((a) => { a.href = KB_LOGIN_URL; });
+
   document.getElementById("mcpEndpoint").textContent = window.location.origin + "/mcp";
   document.getElementById("a2aEndpoint").textContent = window.location.origin + "/a2a/v1";
 </script>
