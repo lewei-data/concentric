@@ -943,5 +943,35 @@
   "owner": "7e68c2d5d7b3",
   "created_at": 1796680743,
   "prompt": "极简概念图，纯黑背景。一面由无数小圆角方形图标整齐钢成的巨墙，墙中央出现一道垂直裂缝，裂缝里透出强烈的青色光。碎片悬浮，电影感，无文字"
+ },
+ "jIYSUhIhcs7GP8Jj3rEGciPN": {
+  "channel": "qwen-image",
+  "job_id": "1bf5b751-6ae4-44b2-8afa-c7fe93b43dea",
+  "mode": "t2i",
+  "reference": false,
+  "elapsed_sec": 240.13,
+  "file_key": "jIYSUhIhcs7GP8Jj3rEGciPN",
+  "filename": "image.png",
+  "mime": "image/png",
+  "size": 352244,
+  "download_url": "https://ai.boraydata.com/conring/image/assets/jIYSUhIhcs7GP8Jj3rEGciPN/image.png",
+  "owner": "7e68c2d5d7b3",
+  "created_at": 1796680987,
+  "prompt": "极简概念图，纯黑背景。一张摊开的纸质文件，纸面文字模糊不可辨，文件上方悬浮一个巨大的发光问号阴影。冷蓝光线从侧下方打入，大量黑底留白，无清晰文字"
+ },
+ "dwBOBPoyx0cKUhfwm7XzAHk": {
+  "channel": "qwen-image",
+  "job_id": "d1d78c09-01d3-4ac2-b8f2-ee2a71989e53",
+  "mode": "t2i",
+  "reference": false,
+  "elapsed_sec": 240.14,
+  "file_key": "dwBOBPoyx0cKUhfwm7XzAHk",
+  "filename": "image.png",
+  "mime": "image/png",
+  "size": 457151,
+  "download_url": "https://ai.boraydata.com/conring/image/assets/dwBOBPoyx0cKUhfwm7XzAHk/image.png",
+  "owner": "7e68c2d5d7b3",
+  "created_at": 1796681230,
+  "prompt": "极简概念图，纯黑背景。桌面上厚厚一叠纸质协议，最上面一页被一枚发光的青色印章重重压下，印迹周围的纸面微微震动扩散。冷蓝光，电影感俯拍，无清晰文字"
  }
 }

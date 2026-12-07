@@ -587,38 +587,6 @@ export function HomePage() {
         ))}
       </div>
 
-      {/* 1.5 GEO / A2A 专用入口：双引擎体检与验收矩阵，独立工程 MetaHubGeo */}
-      <Link
-        to="/geohub"
-        className="card ceo-block"
-        style={{ display: "flex", alignItems: "center", gap: 16, textDecoration: "none", marginTop: 14 }}
-      >
-        <span
-          style={{
-            width: 46,
-            height: 46,
-            borderRadius: 12,
-            display: "grid",
-            placeItems: "center",
-            background: "linear-gradient(135deg,#2f6bff,#7a4dff)",
-            color: "#fff",
-            fontWeight: 700,
-            fontSize: 12,
-            letterSpacing: 0.5,
-            flex: "none",
-          }}
-        >
-          GEO
-        </span>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <b style={{ display: "block", fontSize: 16 }}>GEO / A2A 可见性中枢</b>
-          <span className="muted" style={{ display: "block", fontSize: 13, marginTop: 3 }}>
-            AVC 全站取证 × Canonry 16 因子 × 实时探针，一屏出验收矩阵与修复队列
-          </span>
-        </span>
-        <span className="pill-count">进入 →</span>
-      </Link>
-
       {/* 2. 成品产出表现 */}
       <div className="ceo-grid-2">
         <section className="card ceo-block">

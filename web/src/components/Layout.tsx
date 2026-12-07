@@ -17,11 +17,10 @@ const PRIMARY_NAV = [
   { to: "/works", label: "成品仓库" },
 ];
 
-// 辅助视图：热点、运维与 GEO 中枢，不占加工厂主链
+// 辅助视图：热点与运维，不占加工厂主链
 const CONTENT_NAV = [
   { to: "/hotspots", label: "热点" },
   { to: "/ops", label: "服务运维" },
-  { to: "/geohub", label: "GEO 中枢" },
 ];
 
 export function Layout() {
