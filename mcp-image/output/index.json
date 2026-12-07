@@ -673,5 +673,50 @@
   "owner": "7e68c2d5d7b3",
   "created_at": 1796376762,
   "prompt": "一把金属直尺压在一页中文手稿上，尺子边缘反出一条细高光，手稿上的字迹被尺子遮住一半、模糊不可读；顶光偏冷，四周压暗；静物摄影质感"
+ },
+ "TxIodMclft8LdYDI65bAGJ4G": {
+  "channel": "qwen-image",
+  "job_id": "fb58fc82-dbd1-4ff0-9c00-bc2d0ee35ac8",
+  "mode": "t2i",
+  "reference": false,
+  "elapsed_sec": 240.14,
+  "file_key": "TxIodMclft8LdYDI65bAGJ4G",
+  "filename": "image.png",
+  "mime": "image/png",
+  "size": 434215,
+  "download_url": "https://ai.boraydata.com/conring/image/assets/TxIodMclft8LdYDI65bAGJ4G/image.png",
+  "owner": "7e68c2d5d7b3",
+  "created_at": 1796669152,
+  "prompt": "极简主义科技插画，深黑背景。画面左侧一个简洁的圆角方形 App 图标（纯白色描边，内部空白），右侧悬浮一个发光的球形智能体符号（半透明蓝色光球，内部有神经元般的细线）。两条粗重的金属锁链从中间把两者牢牢缠绑在一起，锁链有金属高光与投影。画面右侧留出大量空白用于放置文字。冷色调，蓝青与纯白，高对比，电影级打光，无文字，无 logo，16:9 横构图"
+ },
+ "shAssnuFKm8qzpHxPWJbYd1": {
+  "channel": "qwen-image",
+  "job_id": "e2863657-b43a-435e-aac2-552f32bba840",
+  "mode": "t2i",
+  "reference": false,
+  "elapsed_sec": 240.13,
+  "file_key": "shAssnuFKm8qzpHxPWJbYd1",
+  "filename": "image.png",
+  "mime": "image/png",
+  "size": 182447,
+  "download_url": "https://ai.boraydata.com/conring/image/assets/shAssnuFKm8qzpHxPWJbYd1/image.png",
+  "owner": "7e68c2d5d7b3",
+  "created_at": 1796669418,
+  "prompt": "a single white app icon on black background, minimal, cinematic"
+ },
+ "FR695PKTnfA5EeJ1o9TqCRpD": {
+  "channel": "qwen-image",
+  "job_id": "de204fee-0375-4af4-a95f-6d693b6e7024",
+  "mode": "t2i",
+  "reference": false,
+  "elapsed_sec": 240.13,
+  "file_key": "FR695PKTnfA5EeJ1o9TqCRpD",
+  "filename": "image.png",
+  "mime": "image/png",
+  "size": 431665,
+  "download_url": "https://ai.boraydata.com/conring/image/assets/FR695PKTnfA5EeJ1o9TqCRpD/image.png",
+  "owner": "7e68c2d5d7b3",
+  "created_at": 1796669773,
+  "prompt": "极简科技概念图，纯黑背景。中央一座巨大的天平，左盘堆满金色硬币，右盘空置且向上倾斜。一台小型悬浮机器人被天平右盘弹飞，落在画面边缘。冷蓝色电影级打光，强烈明暗对比，象征主义构图，无文字"
  }
 }
