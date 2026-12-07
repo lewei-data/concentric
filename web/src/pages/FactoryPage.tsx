@@ -262,7 +262,7 @@ export function FactoryPage() {
     <section className="page fac-page">
       <div className="page-head">
         <div>
-          <h1>加工厂</h1>
+          <h1>加工车间</h1>
           <p className="muted home-sub">
             所有要素统一处理的车间总和：文章、声音、图片、视频及其它原料，按要素类型分车间加工、标准化流程出厂。
             用下方二级导航切换各要素车间；进厂前的选题调度与出厂后的发布/归档由 hermes 编排，不属车间工序。

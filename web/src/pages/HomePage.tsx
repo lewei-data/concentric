@@ -409,7 +409,7 @@ export function HomePage() {
   const funnel = useMemo(() => [
     { key: "idea", label: "需求池", value: ins?.counts?.total ?? 0, hint: "公开需求 / 素材", to: "/materials?tab=idea" },
     { key: "entered", label: "受理审批", value: facets?.total ?? 0, hint: "受理并编号", to: "/works" },
-    { key: "doing", label: "处理中", value: metrics.doing, hint: "在制服务任务", to: "/works?metric=doing" },
+    { key: "doing", label: "处理中", value: metrics.doing, hint: "在制加工任务", to: "/works?metric=doing" },
     { key: "shipped", label: "已交付", value: metrics.shipped, hint: "质检通过", to: "/works?metric=shipped&view=grid" },
   ], [ins, facets, metrics.doing, metrics.shipped]);
 
@@ -489,9 +489,9 @@ export function HomePage() {
   // 每个数字都带下钻地址：口径由后端 metric 复用同一套判断，点进去看到的清单就是这里统计出的那批作品。
   // 成片类（总数/当天出厂/已出厂）默认走缩略图，其余默认列表，用户仍可在成品仓库页自由切换。
   const kpis = [
-    { key: "total", label: "服务产出", value: metrics.totalWorks, hint: `${facets?.withFinal ?? 0} 件已交付`, tone: "", to: "/works?view=grid" },
+    { key: "total", label: "成品产出", value: metrics.totalWorks, hint: `${facets?.withFinal ?? 0} 件已交付`, tone: "", to: "/works?view=grid" },
     { key: "done", label: "当天交付", value: metrics.doneToday, hint: "今天质检通过", tone: "ok", to: "/works?metric=today&view=grid" },
-    { key: "doing", label: "处理中", value: metrics.doing, hint: "在制服务任务", tone: "", to: "/works?metric=doing" },
+    { key: "doing", label: "处理中", value: metrics.doing, hint: "在制加工任务", tone: "", to: "/works?metric=doing" },
     { key: "shipped", label: "已交付", value: metrics.shipped, hint: "质检通过", tone: "ok", to: "/works?metric=shipped&view=grid" },
     { key: "interrupted", label: "已中断", value: metrics.interrupted, hint: "待续跑/处理", tone: "warn", to: "/works?metric=interrupted" },
     { key: "failing", label: "受阻 / 积压", value: metrics.failing, hint: "中断/未过审/停滞", tone: "danger", to: "/works?metric=failing" },
@@ -501,15 +501,43 @@ export function HomePage() {
     <section className="page ceo">
       <div className="page-head">
         <div>
-          <h1>服务总览</h1>
-          <p className="muted home-sub">A2A 服务视角 · 公开发现、服务能力、任务与运行状态一屏概览</p>
+          <h1>加工厂总览</h1>
+          <p className="muted home-sub">从知识库取素材 → 视频 / 图片 / 图文加工 → 成品出库，一屏看住整条产线</p>
         </div>
         <span className="muted nowrap">
-          {state?.serverTime ? `服务时间 ${state.serverTime.replace("T", " ").slice(0, 19)}` : "连接中…"}
+          {state?.serverTime ? `服务器时间 ${state.serverTime.replace("T", " ").slice(0, 19)}` : "连接中…"}
         </span>
       </div>
 
       {error && <div className="banner error-banner">状态加载失败：{error}</div>}
+
+      {/* 0. 主流程带：取料 → 加工 → 出库，每一步都是一个入口 */}
+      <div className="factory-flow">
+        <Link to="/knowledge" className="factory-flow-step">
+          <span className="factory-flow-no">1</span>
+          <span className="factory-flow-body">
+            <b className="factory-flow-title">取料 · 知识库素材</b>
+            <span className="factory-flow-desc">从知识库与素材库挑图片、视频、文案与案例，按评分入池待用。</span>
+            <span className="factory-flow-tag">去知识库 →</span>
+          </span>
+        </Link>
+        <Link to="/factory" className="factory-flow-step">
+          <span className="factory-flow-no">2</span>
+          <span className="factory-flow-body">
+            <b className="factory-flow-title">加工 · 短视频 / 图文</b>
+            <span className="factory-flow-desc">按车间工艺把素材做成短视频、图卡、长图与图文稿，模板可复用。</span>
+            <span className="factory-flow-tag">进加工车间 →</span>
+          </span>
+        </Link>
+        <Link to="/works" className="factory-flow-step">
+          <span className="factory-flow-no">3</span>
+          <span className="factory-flow-body">
+            <b className="factory-flow-title">出库 · 成品仓库</b>
+            <span className="factory-flow-desc">质检通过的成品统一归档，可下载、可二次加工或再出片。</span>
+            <span className="factory-flow-tag">看成品 →</span>
+          </span>
+        </Link>
+      </div>
 
       {/* 0. 待我拍板：列表置顶，没有待审批就不占位置 */}
       {pending.length > 0 && (
@@ -559,12 +587,44 @@ export function HomePage() {
         ))}
       </div>
 
-      {/* 2. 服务产出表现 */}
+      {/* 1.5 GEO / A2A 专用入口：双引擎体检与验收矩阵，独立工程 MetaHubGeo */}
+      <Link
+        to="/geohub"
+        className="card ceo-block"
+        style={{ display: "flex", alignItems: "center", gap: 16, textDecoration: "none", marginTop: 14 }}
+      >
+        <span
+          style={{
+            width: 46,
+            height: 46,
+            borderRadius: 12,
+            display: "grid",
+            placeItems: "center",
+            background: "linear-gradient(135deg,#2f6bff,#7a4dff)",
+            color: "#fff",
+            fontWeight: 700,
+            fontSize: 12,
+            letterSpacing: 0.5,
+            flex: "none",
+          }}
+        >
+          GEO
+        </span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <b style={{ display: "block", fontSize: 16 }}>GEO / A2A 可见性中枢</b>
+          <span className="muted" style={{ display: "block", fontSize: 13, marginTop: 3 }}>
+            AVC 全站取证 × Canonry 16 因子 × 实时探针，一屏出验收矩阵与修复队列
+          </span>
+        </span>
+        <span className="pill-count">进入 →</span>
+      </Link>
+
+      {/* 2. 成品产出表现 */}
       <div className="ceo-grid-2">
         <section className="card ceo-block">
           <div className="block-head">
             <div>
-              <h2>热门服务产出 · 交付表现</h2>
+              <h2>热门成品 · 交付表现</h2>
               <p className="muted">已交付产出按质检结论与交付时间排序</p>
             </div>
             <Link to="/works" className="ceo-more">成品仓库 →</Link>
@@ -602,7 +662,7 @@ export function HomePage() {
             <Link to="/works" className="ceo-more">全部 →</Link>
           </div>
           {blockedWorks.length === 0 ? (
-            <p className="muted">当前没有受阻产出，服务链路通畅。</p>
+            <p className="muted">当前没有受阻产出，产线通畅。</p>
           ) : (
             <div className="ceo-list">
               {blockedWorks.map(({ w, reason }) => (
@@ -623,11 +683,11 @@ export function HomePage() {
         </section>
       </div>
 
-      {/* 3. 服务生产流水线 */}
+      {/* 3. 加工产线 */}
       <section className="card ceo-block">
         <div className="block-head">
           <div>
-            <h2>服务生产流水线</h2>
+            <h2>加工产线</h2>
             <p className="muted">需求池 → 受理审批 → 处理中 → 已交付 的当前分布（与加工厂一致）</p>
           </div>
           <span className="pill-count">共 {metrics.totalWorks} 件在管</span>
@@ -801,7 +861,7 @@ export function HomePage() {
         <div className="block-head">
           <div>
             <h2>IT 系统运行</h2>
-            <p className="muted">服务健康、视频产线与告警</p>
+            <p className="muted">产线健康、视频产线与告警</p>
           </div>
           <Link to="/ops" className="ceo-more">运维监控 →</Link>
         </div>

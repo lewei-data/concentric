@@ -149,10 +149,10 @@ export function LoginPage() {
             </span>
             <div>
               <div className="login-brand-name">同心元</div>
-              <div className="login-brand-tag">A2A 服务体系</div>
+              <div className="login-brand-tag">内容加工厂</div>
             </div>
           </div>
-          <p className="login-sub">登录以进入同心元 A2A 服务体系</p>
+          <p className="login-sub">登录以进入同心元内容加工厂（知识库取料 · 视频 / 图片 / 图文加工 · 成品出库）</p>
           <div className="login-wx-note" title={wx.reading.reason}>
             <i aria-hidden="true" />
             {wx.manual ? "手选预览" : `今日${wx.reading.ganzhi}日`} · {WUXING[wx.element].fullName}{wx.manual ? "" : "宜用"} · {WUXING[wx.element].motto}
@@ -206,7 +206,7 @@ export function LoginPage() {
             </span>
             <div>
               <div className="login-brand-name">注册新用户</div>
-              <div className="login-brand-tag">A2A 服务体系 · 工作台独立空间</div>
+              <div className="login-brand-tag">内容加工厂 · 工作台独立空间</div>
             </div>
           </div>
           <label className="field">

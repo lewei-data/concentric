@@ -687,12 +687,12 @@ export function ToolboxPage() {
     <div className="page tb-page">
       <div className="page-head">
         <div>
-          <h1>工具箱</h1>
+          <h1>加工能力</h1>
           <p className="tb-sub">
-            单技能手工验证 · 提交即进工厂队列，无需走完整流水线 · 成品统一落到「素材」
+            单技能手工试制 · 提交即进加工队列，无需走完整产线 · 产出统一落到「素材库」
           </p>
         </div>
-        <Link className="btn btn-ghost" to="/materials">去素材查看</Link>
+        <Link className="btn btn-ghost" to="/materials">去素材库查看</Link>
       </div>
 
       <div className="tb-kinds" role="tablist" aria-label="技能类型">

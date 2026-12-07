@@ -40,6 +40,7 @@ from email.utils import formataddr, formatdate, make_msgid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlparse
 from urllib.request import urlopen as _urlopen, Request as _UrlRequest
+from urllib.error import HTTPError as _HTTPError
 
 import video_jobs
 import geo_config
@@ -960,6 +961,9 @@ class Handler(BaseHTTPRequestHandler):
             path = path.rstrip("/")   # 允许 /office3d/ 或 /office3d%2F 这类结尾带斜杠的访问
         if not self._require_auth():
             return
+        # GEO / A2A 可见性中枢：独立工程 MetaHubGeo，同源反代复用登录态
+        if path == "/geohub" or path.startswith("/geohub/"):
+            return self._proxy_geohub()
         # 登录页、登录信息、会话查询：未登录也可访问
         if path in ("/login", "/login.html"):
             return self._static("login.html", "text/html; charset=utf-8")
@@ -3333,6 +3337,57 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             return self._json({"ok": False, "error": f"{type(e).__name__}: {e}"}, 502)
 
+    def _proxy_geohub(self):
+        """MetaHubGeo 同源反代：/geohub/* → 127.0.0.1:9130/*。
+
+        GEO 中枢是独立工程（/opt/sefs/MetaHubGeo），这里只做同源转发，
+        让 /app 的入口页可以 iframe 嵌入，且复用工作台登录态。
+        """
+        raw_path = urlparse(self.path).path
+        qs = urlparse(self.path).query
+        if raw_path == "/geohub":
+            # 补尾斜杠，保证前端相对路径（api/...）解析到 /geohub/api/...
+            self.send_response(302)
+            self.send_header("Location", "/geohub/" + (("?" + qs) if qs else ""))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        suffix = raw_path[len("/geohub"):] if raw_path.startswith("/geohub") else "/"
+        if not suffix.startswith("/"):
+            suffix = "/" + suffix
+        target = "http://127.0.0.1:9130" + (suffix or "/") + (("?" + qs) if qs else "")
+
+        data = None
+        if self.command in ("POST", "PUT", "PATCH", "DELETE"):
+            length = int(self.headers.get("Content-Length") or 0)
+            data = self.rfile.read(length) if length else b""
+
+        headers = {"Accept": self.headers.get("Accept") or "*/*"}
+        ctype = self.headers.get("Content-Type")
+        if ctype:
+            headers["Content-Type"] = ctype
+        try:
+            req = _UrlRequest(target, data=data, headers=headers, method=self.command)
+            with _urlopen(req, timeout=120) as resp:
+                body = resp.read()
+                status = resp.status
+                resp_type = resp.headers.get("Content-Type") or "application/octet-stream"
+        except _HTTPError as e:
+            body = e.read()
+            status = e.code
+            resp_type = e.headers.get("Content-Type") or "application/json"
+        except Exception as e:  # noqa: BLE001
+            return self._json({"ok": False,
+                               "error": f"MetaHubGeo 不可用：{type(e).__name__}: {e}"}, 502)
+
+        self.send_response(status)
+        self.send_header("Content-Type", resp_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
     # ---------- 外部 Agent 个人 API key：登录后按手机号自助领取 ----------
     def _mcp_key_context(self):
         phone = str((self._session_user() or {}).get("phone") or "").strip()
@@ -4228,6 +4283,9 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if not self._require_auth():
             return
+        # GEO / A2A 可见性中枢（MetaHubGeo）：/geohub/api/run 等写操作
+        if path == "/geohub" or path.startswith("/geohub/"):
+            return self._proxy_geohub()
         # 公开询价/下单：不要求登录，Agent 与人类共用同一入口
         if path == "/api/quote":
             return self._quote_submit()

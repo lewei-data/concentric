@@ -7,20 +7,21 @@ import type { OpcUser } from "../types";
 import AssistantWidget from "./AssistantWidget";
 import { WuxingBadge, WuxingLogo } from "./WuxingLogo";
 
-// A2A 服务主链：总览 → 服务能力 → 服务运维；内容生产模块保留但归入次级分组
+// 加工厂主链：取料（知识库 / 素材库）→ 加工（车间 / 能力）→ 出库（成品仓库）
 const PRIMARY_NAV = [
-  { to: "/", label: "服务总览", end: true },
-  { to: "/toolbox", label: "服务能力" },
-  { to: "/ops", label: "服务运维" },
+  { to: "/", label: "加工厂总览", end: true },
+  { to: "/knowledge", label: "知识库" },
+  { to: "/materials", label: "素材库" },
+  { to: "/factory", label: "加工车间" },
+  { to: "/toolbox", label: "加工能力" },
+  { to: "/works", label: "成品仓库" },
 ];
 
-// 内容生产链路：与 A2A 对外服务解耦，避免占用主链导航
+// 辅助视图：热点、运维与 GEO 中枢，不占加工厂主链
 const CONTENT_NAV = [
   { to: "/hotspots", label: "热点" },
-  { to: "/materials", label: "素材" },
-  { to: "/factory", label: "加工厂" },
-  { to: "/works", label: "成品仓库" },
-  { to: "/knowledge", label: "知识库" },
+  { to: "/ops", label: "服务运维" },
+  { to: "/geohub", label: "GEO 中枢" },
 ];
 
 export function Layout() {
@@ -59,11 +60,11 @@ export function Layout() {
     <div className="app">
       <header className="topbar">
         <div className="topbar-inner">
-          <NavLink to="/" className="brand-block" aria-label="同心元首页">
+          <NavLink to="/" className="brand-block" aria-label="同心元内容加工厂首页">
             <WuxingLogo element={wx.element} size={42} className="brand-logo" />
             <span className="brand-text">
               <b>同心元</b>
-              <small>A2A 服务体系</small>
+              <small>内容加工厂</small>
             </span>
           </NavLink>
 
@@ -74,7 +75,7 @@ export function Layout() {
               </NavLink>
             ))}
             <span className="nav-divider" aria-hidden="true" />
-            <span className="nav-group-label">内容生产（非 A2A 主链）</span>
+            <span className="nav-group-label">辅助视图</span>
             {CONTENT_NAV.map((item) => (
               <NavLink key={item.to} to={item.to} className="nav-sub">
                 {item.label}
@@ -90,7 +91,7 @@ export function Layout() {
           <nav className="nav nav-extra" aria-label="场景入口">
             <span className="nav-divider" aria-hidden="true" />
             {/* 办公室改为从会议室进入，此处让位给工具箱（单技能手工验证） */}
-            <NavLink to="/toolbox" className="nav-icon-btn" title="服务能力（工具）">
+            <NavLink to="/toolbox" className="nav-icon-btn" title="加工能力（单技能试制）">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
               </svg>
