@@ -1,17 +1,18 @@
 {
-  "at": "2026-12-04T15:33:04+08:00",
-  "actor": "技能描述补充 A2A 业务边界",
+  "at": "2026-12-08T07:26:17+08:00",
+  "actor": "cases/首页 窄屏折叠导航 + 复检记录脱敏",
   "host": "boray@192.168.21.208",
   "dir": "/var/www/tongxinyuan",
   "ok": true,
   "nginxTest": "ok",
   "files": {
+    "cases.html": "19828e5167a8",
     "robots.txt": "f4792d480571",
-    "llms.txt": "514f65930536",
-    "sitemap.xml": "e7b9ff43b659",
+    "llms.txt": "e2aaee1e08d9",
+    "sitemap.xml": "f886cc5b53a9",
     "ontology.ttl": "f59dfe15c24b",
     "ontology-shacl.ttl": "094e199ddb4e",
-    "audit-log.txt": "99e5641ff4e4",
+    "audit-log.txt": "b147c3285eaa",
     "offer.json": "2ed0ab812c02",
     "agent-card.json": "3eb784a53581",
     "evidence/evidence.html": "0b66d7f426a1",
@@ -24,6 +25,7 @@
     "evidence/a2a.html": "3909c591204d"
   },
   "http": {
+    "/cases": 200,
     "/robots.txt": 200,
     "/llms.txt": 200,
     "/sitemap.xml": 200,
