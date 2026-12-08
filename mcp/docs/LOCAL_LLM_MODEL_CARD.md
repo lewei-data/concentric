@@ -11,6 +11,7 @@
 | --- | --- | --- | --- | --- |
 | `http://192.168.31.208:8080/v1` | `qwen3.8-flash-next` | `local-qwen3.8-flash` | 1（串行） | OPC MCP 探活 / 默认问答通道 |
 | `http://192.168.31.208:8081/v1` | `qwen3-30b-a3b` | `local-qwen30b` | 2（每槽独立） | 并行/备用通道 |
+| `http://192.168.31.208:8084/v1` | `qwen3vl-2b` | 未接入 LiteLLM | 1（串行） | 图片理解 / 文档 OCR（见 §7） |
 | `http://192.168.31.208:8000/v1` | — | LiteLLM 网关 | — | 统一入口（推荐调用方走这里） |
 
 - 双网段等价：`192.168.31.208` / `192.168.21.208` 为同一台机器。
@@ -112,3 +113,16 @@ curl -s http://192.168.31.208:8000/model/info \
   - 同 prompt A/B：5.3K 端到端 28.86s → 27.77s；26.8K 277.55s → 250.71s；解码 +36%~+70%。
   - 备份：`qwen3-30b-8080.service.bak-20261208-*`、`run-qwen30b-8081.sh.bak-20261208-*`、`config.yaml.bak-20261208-ctxmetadata`。
 - 变更上下文时需同步：systemd ExecStart / 8081 脚本 `-c`、LiteLLM `model_info`、本文档、MCP `config.LLM_CONTEXT_WINDOW`。
+- 2026-12-08：新增视觉端点 `qwen3vl-2b`（8084，systemd `qwen3vl-2b-8084.service`），挂入 MetaHub `models(type=VLLM)` 与 KB `vlm_config`。
+
+## 7. 视觉端点（Qwen3-VL 2B，8084）
+
+- 模型：`/opt/mcp/qwen3vl/models/Qwen3VL-2B-Instruct-Q4_K_M.gguf` + `mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf`；引擎同为 `llama-b13056`，纯 CPU `-t 72`、`-ngl 0`、`-c 32768`、单槽。
+- 服务：`qwen3vl-2b-8084.service`（208，`0.0.0.0:8084`，已 enable）；别名 `qwen3vl-2b`,输入模态 `text/image/video`，OpenAI 兼容 `/v1/chat/completions`。
+- `--image-max-tokens 4096`：图像 token 按约 32×32 px/token 计算，1200×620 图约 730 token；提高上限只影响更大的图，不会凭空增强小字识别。
+- 实测（CPU，无并发）：
+  - 1200×620 密集中文表格（18/14/12 px，Noto Sans CJK）：逐行 OCR 与专名全部正确，12.5 s / 213 输出 token。
+  - 600×600 真实图片：场景/物体/颜色描述到位，底部「谢谢点开这里的你」读对，14.3 s / 296 输出 token。
+  - 早期「小字号中文变 □□□□」是**测试图本身**用无 CJK 字体渲染成方块，非模型缺陷；不要据此换 4B。
+- MetaHub 接入：`models.id=local-qwen3vl-2b`（type `VLLM`，`base_url=http://192.168.31.208:8084/v1`，`interface_type=openai`），KB `vlm_config.enabled=true` / `model_id=local-qwen3vl-2b`；上传图片生成 `image_ocr` + `image_caption` 两个 chunk，扫描版 PDF 的 `parse_status` / `summary_status` 均 `completed`（原为仅占位 chunk + summary failed）。
+- 注意：2B 在长 OCR 输出末尾偶尔多写一行 `No text content`；不影响前面正文，但检索结果里可能看到。需要更稳的 OCR 再考虑 4B 或专用 OCR 模型。
