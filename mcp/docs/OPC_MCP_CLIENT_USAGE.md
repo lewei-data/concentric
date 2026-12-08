@@ -7,6 +7,10 @@
 > idempotentHint），客户端应按注解过滤只读白名单，不要硬编码工具名；错误返回带稳定 `code`；
 > `ask` 支持 `idempotency_key` 幂等重放；`material_list` 支持 cursor 分页；上传带同名取代语义；
 > `kb_status`/`opc_whoami` 默认脱敏；新增轻量健康检查 `kb_ping`。详见第 6 节。
+>
+> **本地模型上下文（2026-12-08 起）**：208 的 8080/8081 每请求上下文 64K（65536 tokens，输入+输出共享），
+> `kb_ping` / `kb_overview` 的 `checks.llm` 已回 `context_window`、`max_output_tokens` 供调用方自行控制 prompt；
+> 完整声明（端点、读取方式、时延表、400 `exceed_context_size_error` 契约）见 `LOCAL_LLM_MODEL_CARD.md`。
 
 ## 1. 接入与鉴权（唯一一套凭据）
 

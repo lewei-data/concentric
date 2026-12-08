@@ -67,6 +67,11 @@ LLM_TIMEOUT = float(os.environ.get("OPC_MCP_LLM_TIMEOUT", "3600"))
 # 探活专用模型（2026-11-24）：健康探测只用本地模型，不再打 auto-free（上游 opencode 凭据失效）
 LLM_PROBE_MODEL = os.environ.get("OPC_MCP_LLM_PROBE_MODEL", "local-qwen3.8-flash")
 
+# 本地端点上下文声明（2026-12-08）：208 的 8080/8081 统一为每槽 64K，输入+输出共享。
+# 这里只做对外声明（kb_ping 回给调用方自行控制 prompt 长度），不在服务端强制截断。
+LLM_CONTEXT_WINDOW = int(os.environ.get("OPC_MCP_LLM_CONTEXT_WINDOW", "65536"))
+LLM_MAX_OUTPUT_TOKENS = int(os.environ.get("OPC_MCP_LLM_MAX_OUTPUT_TOKENS", "4096"))
+
 # 兜底通道：主通道 429/5xx/网络错误时自动切到 OpenCode 通道。
 # key 默认从模型管理页的 opencode-glm53 读取，避免在环境变量里再存一份明文。
 LLM_FALLBACK_ENABLED = os.environ.get("OPC_MCP_LLM_FALLBACK", "1") != "0"

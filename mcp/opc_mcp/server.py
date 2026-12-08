@@ -991,7 +991,11 @@ class OpcServer:
         ok, _detail, info = llm.probe_cached(ttl, force=bool(args.get("refresh")))
         mhealth = media.health_cached(max(10, int(config.MEDIA_PING_TTL_SEC)))
         checks = {
-            "llm": {"ok": bool(ok)},
+            "llm": {"ok": bool(ok),
+                    # 上下文声明（2026-12-08）：调用方据此控制 prompt 长度，输入+输出共享同一窗口
+                    "model": config.LLM_PROBE_MODEL,
+                    "context_window": config.LLM_CONTEXT_WINDOW,
+                    "max_output_tokens": config.LLM_MAX_OUTPUT_TOKENS},
             "tts": {"ok": bool((mhealth.get("tts") or {}).get("ok"))},
             "image": {"ok": bool((mhealth.get("image") or {}).get("ok"))},
         }
@@ -1040,6 +1044,10 @@ class OpcServer:
             tts_item = {"ok": False, "status": "unknown"}
             img_item = {"ok": False, "status": "unknown"}
         health = {"llm": llm_item, "tts": tts_item, "image": img_item}
+        # 上下文声明与 kb_ping 保持一致（probing 态也带，调用方不必等健康灯）
+        health["llm"].update({"model": config.LLM_PROBE_MODEL,
+                              "context_window": config.LLM_CONTEXT_WINDOW,
+                              "max_output_tokens": config.LLM_MAX_OUTPUT_TOKENS})
         # degraded 只看明确不可用（False）；probing(None) 是"未知"，不算降级
         return health, any(v.get("ok") is False for v in health.values())
 
