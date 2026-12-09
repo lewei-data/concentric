@@ -1153,5 +1153,20 @@
   "owner": "7e68c2d5d7b3",
   "created_at": 1796817434,
   "prompt": "A single sheet of gridded ivory paper on a dark walnut surface, most of it erased leaving a faint ghost grid, with one short safety-orange thread lying horizontally in the empty area. Editorial macro still life photographed on a warm ivory drafting-paper surface, soft directional light from top left, crisp long shadows, visible paper fibre, muted palette of ivory, graphite black, blueprint teal and a single safety-orange accent, premium tactile photography, shallow depth of field, 9:16 vertical "
+ },
+ "5wlAXZKQzt0Vw7dhFPBxkU0s": {
+  "channel": "qwen-image",
+  "job_id": "5d4c5d2f-1ec1-4d06-841c-fe97b2c4643b",
+  "mode": "t2i",
+  "reference": false,
+  "elapsed_sec": 240.14,
+  "file_key": "5wlAXZKQzt0Vw7dhFPBxkU0s",
+  "filename": "image.png",
+  "mime": "image/png",
+  "size": 825819,
+  "download_url": "https://ai.boraydata.com/conring/image/assets/5wlAXZKQzt0Vw7dhFPBxkU0s/image.png",
+  "owner": "7e68c2d5d7b3",
+  "created_at": 1796817674,
+  "prompt": "One sheet of ivory gridded paper with a single square flooded safety orange, a brass ruler laid diagonally, strong top-left light and a deep shadow; generous empty space above and below. 3:4 vertical composition. Editorial macro still life photographed on a warm ivory drafting-paper surface, soft directional light from top left, crisp long shadows, visible paper fibre, muted palette of ivory, graphite black, blueprint teal and a single safety-orange accent, premium tactile photography, shallow d"
  }
 }
