@@ -147,7 +147,7 @@ def confidence(kept):
     """段级 avg_logprob / no_speech_prob 按时长加权，聚合成 0-1 的整段置信度（启发式）。"""
     if not kept:
         return {"confidence": 0.0, "avg_logprob": None, "no_speech_prob": None,
-                "max_compression_ratio": None, "segments": 0}
+                "max_compression_ratio": None, "segment_count": 0}
     total = sum(_seg_dur(s) for s in kept)
     lp = sum(float(s.get("avg_logprob") or 0.0) * _seg_dur(s) for s in kept) / total
     ns = sum(float(s.get("no_speech_prob") or 0.0) * _seg_dur(s) for s in kept) / total
