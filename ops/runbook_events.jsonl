@@ -6,3 +6,4 @@
 {"rule": "huge_log_file", "level": "warning", "detail": "/var/log/syslog(2052.1MB)", "dry_run": false, "ok": true, "result": "已处理 trunc:syslog(2052.1MB)", "ms": 517, "at": "2026-11-29T19:35:02+08:00"}
 {"rule": "huge_log_file", "level": "warning", "detail": "/var/log/syslog(2052.9MB)", "dry_run": false, "ok": true, "result": "已处理 trunc:syslog(2052.9MB)", "ms": 506, "at": "2026-11-30T15:05:02+08:00"}
 {"rule": "service_down", "level": "critical", "detail": "hermes-gateway-8987483c.service", "dry_run": false, "ok": true, "result": "已重启 hermes-gateway-8987483c.service", "ms": 70, "at": "2026-12-08T07:05:01+08:00"}
+{"rule": "huge_log_file", "level": "warning", "detail": "/var/log/syslog(2055.8MB)", "dry_run": false, "ok": true, "result": "已处理 trunc:syslog(2055.8MB)", "ms": 479, "at": "2026-12-10T16:25:01+08:00"}
