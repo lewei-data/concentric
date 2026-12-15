@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-15T03:30:01+08:00",
+  "at": "2026-12-16T03:30:01+08:00",
   "mode": "all",
   "dest": "/mnt/sefs/conring/backup",
-  "today": "20261215",
+  "today": "20261216",
   "db_ok": 30,
   "files_ok": false,
   "fail": 1,
