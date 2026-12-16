@@ -12,3 +12,4 @@
 {"rule": "huge_log_file", "level": "warning", "detail": "/var/log/syslog(2054.0MB)", "dry_run": false, "ok": true, "result": "已处理 trunc:syslog(2054.0MB)", "ms": 579, "at": "2026-12-13T16:15:02+08:00"}
 {"rule": "huge_log_file", "level": "warning", "detail": "/var/log/syslog(2058.1MB)", "dry_run": false, "ok": true, "result": "已处理 trunc:syslog(2058.1MB)", "ms": 444, "at": "2026-12-14T16:20:01+08:00"}
 {"rule": "huge_log_file", "level": "warning", "detail": "/var/log/syslog(2055.8MB)", "dry_run": false, "ok": true, "result": "已处理 trunc:syslog(2055.8MB)", "ms": 403, "at": "2026-12-15T15:55:01+08:00"}
+{"rule": "huge_log_file", "level": "warning", "detail": "/var/log/syslog(2055.1MB)", "dry_run": false, "ok": true, "result": "已处理 trunc:syslog(2055.1MB)", "ms": 495, "at": "2026-12-16T15:45:01+08:00"}
