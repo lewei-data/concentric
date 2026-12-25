@@ -22,5 +22,11 @@
   "iso": "2026-12-25T09:00:27+08:00",
   "level": "warning",
   "source": "patrol"
+ },
+ "959a492b9e90d24c": {
+  "at": 1798172702.9164348,
+  "iso": "2026-12-25T12:25:02+08:00",
+  "level": "warning",
+  "source": "runbook-service_down"
  }
 }
