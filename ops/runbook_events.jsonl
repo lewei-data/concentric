@@ -125,3 +125,5 @@
 {"rule": "service_down", "level": "critical", "detail": "opc-workbench.service", "dry_run": false, "ok": true, "result": "已重启 opc-workbench.service", "ms": 4977, "at": "2026-12-27T18:30:06+08:00"}
 {"rule": "service_down", "level": "critical", "detail": "opc-workbench.service", "dry_run": false, "ok": true, "result": "已重启 opc-workbench.service", "ms": 55840, "at": "2026-12-27T19:05:57+08:00"}
 {"rule": "service_down", "level": "critical", "detail": "opc-workbench.service", "dry_run": false, "ok": true, "result": "已重启 opc-workbench.service", "ms": 34346, "at": "2026-12-27T19:40:36+08:00"}
+{"rule": "service_down", "level": "critical", "detail": "opc-workbench.service", "dry_run": false, "ok": true, "result": "已重启 opc-workbench.service", "ms": 14511, "at": "2026-12-27T20:15:16+08:00"}
+{"rule": "service_down", "level": "critical", "detail": "hermes-gateway-8987483c.service", "dry_run": false, "ok": true, "result": "已重启 hermes-gateway-8987483c.service", "ms": 5143, "at": "2026-12-27T20:55:06+08:00"}
