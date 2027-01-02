@@ -339,3 +339,5 @@
 {"rule": "service_down", "level": "critical", "detail": "opc-workbench.service", "dry_run": false, "ok": true, "result": "已重启 opc-workbench.service", "ms": 33976, "at": "2027-01-02T08:15:36+08:00"}
 {"rule": "service_down", "level": "critical", "detail": "opc-workbench.service", "dry_run": false, "ok": true, "result": "已重启 opc-workbench.service", "ms": 11718, "at": "2027-01-02T08:50:13+08:00"}
 {"rule": "service_down", "level": "critical", "detail": "opc-workbench.service", "dry_run": false, "ok": true, "result": "已重启 opc-workbench.service", "ms": 60471, "at": "2027-01-02T09:31:02+08:00"}
+{"rule": "service_down", "level": "critical", "detail": "opc-workbench.service", "dry_run": false, "ok": true, "result": "已重启 opc-workbench.service", "ms": 40859, "at": "2027-01-02T10:05:42+08:00"}
+{"rule": "service_down", "level": "critical", "detail": "opc-workbench.service", "dry_run": false, "ok": true, "result": "已重启 opc-workbench.service", "ms": 17071, "at": "2027-01-02T10:40:19+08:00"}
